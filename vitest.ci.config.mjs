@@ -9,7 +9,7 @@ export default defineConfig({
     ],
     setupFiles: ['apps/react/vitest.setup.js'],
     // Concise console output for agent runs; details stay in the HTML report.
-    reporters: ['basic'],
+    reporters: ['default'],
     silent: true,
     coverage: {
       provider: 'v8',

@@ -116,3 +116,5 @@ target/
 # SBOM/audit JSON, mutation HTML/JSON); only docs/evidence attestations
 # are tracked.
 reports/
+# Agent working briefs are owner scratch material, not reviewable docs.
+docs/briefs/

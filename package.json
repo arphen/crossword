@@ -21,7 +21,7 @@
     "web:build": "npm run build",
     "web:test": "npm test -- --runInBand",
     "scan:content": "node scripts/scan-forbidden-content.mjs",
-    "test:coverage": "vitest run --config vitest.ci.config.mjs --coverage --reporter=basic --silent",
+    "test:coverage": "vitest run --config vitest.ci.config.mjs --coverage --reporter=default --silent",
     "test:e2e": "playwright test",
     "test:mutation": "stryker run",
     "test:generator": "npm --prefix ../crossword-generator test",

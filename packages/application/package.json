@@ -7,7 +7,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "test": "vitest run --reporter=basic --silent",
+    "test": "vitest run --reporter=default --silent",
     "build": "tsc --noEmit"
   },
   "dependencies": {

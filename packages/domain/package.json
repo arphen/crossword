@@ -8,7 +8,7 @@
   },
   "scripts": {
     "build": "tsc --noEmit",
-    "test": "vitest run --reporter=basic --silent"
+    "test": "vitest run --reporter=default --silent"
   },
   "devDependencies": {
     "vitest": "3.2.4"
