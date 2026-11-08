@@ -76,12 +76,14 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `apps/react/package.json`
 - `apps/react/src/ClueSpring.jsx` — `SPRING_EVENT:13`, `moveSprings:14`, `reducedMotion:18`, `easeOut:29`, `easeIn:30`, `clamp01:31`, `readCentres:41`, `readInk:59`, `resolve:64`, `ClueSpring:80`, `liveFor:111`, `tintFor:116`, `shapeOf:127`, `paint:139`, `loop:241`, `wake:249` (+14 more)
 - `apps/react/src/ComboMeter.jsx` — `formatPoints:10`, `multiplierText:11`, `ComboMeter:24`, `later:33`, `pop:34`, `unsubscribe:39`
-- `apps/react/src/CrosswordView.jsx` — `displayedPuzzleWeekday:20`, `clueSignalKind:36`, `renderClueSurface:46`, `classes:74`, `CrosswordView:84`, `scheduleTerritory:105`, `changeSettings:116`, `describeRebusInput:121`, `entryContainsCell:138`, `entryAtCell:143`, `directional:144`, `tokenAt:157`, `displayGridValue:160`, `gridValues:185`, `clueClasses:188`, `cellPresentation:226` (+26 more)
+- `apps/react/src/CrosswordView.jsx` — `displayedPuzzleWeekday:21`, `clueSignalKind:37`, `renderClueSurface:47`, `classes:75`, `CrosswordView:85`, `scheduleTerritory:106`, `changeSettings:117`, `describeRebusInput:122`, `entryContainsCell:139`, `entryAtCell:144`, `directional:145`, `tokenAt:158`, `displayGridValue:161`, `gridValues:186`, `clueClasses:189`, `cellPresentation:227` (+25 more)
 - `apps/react/src/CrosswordView.test.jsx`
 - `apps/react/src/MobileView.jsx` — `MobileView:5`, `setHiddenInput:6`
 - `apps/react/src/Rapture.jsx` — `RaptureLayer:12`, `Confetti:31`, `Finale:59`
 - `apps/react/src/ViewControls.jsx` — `optionValue:88`, `ViewControls:90`, `choose:91`
 - `apps/react/src/Volley.jsx` — `reducedMotion:14`, `seeded:17`, `Volley:25`, `fit:37`, `draw:43`, `wake:131`, `room:143`, `add:144`, `burst:147`, `unsubscribe:184`
+- `apps/react/src/answerTrack.js` — `squareUnits:17`, `spreadFill:34`, `boxes:42`
+- `apps/react/src/answerTrack.test.js`
 - `apps/react/src/behavior/complete.test.js`
 - `apps/react/src/behavior/desktop-cache.test.js`
 - `apps/react/src/behavior/desktop-focus.test.js`

@@ -346,6 +346,59 @@ it('marks a shaded square on the board and in the clue letters it belongs to', a
   expect(host.querySelectorAll('#down .state.shaded')).toHaveLength(0);
 });
 
+// B(RAIN)S across the top, (RAIN)BOW down from its middle square: one rebus
+// square shared by both words.
+const rebusEntries = () => [
+  { clue_number: 1, clue_text: 'Smarts', direction: 'across', start_x: 0, start_y: 0, characters: [{ letters: 'B' }, { letters: 'RAIN' }, { letters: 'S' }] },
+  { clue_number: 2, clue_text: 'Arc after a shower', direction: 'down', start_x: 1, start_y: 0, characters: [{ letters: 'RAIN' }, ...boxes('BOW')] },
+];
+const letterTrack = (host, lane) => [...host.querySelectorAll(`#${lane} .state`)].map((box) => box.textContent);
+
+it('unfolds a rebus square into its letters in both words’ tracks', async () => {
+  const host = await mountBoard(rebusEntries());
+  const { app } = controllers[controllers.length - 1];
+  // The board keeps one square; each track reads the word at its full length.
+  expect(host.querySelectorAll('#across .state')).toHaveLength(6);
+  expect(host.querySelectorAll('#down .state')).toHaveLength(7);
+  expect(host.querySelectorAll('#across .state[data-cell="0,1"]')).toHaveLength(4);
+  expect(host.querySelectorAll('#down .state[data-cell="0,1"]')).toHaveLength(4);
+
+  await act(async () => { app.grid[0][1] = 'RA'; });
+  expect(letterTrack(host, 'across')).toEqual([' ', 'R', 'A', ' ', ' ', ' ']);
+  expect(letterTrack(host, 'down')).toEqual(['R', 'A', ' ', ' ', ' ', ' ', ' ']);
+
+  await act(async () => {
+    app.grid[0][0] = 'B';
+    app.grid[0][1] = 'RAIN';
+    app.grid[0][2] = 'S';
+  });
+  expect(letterTrack(host, 'across').join('')).toBe('BRAINS');
+  expect(letterTrack(host, 'down').join('')).toBe('RAIN   ');
+  expect(host.querySelectorAll('.state.rebus-state')).toHaveLength(0);
+});
+
+it('groups an unfolded rebus as letters and sends any of its boxes to its square', async () => {
+  const host = await mountBoard(rebusEntries());
+  const [rainbow] = [...host.querySelectorAll('#down .state-container')];
+  expect(runsIn(rainbow)).toEqual([
+    { letters: 4, wordEnd: false },
+    { letters: 3, wordEnd: false },
+  ]);
+  const { app } = controllers[controllers.length - 1];
+  // The third letter of RAIN, under the Down clue, is still the shared square.
+  await act(async () => { rainbow.querySelectorAll('.state')[2].click(); });
+  expect(app.direction).toBe('down');
+  expect(document.activeElement).toBe(app.$refs['input-0-1'][0]);
+});
+
+it('keeps an overlong rebus fill visible in its last box', async () => {
+  const host = await mountBoard(rebusEntries());
+  const { app } = controllers[controllers.length - 1];
+  await act(async () => { app.grid[0][1] = 'RAINY'; });
+  expect(letterTrack(host, 'across')).toEqual([' ', 'R', 'A', 'I', 'NY', ' ']);
+  expect(host.querySelectorAll('#across .state.rebus-state')).toHaveLength(1);
+});
+
 it('keeps a clue on the ladder when another clue with the same wording is solved', async () => {
   // Cross-references often repeat word for word; solving one must not take the
   // other with it.

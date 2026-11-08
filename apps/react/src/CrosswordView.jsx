@@ -16,6 +16,7 @@ import { cellCues, clueRampStyle, createClueRamp, entryStartingAt, gridShape, gr
 import { normalizeViewSettings, readViewSettings, VIEW_DEFAULTS, viewAttributes, writeViewSettings } from './viewSettings';
 import { normalizeFutureKey } from './future/languageInput';
 import { entryKey } from './entryKey';
+import { spreadFill, squareUnits } from './answerTrack';
 
 export function displayedPuzzleWeekday(app, displayWeekday) {
     return displayWeekday || app.getCurrentDayName();
@@ -448,31 +449,47 @@ export default function CrosswordView({
         return selection.has(`${y},${x}`);
     };
     const answer = entry => {
-        const letters = entry.characters.map((character, index) => {
+        // One box per letter, not per square: a rebus square unfolds into its
+        // letters (answerTrack.js), so the word reads at its full length beside
+        // the clue in both lanes. The square-level state - verdict, cursor,
+        // crossing, shading, the selection's light - is worked out once per
+        // square and worn by each of its boxes.
+        const letters = [];
+        const track = [];
+        entry.characters.forEach((character, index) => {
             const row = entry.start_y + (entry.direction === 'down' ? index : 0);
             const col = entry.start_x + (entry.direction === 'across' ? index : 0);
+            const token = tokenAt(row, col);
             const rawChar = grid[row]?.[col] || ' ';
-            const char = displayGridValue(rawChar, row, col) || ' ';
-            return <span key={index} {...cellPresentation(row, col)} data-cell={`${row},${col}`} className={classes('state', {
+            const solution = squareUnits(character, token);
+            const filled = spreadFill(rawChar === ' ' ? '' : rawChar, solution.length, token);
+            const lit = cellPresentation(row, col);
+            const state = {
                 red: showVerdicts && rawChar.toLowerCase() !== character.letters.toLowerCase() && rawChar !== ' ',
                 green: showVerdicts && rawChar.toLowerCase() === character.letters.toLowerCase() && rawChar !== ' ',
                 'intersection-cell-across': app.activeDirection === 'across' && isCellInActiveSelection(entry, index),
                 'intersection-cell-down': app.activeDirection === 'down' && isCellInActiveSelection(entry, index),
                 'cursor-cell': isCursorCell(entry, index),
-                shaded: Boolean(app.getCell(col, row)?.is_shaded),
-                'rebus-state': rawChar.length > 1
-            })} onClick={event => {
-                app.handle_cell_click(event, entry, index);
-                onEntryFocused?.(entry, 'pointer');
-            }}>{char}</span>;
+                shaded: Boolean(app.getCell(col, row)?.is_shaded)
+            };
+            solution.forEach((unitLetters, unit) => {
+                track.push({ letters: unitLetters });
+                const char = filled[unit] || ' ';
+                letters.push(<span key={`${index}.${unit}`} {...lit} data-cell={`${row},${col}`} className={classes('state', state, {
+                    'rebus-state': char.length > 1
+                })} onClick={event => {
+                    app.handle_cell_click(event, entry, index);
+                    onEntryFocused?.(entry, 'pointer');
+                }}>{char}</span>);
+            });
         });
         // Grouping follows the answer, not a counter: runs break where the answer
         // has a real word gap and balance to at most five letters elsewhere, and a
-        // track that has to wrap breaks between runs instead of through one. A run
-        // set that disagrees with the cells about the length - a rebus carrying a
-        // word gap inside a single box, say - stays one run rather than inventing
-        // boundaries the answer does not have.
-        const runs = groupRuns(entry, settings.grouping);
+        // track that has to wrap breaks between runs instead of through one. The
+        // runs are counted in boxes, so an unfolded rebus is grouped as the
+        // letters it reads as; a run set that still disagrees with the boxes
+        // stays one run rather than inventing boundaries the answer does not have.
+        const runs = groupRuns({ characters: track }, settings.grouping);
         const sized = runs.reduce((total, run) => total + run.size, 0);
         const grouped = sized === letters.length ? runs : [{ size: letters.length, wordEnd: false }];
         if (!letters.length) return letters;
