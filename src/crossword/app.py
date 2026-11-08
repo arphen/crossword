@@ -192,11 +192,15 @@ def daterange(begin, end):
 
 base_url = "https://nytsyn.pzzl.com/nytsyn-crossword-mh/nytsyncrossword"
 
+# Random puzzles are drawn from 2020 on; a puzzle asked for by date
+# (/crossword_by_date, deeplinks) may still be older.
+EARLIEST_RANDOM_PUZZLE = datetime(2020, 1, 1)
+
 
 @app.route('/random_crossword/<weekday>')
 def get_random_crossword(weekday):
     """Get a random crossword puzzle for the specified weekday."""
-    begin = datetime(2010, 1, 1)
+    begin = EARLIEST_RANDOM_PUZZLE
     end = datetime.today()
     weekday = weekday.lower()
     weekday_map = {

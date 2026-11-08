@@ -168,3 +168,26 @@ it('evicts a solved puzzle from the retained stock', () => {
   expect(stock('monday').map((p) => p.metadata.date)).toEqual(['date-2']);
   expect(app.cachedCrosswordsCount.monday).toBe(1);
 });
+
+it('sweeps stock from before 2020 out of the cache before choosing', () => {
+  const axios = { get: vi.fn(), post: vi.fn() };
+  const app = cachingApp(axios, { isOffline: true, init: vi.fn() });
+  const old = Array.from({ length: 12 }, (_, index) => puzzle(`1501${String(index + 10)}`));
+  localStorage.setItem('crosswords_monday', JSON.stringify([...old, puzzle('191230'), puzzle('200106')]));
+
+  app.loadCachedCrossword('monday');
+
+  // Twelve stale puzzles would have exhausted a one-eviction-per-attempt sweep.
+  expect(app.currentPuzzleMetadata.date).toBe('200106');
+  expect(stock('monday').map((p) => p.metadata.date)).toEqual(['200106']);
+  expect(app.cachedCrosswordsCount.monday).toBe(1);
+  expect(alert).not.toHaveBeenCalled();
+});
+
+it('keeps puzzles from before 2020 out of the stock', () => {
+  const app = cachingApp({ get: vi.fn(), post: vi.fn() });
+
+  expect(app.cacheCrossword('monday', puzzle('191230'))).toBe(false);
+  expect(app.cacheCrossword('monday', puzzle('200106'))).toBe(true);
+  expect(stock('monday').map((p) => p.metadata.date)).toEqual(['200106']);
+});

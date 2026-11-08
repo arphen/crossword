@@ -122,6 +122,22 @@ def test_random_route_validates_weekday_and_parses_mock_provider(api, monkeypatc
     fetch.assert_called_once_with("240101")
 
 
+def test_random_route_draws_only_from_2020_on(api, monkeypatch):
+    from datetime import datetime
+
+    offered = []
+
+    def choose(dates):
+        offered.extend(dates)
+        return datetime(2024, 1, 1)
+
+    monkeypatch.setattr(api.DataReader, "_fetch_data", Mock(return_value=original_puzzle_text()))
+    monkeypatch.setattr(api.random, "choice", choose)
+    assert api.app.test_client().get("/random_crossword/monday").status_code == 200
+    assert min(offered) == datetime(2020, 1, 6)  # the first Monday of 2020
+    assert all(date.weekday() == 0 for date in offered)
+
+
 def test_provider_failure_returns_error_without_completion(api, monkeypatch):
     monkeypatch.setattr(api.DataReader, "_fetch_data", Mock(side_effect=RuntimeError("synthetic provider unavailable")))
     client = api.app.test_client()

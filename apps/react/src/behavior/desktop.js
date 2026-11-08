@@ -4,6 +4,11 @@ import { entryKey } from '../entryKey';
 import { moveManifestIntoFrame, trimPuzzleFrame } from '../puzzleFrame';
 import { breakCombo, forfeitCombo, scoreCheck } from '../combo';
 import { isPuzzleId, puzzleLinkUrl, readPuzzleLink } from '../puzzleLink';
+
+// Random puzzles come from 2020 on - the server draws from that range - so the
+// offline stock holds nothing older either. A link still opens any puzzle.
+const EARLIEST_STOCK_ID = '200101';
+const predatesStock = puzzleId => isPuzzleId(puzzleId) && puzzleId < EARLIEST_STOCK_ID;
 //
 // Writable-first focus: grid inputs persist across renders (stable keys), so
 // handlers focus the live node synchronously instead of waiting for the
@@ -456,8 +461,8 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
 
             const puzzleId = this.getPuzzleId(puzzleData.metadata);
 
-            // Don't cache if we've already solved it
-            if (puzzleId && this.isPuzzleSolved(day, puzzleId)) {
+            // Don't cache if we've already solved it, or it predates the stock
+            if (puzzleId && (this.isPuzzleSolved(day, puzzleId) || predatesStock(puzzleId))) {
                 return false;
             }
 
@@ -493,6 +498,16 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
         loadCachedCrossword(day, attempt = 1) { // Add attempt counter for safety
             const storageKey = `crosswords_${day}`;
             let puzzles = JSON.parse(localStorage.getItem(storageKey) || '[]');
+
+            // Stock cached before the 2020 cut-off goes in one sweep, not one
+            // eviction per attempt, so a long-lived cache cannot exhaust the
+            // attempt backstop below.
+            const current = puzzles.filter(puzzle => !predatesStock(this.getPuzzleId(puzzle?.metadata)));
+            if (current.length !== puzzles.length) {
+                puzzles = current;
+                localStorage.setItem(storageKey, JSON.stringify(puzzles));
+                this.updateCachedCounts();
+            }
 
             if (puzzles.length === 0) {
                 alert(`No cached ${day} crosswords available. Please connect to the internet to download new puzzles.`);
