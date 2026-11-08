@@ -76,7 +76,7 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `apps/react/package.json`
 - `apps/react/src/ClueSpring.jsx` — `SPRING_EVENT:13`, `moveSprings:14`, `reducedMotion:18`, `easeOut:29`, `easeIn:30`, `clamp01:31`, `readCentres:41`, `readInk:59`, `resolve:64`, `ClueSpring:80`, `liveFor:111`, `tintFor:116`, `shapeOf:127`, `paint:139`, `loop:241`, `wake:249` (+14 more)
 - `apps/react/src/ComboMeter.jsx` — `formatPoints:10`, `multiplierText:11`, `ComboMeter:24`, `later:33`, `pop:34`, `unsubscribe:39`
-- `apps/react/src/CrosswordView.jsx` — `displayedPuzzleWeekday:21`, `clueSignalKind:37`, `renderClueSurface:47`, `classes:75`, `CrosswordView:85`, `scheduleTerritory:106`, `changeSettings:117`, `describeRebusInput:122`, `entryContainsCell:139`, `entryAtCell:144`, `directional:145`, `tokenAt:158`, `displayGridValue:161`, `gridValues:186`, `clueClasses:189`, `cellPresentation:227` (+25 more)
+- `apps/react/src/CrosswordView.jsx` — `displayedPuzzleWeekday:21`, `clueSignalKind:37`, `renderClueSurface:47`, `classes:75`, `CrosswordView:85`, `scheduleTerritory:106`, `changeSettings:117`, `timer:129`, `copyPuzzleLink:132`, `copied:135`, `fallback:138`, `describeRebusInput:155`, `entryContainsCell:172`, `entryAtCell:177`, `directional:178`, `tokenAt:191` (+29 more)
 - `apps/react/src/CrosswordView.test.jsx`
 - `apps/react/src/MobileView.jsx` — `MobileView:5`, `setHiddenInput:6`
 - `apps/react/src/Rapture.jsx` — `RaptureLayer:12`, `Confetti:31`, `Finale:59`
@@ -87,8 +87,9 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `apps/react/src/behavior/complete.test.js`
 - `apps/react/src/behavior/desktop-cache.test.js`
 - `apps/react/src/behavior/desktop-focus.test.js`
+- `apps/react/src/behavior/desktop-link.test.js`
 - `apps/react/src/behavior/desktop.d.ts` — `createOptions:2`
-- `apps/react/src/behavior/desktop.js` — `focusCell:12`, `scroll:31`, `focusEntryStart:38`, `createOptions:41`, `data:47`, `isHalfCompleted:132`, `weekdayOptions:138`, `selectedWeekday:149`, `activeDirection:152`, `created:161`, `beforeUnmount:191`, `checkAndStartCaching:198`, `needsMore:201`, `handleOnlineStatus:229`, `updateCachedCounts:238`, `updateSolvedCounts:245` (+88 more)
+- `apps/react/src/behavior/desktop.js` — `focusCell:13`, `scroll:32`, `focusEntryStart:39`, `createOptions:42`, `data:48`, `isHalfCompleted:134`, `weekdayOptions:140`, `selectedWeekday:151`, `activeDirection:154`, `created:163`, `beforeUnmount:200`, `checkAndStartCaching:207`, `needsMore:210`, `handleOnlineStatus:238`, `updateCachedCounts:247`, `updateSolvedCounts:254` (+93 more)
 - `apps/react/src/behavior/mobile.d.ts` — `createOptions:2`
 - `apps/react/src/behavior/mobile.js` — `createOptions:3`, `myEntries:19`, `sortedEntries:23`, `checkButtonLabel:33`, `toggleCheck:38`, `clearIncorrectAndMarkSolved:48`, `isPerfect:57`, `isEntryFilled:91`, `isCellCorrect:96`, `loadPuzzle:102`, `getCellValue:111`, `getCoordinates:115`, `selectEntry:125`, `focusInput:134`, `handleInput:143`, `handleKeydown:167` (+3 more)
 - `apps/react/src/board-presentation.test.jsx`
@@ -197,6 +198,8 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `apps/react/src/parity.test.js`
 - `apps/react/src/puzzleFrame.js` — `cellsOf:7`, `trimPuzzleFrame:18`, `moveManifestIntoFrame:62`
 - `apps/react/src/puzzleFrame.test.js`
+- `apps/react/src/puzzleLink.js` — `PUZZLE_LINK_PARAM:5`, `isPuzzleId:8`, `readPuzzleLink:13`, `puzzleLinkUrl:23`
+- `apps/react/src/puzzleLink.test.js`
 - `apps/react/src/selection-presentation.test.js`
 - `apps/react/src/selectionPresentation.js` — `createSelectionPresentation:3`
 - `apps/react/src/springGeometry.js` — `springTension:17`, `springEnds:31`, `reach:38`, `smooth:51`, `round:52`, `coilPath:61`, `springSegments:94`

@@ -3,6 +3,7 @@
 import { entryKey } from '../entryKey';
 import { moveManifestIntoFrame, trimPuzzleFrame } from '../puzzleFrame';
 import { breakCombo, forfeitCombo, scoreCheck } from '../combo';
+import { isPuzzleId, puzzleLinkUrl, readPuzzleLink } from '../puzzleLink';
 //
 // Writable-first focus: grid inputs persist across renders (stable keys), so
 // handlers focus the live node synchronously instead of waiting for the
@@ -120,6 +121,7 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
             rebusInputValue: '', // Value in rebus input
             rebusMenuCell: { row: -1, col: -1 }, // Current rebus cell being edited
             rebusMenuPosition: { x: 0, y: 0 }, // Position of rebus menu
+            puzzleLinks: false, // The page URL follows the loaded puzzle (daily solver only, set in created)
 
             // Multiplayer
             showMultiplayerModal: false,
@@ -175,7 +177,14 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
         // 1. User comes online after being offline
         // 2. User loads a puzzle and cache is low (< 10 puzzles)
 
-        this.loadCrossword(this.selectedWeekday);
+        // A link to a puzzle (?puzzle=YYMMDD) opens that puzzle; from then on
+        // the URL follows whichever puzzle is on the board, so it can be
+        // reloaded, bookmarked or shared. The future route has its own startup
+        // and leaves the URL alone.
+        this.puzzleLinks = true;
+        const linked = readPuzzleLink(window.location.href);
+        if (linked) this.loadLinkedCrossword(linked);
+        else this.loadCrossword(this.selectedWeekday);
 
         // Add click listener to close rebus menu when clicking outside
         document.addEventListener('click', this.handleDocumentClick);
@@ -551,6 +560,67 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
                 }
             }
         },
+        async loadLinkedCrossword(puzzleId) {
+            // A linked puzzle opens even if it was solved before: the link asked
+            // for it by name. The offline stock is tried first, so a link to a
+            // cached puzzle opens without a network; anything else comes from
+            // the feed by date. A link that cannot be honoured falls back to a
+            // fresh puzzle for the saved weekday, and the URL follows that one.
+            this.currentPuzzleMetadata = null;
+            this.currentPuzzleManifest = null;
+            let puzzle = this.findCachedPuzzle(puzzleId);
+            if (!puzzle && !this.isOffline) {
+                try {
+                    const response = await axios.get(`${this.baseUrl}/crossword_by_date/${puzzleId}`);
+                    puzzle = response.data;
+                } catch (error) {
+                    console.error(`Error loading linked puzzle ${puzzleId}:`, error);
+                }
+            }
+            if (!puzzle || !this.isValidPuzzle(puzzle)) {
+                console.error(`Linked puzzle ${puzzleId} is unavailable; loading a fresh ${this.selectedWeekday} puzzle.`);
+                await this.loadCrossword(this.selectedWeekday);
+                return false;
+            }
+            this.currentPuzzleMetadata = puzzle.metadata;
+            this.currentPuzzleManifest = puzzle.puzzleManifest ?? null;
+            this.crossword = puzzle.entries;
+            // The weekday picker follows the puzzle, so the next new puzzle is
+            // the same kind; weekend puzzles have no stock of their own.
+            const day = this.getCurrentDay();
+            if (day in this.cachedCrosswordsCount) {
+                this.selectedWeekday = day;
+                try {
+                    this.cacheCrossword(day, puzzle);
+                } catch (error) {
+                    console.error('Error caching crossword:', error);
+                }
+            }
+            this.init();
+            this.lastLoadedWeekday = this.selectedWeekday;
+            return true;
+        },
+        findCachedPuzzle(puzzleId) {
+            for (const day of Object.keys(this.cachedCrosswordsCount)) {
+                const puzzles = JSON.parse(localStorage.getItem(`crosswords_${day}`) || '[]');
+                const found = puzzles.find(puzzle => this.getPuzzleId(puzzle?.metadata) === puzzleId);
+                if (found) return found;
+            }
+            return null;
+        },
+        puzzleLink() {
+            // The address of the puzzle on the board, or null where the URL
+            // does not follow the puzzle (the future route) or it has no id.
+            const puzzleId = this.getPuzzleId(this.currentPuzzleMetadata);
+            if (!this.puzzleLinks || !isPuzzleId(puzzleId)) return null;
+            return puzzleLinkUrl(window.location.href, puzzleId);
+        },
+        syncPuzzleLink() {
+            // replaceState, not pushState: changing puzzle is not navigation,
+            // and Back must not walk through (and erase) a solve in progress.
+            const link = this.puzzleLink();
+            if (link && link !== window.location.href) window.history.replaceState(window.history.state, '', link);
+        },
         handleWeekdayClick(day) {
             this.attemptLoadDay(day);
         },
@@ -595,6 +665,7 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
             this.checksUsed = 0; // Reset checks counter
             this.revealsUsed = 0; // Reset reveals counter
             this.revealedAll = false;
+            this.syncPuzzleLink(); // The address bar names the puzzle now on the board
         },
         fitPuzzleFrame() {
             // The feed pads rectangular grids to a square with whole rows or

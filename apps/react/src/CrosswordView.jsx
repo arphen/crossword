@@ -119,6 +119,39 @@ export default function CrosswordView({
         setSettings(normalized);
         writeViewSettings(normalized, { storage: browserStorage });
     };
+    // The link back to this puzzle (puzzleLink.js): the address bar already
+    // carries it; the tray's link button copies it. A click never follows the
+    // href - that would reload the page over the solve in progress.
+    const puzzleLink = app.puzzleLink?.() ?? null;
+    const [linkCopied, setLinkCopied] = useState(false);
+    useEffect(() => {
+        if (!linkCopied) return undefined;
+        const timer = window.setTimeout(() => setLinkCopied(false), 1600);
+        return () => window.clearTimeout(timer);
+    }, [linkCopied]);
+    const copyPuzzleLink = event => {
+        event.preventDefault();
+        if (!puzzleLink) return;
+        const copied = () => setLinkCopied(true);
+        // The Clipboard API needs a secure context; a board served to the
+        // local network over plain http falls back to a selected textarea.
+        const fallback = () => {
+            const field = document.createElement('textarea');
+            field.value = puzzleLink;
+            field.setAttribute('readonly', '');
+            field.style.position = 'fixed';
+            field.style.opacity = '0';
+            document.body.append(field);
+            field.select();
+            try {
+                if (document.execCommand?.('copy')) copied();
+            } finally {
+                field.remove();
+            }
+        };
+        if (navigator.clipboard?.writeText) navigator.clipboard.writeText(puzzleLink).then(copied, fallback);
+        else fallback();
+    };
     const describeRebusInput = value => {
         const normalized = languageInput?.normalizeRebus
             ? languageInput.normalizeRebus(value)
@@ -946,6 +979,20 @@ export default function CrosswordView({
                                     <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
                                 </svg>
                             </button>
+                            {puzzleLink && (
+                                <a href={puzzleLink} onClick={copyPuzzleLink} className={classes('icon-button', 'puzzle-link', { copied: linkCopied })} title={linkCopied ? 'Link copied' : 'Copy a link to this puzzle'} aria-label={linkCopied ? 'Link copied' : 'Copy a link to this puzzle'}>
+                                    {linkCopied ? (
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    ) : (
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                                            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                                        </svg>
+                                    )}
+                                </a>
+                            )}
                             {app.currentPuzzleMetadata && (
                                 <a href={app.getXWordInfoLink()} target="_blank" rel="noopener noreferrer" className="icon-button solution-link" title="View the solution on XWord Info" aria-label="View the solution on XWord Info">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
