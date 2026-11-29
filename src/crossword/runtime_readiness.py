@@ -36,21 +36,24 @@ OLLAMA_READ_TIMEOUT_SECONDS = 2.0
 
 # Kept in a single helper so the readiness report and the private generation
 # lane can be compared without serializing a configured model or host value.
-# Large tags first: hosts with ~15-18 GB free keep their incumbent default,
-# while 16 GB hosts fall through to the runnable local-small tier.
+# Large tags first for 32 GB+ hosts, then local-mid ahead of local-small for
+# 16 GB hosts. Kept in step with private_puzzle_generation._MODEL_TIERS (a
+# test pins this).
 _DEFAULT_MODEL_TAGS = (
     "gemma4:26b",
     "qwen3.8:27b",
     "gemma4:31b",
     "gemma3:27b",
+    "gemma4:12b",
+    "qwen3.5:9b",
+    "qwen3:8b",
+    "gemma4:e4b",
+    "gemma3:12b",
+    "llama3.1:8b",
+    "qwen3:14b",
+    "qwen3.5:4b",
     "llama3.2:3b",
     "gemma3:4b",
-    # local-mid: admissible when named, last in the automatic order. Kept in
-    # step with private_puzzle_generation._MODEL_TIERS (a test pins this).
-    "llama3.1:8b",
-    "qwen3:8b",
-    "gemma3:12b",
-    "qwen3:14b",
 )
 _HEARTBEAT_WRITE_LOCK = Lock()
 
@@ -137,8 +140,9 @@ def _ollama_status() -> dict[str, Any]:
             "installedPreferredModels": [],
             "installedPreferredCount": 0,
             "guidance": (
-                "No admissible local model is installed. On a 16 GB host only "
-                "the local-small tier fits (llama3.2:3b, gemma3:4b); the large "
+                "No admissible local model is installed. On a 16 GB host, "
+                "local-mid (gemma4:12b, qwen3.5:9b, qwen3:8b, gemma4:e4b) and "
+                "local-small (qwen3.5:4b, llama3.2:3b, gemma3:4b) fit; the large "
                 "tier needs ~15-18 GB. Install one with `ollama pull <tag>`."
             ),
         }

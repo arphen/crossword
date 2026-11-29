@@ -1012,24 +1012,29 @@ def _lenient_json_loads(content):
 
 
 # Model tiers: large tags exceed a 16 GB host and only run where ~15-18 GB
-# of weights fit; local-small tags are the lane this host can run. Order
-# matters: selection prefers large where installed (quality incumbents keep
-# their default) and falls through to local-small where large do not fit.
-# local-mid (8-14 B at 4-bit) is admissible when named explicitly (the
-# CROSSWORD_PUZZLE_MODEL variable or the saved profile preference) but is
-# deliberately last in the automatic order: which mid tag, if any, earns the
-# default is the G1 bake-off's decision, not this table's. The fixture tier
-# carries no tag; synthetic doubles run without a model. Adapter-prefixed tags
+# of weights fit; local-mid (4B–14B at 4-bit) and local-small are the lanes
+# a 16 GB Apple Silicon host can run. Order matters: selection prefers large
+# where installed (32 GB+ hosts keep their incumbent default), then modern
+# local-mid models ahead of local-small fallbacks. The fixture tier carries no
+# tag; synthetic doubles run without a model. Adapter-prefixed tags
 # (``cloud:``, ``local:``, ``fixture:``) are never in this table, so automatic
 # selection and the browser override cannot reach them.
 _MODEL_TIERS = {
     "large": ("gemma4:26b", "qwen3.8:27b", "gemma4:31b", "gemma3:27b"),
-    "local-small": ("llama3.2:3b", "gemma3:4b"),
-    "local-mid": ("llama3.1:8b", "qwen3:8b", "gemma3:12b", "qwen3:14b"),
+    "local-mid": (
+        "gemma4:12b",
+        "qwen3.5:9b",
+        "qwen3:8b",
+        "gemma4:e4b",
+        "gemma3:12b",
+        "llama3.1:8b",
+        "qwen3:14b",
+    ),
+    "local-small": ("qwen3.5:4b", "llama3.2:3b", "gemma3:4b"),
     "fixture": (),
 }
 _EXPLICIT_MODEL_TAGS = tuple(
-    tag for tier in ("large", "local-small", "local-mid") for tag in _MODEL_TIERS[tier]
+    tag for tier in ("large", "local-mid", "local-small") for tag in _MODEL_TIERS[tier]
 )
 
 # Steady-state resident bytes including KV cache, per tag. Large tags exceed
@@ -1040,6 +1045,7 @@ _MODEL_MEMORY_CEILINGS = {
     "qwen3.8:27b": 18_000_000_000,
     "gemma4:31b": 20_000_000_000,
     "gemma3:27b": 18_000_000_000,
+    "qwen3.5:4b": 4_500_000_000,
     "llama3.2:3b": 3_000_000_000,
     "gemma3:4b": 4_500_000_000,
     # local-mid ceilings are estimates (weights at Q4 plus an 8192-token KV
@@ -1047,19 +1053,22 @@ _MODEL_MEMORY_CEILINGS = {
     # close to, and qwen3:14b past, the ~10.2 GiB default Metal budget of a
     # 16 GB Mac; they need `sudo sysctl iogpu.wired_limit_mb=<higher>` and the
     # browser closed, which is why admissibility here is not a quality ranking.
-    "llama3.1:8b": 6_000_000_000,
+    "gemma4:12b": 9_500_000_000,
+    "qwen3.5:9b": 7_500_000_000,
     "qwen3:8b": 6_500_000_000,
+    "gemma4:e4b": 6_500_000_000,
     "gemma3:12b": 10_000_000_000,
+    "llama3.1:8b": 6_000_000_000,
     "qwen3:14b": 11_500_000_000,
 }
 
 # Explicit sampling parameters per tier, sent on every /api/chat call.
 # Temperature stays per call (0.2 challenger … 0.8 theme proposal) because it
-# encodes the call's role, not the tier; top_p stays host-default in both
-# tiers. num_ctx is pinned only for local-small, whose whole-board
-# structured JSON needs the room; the large path keeps its proven host
-# defaults untouched. Seed is per-call random until Q07 passes per-candidate
-# seeds for comparison ranking.
+# encodes the call's role, not the tier; top_p stays host-default across
+# tiers. num_ctx is pinned to 8192 for local-small and local-mid, whose
+# whole-board structured JSON needs the room; the large path keeps its proven
+# host defaults untouched. Seed is per-call random until Q07 passes
+# per-candidate seeds for comparison ranking.
 _TIER_SAMPLING = {
     "large": {"topP": None, "numCtx": None, "seed": None},
     "local-small": {"topP": None, "numCtx": 8192, "seed": None},
@@ -1170,6 +1179,30 @@ _MODEL_GENERATION_POLICIES = {
     # Local-small tags decode fast enough that the generic budgets hold; the
     # entries below make the choice deliberate rather than inherited, so a
     # future tuning pass has a named place to record measured per-tag costs.
+    "qwen3.5:4b": {
+        "themeTimeout": 90,
+        "primaryClueTimeout": 180,
+        "clueTokensPerEntry": 56,
+        "riskRepairMaxEntries": 20,
+        "repairTimeout": 90,
+        "diversityTimeout": 90,
+        "challengeTimeout": 90,
+        "tuesdayDiversityAttempts": 4,
+        "tuesdayPostSafetyRepair": True,
+        "qwenClueBatchThreshold": 48,
+        "qwenClueBatchSize": 24,
+        "qwenClueBatchTimeout": 60,
+        "qwenClueBatchTokensPerEntry": 40,
+        "qwenClueBatchMaxTokens": 1400,
+        "qwenSkipOptionalRepairsAfterBatch": True,
+        "candidateDraftRounds": 4,
+        "candidateBatchSize": 24,
+        "candidateDraftTokensPerEntry": 60,
+        "candidateDraftTemperature": 0.7,
+        "candidateCompareTokens": 200,
+        "candidateCompareTemperature": 0.2,
+        "candidateRedraftRounds": 1,
+    },
     "llama3.2:3b": {
         "themeTimeout": 90,
         "primaryClueTimeout": 180,
@@ -1229,7 +1262,7 @@ def _model_generation_policy(model):
             return dict(_MODEL_GENERATION_POLICIES["qwen3.8:27b"])
         if normalized == "gemma4:26b":
             return dict(_MODEL_GENERATION_POLICIES["gemma4:26b"])
-        if normalized in ("llama3.2:3b", "gemma3:4b"):
+        if normalized in ("qwen3.5:4b", "llama3.2:3b", "gemma3:4b"):
             return dict(_MODEL_GENERATION_POLICIES[normalized])
     return dict(_MODEL_GENERATION_POLICIES["default"])
 
@@ -1307,9 +1340,10 @@ def _installed_model():
     if model is None:
         admissible = ", ".join(_EXPLICIT_MODEL_TAGS)
         raise RuntimeError(
-            "No admissible local model is installed. This host can run the "
-            f"local-small tier (llama3.2:3b, gemma3:4b); the large tier needs "
-            f"~15-18 GB of weights, past a 16 GB host. Install one with "
+            "No admissible local model is installed. A 16 GB host can run "
+            "local-mid (gemma4:12b, qwen3.5:9b, qwen3:8b, gemma4:e4b) or "
+            "local-small (qwen3.5:4b, llama3.2:3b, gemma3:4b); the large tier "
+            "needs ~15-18 GB of weights, past a 16 GB host. Install one with "
             f"`ollama pull <tag>`. Admissible tags: {admissible}"
         )
     return model

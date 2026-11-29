@@ -240,8 +240,28 @@ def test_local_openai_server_must_be_loopback(monkeypatch):
     adapter = cm.resolve_adapter("local:mlx-clue", {})
     assert adapter.kind == "local"
     assert adapter.receipt()["endpointHost"] == "127.0.0.1:8080"
+    for bad_url in (
+        "https://example.test/v1",
+        "http://0.0.0.0:8080/v1",
+        "http://192.168.1.10:8080/v1",
+        "http://user:pass@127.0.0.1:8080/v1",
+        "http://127.0.0.1:8080/v1?token=abc",
+        "ftp://127.0.0.1:8080/v1",
+        "http://[::1/v1",
+    ):
+        with pytest.raises(cm.AdapterError):
+            cm.resolve_adapter("local:x", {"CROSSWORD_LOCAL_OPENAI_URL": bad_url})
     with pytest.raises(cm.AdapterError):
-        cm.resolve_adapter("local:x", {"CROSSWORD_LOCAL_OPENAI_URL": "https://example.test/v1"})
+        cm.OpenAICompatAdapter("https://example.test/v1", "x", kind="local")
+    for good_url, expected_host in (
+        ("http://127.0.0.1:8080/v1", "127.0.0.1:8080"),
+        ("http://localhost:8080/v1", "localhost:8080"),
+        ("http://[::1]:8080/v1", "[::1]:8080"),
+    ):
+        local = cm.resolve_adapter(
+            "local:mlx-clue", {"CROSSWORD_LOCAL_OPENAI_URL": good_url}
+        )
+        assert local.receipt()["endpointHost"] == expected_host
     # A local server is not subject to the cloud payload guard.
     monkeypatch.setattr(
         cm.requests,
@@ -250,6 +270,84 @@ def test_local_openai_server_must_be_loopback(monkeypatch):
     )
     prose = [{"role": "user", "content": "plain text"}]
     assert adapter.chat(call(model="local:mlx-clue", messages=prose)).json()
+
+
+@pytest.mark.parametrize("status_code", [400, 422])
+def test_local_openai_retries_without_response_format_on_schema_rejection(
+    monkeypatch, status_code
+):
+    bodies = []
+
+    def fake_post(url, timeout, json, headers):
+        bodies.append(json)
+        if len(bodies) == 1:
+            resp = FakeResponse({"error": "json_schema unsupported"}, status=status_code)
+            resp.status_code = status_code
+            return resp
+        return FakeResponse({"choices": [{"message": {"content": '{"clues": []}'}}]})
+
+    monkeypatch.setattr(cm.requests, "post", fake_post)
+    adapter = cm.resolve_adapter("local:mlx-clue", {})
+    response = adapter.chat(call(model="local:mlx-clue", schema={"type": "object"}))
+    assert len(bodies) == 2
+    assert bodies[0]["response_format"]["type"] == "json_schema"
+    assert "response_format" not in bodies[1]
+    assert response.json() == {"message": {"content": '{"clues": []}'}}
+
+
+def test_local_openai_raises_if_retry_also_fails_and_cloud_does_not_retry(monkeypatch):
+    calls = []
+
+    def fake_post(url, timeout, json, headers):
+        calls.append(json)
+        return FakeResponse({"error": "bad request"}, status=422)
+
+    monkeypatch.setattr(cm.requests, "post", fake_post)
+    local = cm.resolve_adapter("local:mlx-clue", {})
+    with pytest.raises(requests.HTTPError):
+        local.chat(call(model="local:mlx-clue"))
+    assert len(calls) == 2
+
+    calls.clear()
+    cloud = cm.resolve_adapter("cloud:muse", CLOUD_ENV)
+    with pytest.raises(requests.HTTPError):
+        cloud.chat(call(model="cloud:muse", purpose="clue-draft"))
+    assert len(calls) == 1
+
+
+@pytest.mark.parametrize(
+    ("raw_content", "expected"),
+    [
+        (
+            '<think>Let me analyze the answer.</think>\n{"clues": ["One"]}',
+            '{"clues": ["One"]}',
+        ),
+        (
+            '<THINK>\nstep 1\nstep 2\n</THINK>\n\n  {"clues": ["Two"]}  ',
+            '{"clues": ["Two"]}',
+        ),
+        (
+            'prefilled reasoning without opening tag\n</think>\n{"clues": ["Three"]}',
+            '{"clues": ["Three"]}',
+        ),
+        (
+            '{"clues": ["Four"]}\n<think>truncated tail',
+            '{"clues": ["Four"]}',
+        ),
+    ],
+)
+def test_local_openai_strips_think_blocks_before_normalizing(
+    monkeypatch, raw_content, expected
+):
+    monkeypatch.setattr(
+        cm.requests,
+        "post",
+        lambda *a, **k: FakeResponse({"choices": [{"message": {"content": raw_content}}]}),
+    )
+    adapter = cm.resolve_adapter("local:qwen3.5-9b", {})
+    response = adapter.chat(call(model="local:qwen3.5-9b"))
+    assert response.json() == {"message": {"content": expected}}
+    assert response.content == expected.encode("utf-8")
 
 
 def test_fixture_adapter_runs_without_a_network(monkeypatch):

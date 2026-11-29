@@ -16,6 +16,7 @@ The owner has withdrawn the frontend-only requirement and instructed us to build
 6. First release is a loopback local application. Remote hosting or LAN access is a later deployment mode with authentication, transport security, and profile isolation; it must not inherit permissive legacy Socket.IO settings. The browser never connects directly to Ollama or supplies arbitrary runtime URLs/commands.
 7. Preserve pure domain values, versioned messages, content provenance, exact model/engine receipts, immutable started puzzles, and exportability. These are the useful portability seams. Browser WebLLM and alternative fill engines may remain available for later experiments; they are not release gates or default fallbacks.
 8. Keep private legacy-provider loading separated from original generation. Building on the existing application does not authorize redistributing provider content or using its puzzle corpus as training/evaluation data.
+   - **Owner amendment (29 November 2026):** Strictly private, local-only, never-distributed fine-tuning and local evaluation on the owner's local NYT archive (`crossword_clue_answer_examples/`) is permitted for personal use on the owner's host. Trained adapter weights, curated datasets, and any NYT clue text must remain strictly outside git and `docs/evidence/` (never committed, exported, or redistributed; only aggregate counts-only metrics may be recorded in tracked evidence).
 
 ## Supersession
 

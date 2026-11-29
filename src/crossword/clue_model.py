@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
 from collections import deque
 from collections.abc import Callable, Mapping
@@ -157,19 +158,51 @@ class OllamaAdapter:
         return {"adapter": self.name, "kind": self.kind, "endpointHost": "127.0.0.1:11434"}
 
 
+_THINK_BLOCK_RE = re.compile(
+    r"<think\b[^>]*>.*?</think\s*>", re.IGNORECASE | re.DOTALL
+)
+_PREFILLED_THINK_CLOSE_RE = re.compile(
+    r"^.*?</think\s*>", re.IGNORECASE | re.DOTALL
+)
+_UNCLOSED_THINK_RE = re.compile(
+    r"<think\b[^>]*>.*$", re.IGNORECASE | re.DOTALL
+)
+
+
+def _strip_think_blocks(text: str) -> str:
+    """Strip ``<think>...</think>`` reasoning blocks emitted by local models."""
+    lowered = text.casefold()
+    if "<think" not in lowered and "</think" not in lowered:
+        return text
+    cleaned = _THINK_BLOCK_RE.sub("", text)
+    if "</think" in cleaned.casefold():
+        cleaned = _PREFILLED_THINK_CLOSE_RE.sub("", cleaned)
+    if "<think" in cleaned.casefold():
+        cleaned = _UNCLOSED_THINK_RE.sub("", cleaned)
+    return cleaned.strip()
+
+
 def _host(url: str) -> str:
     parsed = urlparse(url)
     return parsed.netloc.rsplit("@", 1)[-1]
 
 
 def _is_loopback(url: str) -> bool:
-    return (urlparse(url).hostname or "") in {"127.0.0.1", "localhost", "::1"}
+    try:
+        host = urlparse((url or "").strip()).hostname or ""
+    except ValueError:
+        return False
+    return host in {"127.0.0.1", "localhost", "::1"}
 
 
 def _validated_base_url(url: str, *, allow_plain_loopback: bool) -> str:
     cleaned = (url or "").strip().rstrip("/")
-    parsed = urlparse(cleaned)
-    if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+    try:
+        parsed = urlparse(cleaned)
+        hostname = parsed.hostname
+    except ValueError:
+        raise AdapterError("model endpoint must be an http(s) URL") from None
+    if parsed.scheme not in {"http", "https"} or not hostname:
         raise AdapterError("model endpoint must be an http(s) URL")
     if parsed.username or parsed.password:
         raise AdapterError("model endpoint must not embed credentials")
@@ -213,6 +246,8 @@ class OpenAICompatAdapter:
             raise AdapterError("unknown adapter kind")
         self.kind = kind
         self.base_url = _validated_base_url(base_url, allow_plain_loopback=True)
+        if kind == "local" and not _is_loopback(self.base_url):
+            raise AdapterError("the local OpenAI-compatible server must be on loopback")
         self.model_name = model_name
         self._api_key = api_key
 
@@ -229,20 +264,39 @@ class OpenAICompatAdapter:
                 "cloud payload must be JSON with only clue-writing fields"
             )
 
-    def chat(self, call: ChatCall) -> Any:
-        self._guard(call)
+    def _request_body(
+        self, call: ChatCall, *, include_response_format: bool = True
+    ) -> dict[str, Any]:
         body: dict[str, Any] = {
             "model": self.model_name,
             "messages": call.messages,
             "temperature": call.temperature,
             "max_tokens": call.tokens,
             "stream": False,
-            "response_format": {"type": "json_object"},
         }
+        if include_response_format:
+            if self.kind == "local":
+                if isinstance(call.schema, Mapping):
+                    body["response_format"] = {
+                        "type": "json_schema",
+                        "json_schema": {
+                            "name": "response",
+                            "schema": dict(call.schema),
+                        },
+                    }
+                elif call.schema == "json":
+                    body["response_format"] = {"type": "json_object"}
+            else:
+                body["response_format"] = {"type": "json_object"}
         if call.seed is not None:
             body["seed"] = call.seed
         if call.top_p is not None:
             body["top_p"] = call.top_p
+        return body
+
+    def chat(self, call: ChatCall) -> Any:
+        self._guard(call)
+        body = self._request_body(call, include_response_format=True)
         headers = {"Content-Type": "application/json"}
         if self._api_key:
             headers["Authorization"] = f"Bearer {self._api_key}"
@@ -252,6 +306,21 @@ class OpenAICompatAdapter:
             json=body,
             headers=headers,
         )
+        status_code = getattr(response, "status_code", None)
+        if status_code is None:
+            status_code = getattr(response, "status", None)
+        if (
+            self.kind == "local"
+            and "response_format" in body
+            and status_code in {400, 422}
+        ):
+            retry_body = self._request_body(call, include_response_format=False)
+            response = requests.post(
+                f"{self.base_url}/chat/completions",
+                timeout=(2, call.timeout),
+                json=retry_body,
+                headers=headers,
+            )
         response.raise_for_status()
         if len(response.content) > MAX_RESPONSE_BYTES:
             raise ValueError("Model response is too large")
@@ -262,7 +331,7 @@ class OpenAICompatAdapter:
             raise ValueError("Model response had no message content") from None
         if not isinstance(text, str):
             raise ValueError("Model response had no message content")
-        return NormalizedResponse(text)
+        return NormalizedResponse(_strip_think_blocks(text))
 
     def receipt(self) -> dict:
         return {
