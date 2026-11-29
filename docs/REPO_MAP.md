@@ -419,6 +419,7 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `src/crossword/app.py` — `GameSession:98`, `GameSession.__init__:99`, `GameSession.update_cell:108`, `GameSession.to_dict:111`, `_react_index:122`, `index:131`, `future_index:137`, `react_assets:142`, `get_crossword:150`, `get_crossword_by_date:156`, `daterange:186`, `get_random_crossword:201`, `grid:248`, `get_completed_puzzles:255`, `check_puzzle_completed:266`, `mark_puzzle_completed:279` (+9 more)
 - `src/crossword/calibration_api.py` — `CalibrationSessionRecord:25`, `CalibrationRuntimeUnavailable:35`, `CalibrationPayloadRejected:39`, `_error:43`, `_canonical_json:50`, `_valid_uuid:54`, `_same_origin:63`, `_read_bounded_json:68`, `_catalog_stimuli:87`, `_run_validator:99`, `_sequences:144`, `_has_active_response:157`, `_validate_host_invariants:180`, `_validate_append:206`, `_etag:239`, `_session_response:243` (+4 more)
 - `src/crossword/calibration_hypothesis_api.py` — `CalibrationHypothesisDeckRecord:62`, `CalibrationHypothesisResponseRecord:79`, `CalibrationHypothesisActionRecord:96`, `HypothesisRuntimeUnavailable:114`, `_canonical:118`, `_hash:122`, `_valid_uuid:126`, `_local_origin:135`, `_error:140`, `_read_json:147`, `_catalog:168`, `_calibration_and_profile:183`, `_active_chosen_source:216`, `_text:303`, `_reject_player_inference:316`, `_validate_model_paths:322` (+32 more)
+- `src/crossword/clue_archive_dedup.py` — `_repo_root:35`, `resolve_dedup_db_path:39`, `normalize_answer:54`, `normalize_clue:61`, `clue_tokens:71`, `clue_digest:79`, `token_jaccard:84`, `DedupVerdict:95`, `NoopArchiveDedup:105`, `NoopArchiveDedup.__init__:110`, `NoopArchiveDedup.is_memorized:113`, `NoopArchiveDedup.count:129`, `NoopArchiveDedup.close:132`, `ArchiveDedupIndex:136`, `ArchiveDedupIndex.__init__:139`, `ArchiveDedupIndex.available:145` (+9 more)
 - `src/crossword/clue_bakeoff.py` — `Arm:133`, `parse_arm_spec:140`, `load_answers:157`, `derived_seed:183`, `build_messages:188`, `_parse_clue:212`, `draft_model_arm:231`, `load_file_arm:286`, `build_cards:309`, `build_sheet_html:334`, `score:398`, `build_attestation:432`, `refuse_evidence_dir:468`
 - `src/crossword/clue_candidate_admission.py` — `_tokens:32`, `token_overlap:36`, `shape_admit:46`, `admit_candidate:58`, `select_survivors:76`, `comparison_payload:84`, `validate_comparison_response:99`, `score_surface_set:112`
 - `src/crossword/clue_genre.py` — `_text:132`, `observe_clue_genre:136`, `census_genres:203`
@@ -493,6 +494,7 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `tests/test_api_isolated.py`
 - `tests/test_calibration_api.py`
 - `tests/test_calibration_hypothesis_api.py`
+- `tests/test_clue_archive_dedup.py`
 - `tests/test_clue_bakeoff.py`
 - `tests/test_clue_candidate_admission.py`
 - `tests/test_clue_derivation_leak.py`
@@ -515,6 +517,7 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `tests/test_episteme_brief_evaluation.py`
 - `tests/test_episteme_store.py`
 - `tests/test_fill_quality_evaluation.py`
+- `tests/test_finetune_curation.py`
 - `tests/test_future_api.py`
 - `tests/test_future_catalog_stimuli.py`
 - `tests/test_future_grid_jobs.py`
@@ -569,6 +572,12 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `tools/content_scan/__init__.py`
 - `tools/content_scan/allowlist.json`
 - `tools/content_scan/scan_forbidden_content.py` — `ForbiddenPattern:32`, `Finding:41`, `ScanReport:52`, `ScanReport.passed:61`, `load_policy:65`, `_relative_path:94`, `_is_allowlisted:103`, `_iter_files:119`, `scan_paths:143`, `_parser:197`, `main:207`
+- `tools/finetune/README.md`
+- `tools/finetune/__init__.py`
+- `tools/finetune/curate_nyt_clues.py` — `CuratedExample:200`, `clean_clue_text:212`, `_derivational_stems:221`, `has_answer_leak:255`, `filter_reason:298`, `classify_clue_style:333`, `_parse_year:366`, `_normalize_weekday:378`, `iter_puzzle_files:384`, `extract_puzzle_entries:393`, `_weighted_sample:459`, `split_by_answer:496`, `format_chat_record:540`, `_write_jsonl:557`, `_split_stats:567`, `curate_dataset:576` (+2 more)
+- `tools/finetune/eval_mlx_lora.py` — `validate_loopback_url:52`, `strip_thinking_and_wrappers:65`, `parse_test_record:73`, `load_test_cases:115`, `make_openai_chat_fn:131`, `make_ollama_chat_fn:160`, `_word_bucket:192`, `evaluate_cases:202`, `_build_parser:322`, `main:338`
+- `tools/finetune/serve_mlx_lora.sh`
+- `tools/finetune/train_mlx_lora.py` — `LoraTrainConfig:40`, `LoraTrainConfig.to_mlx_dict:63`, `_yaml_scalar:93`, `dump_yaml:101`, `validate_jsonl_split:118`, `validate_dataset_dir:148`, `_system_ram_gb:162`, `check_environment:173`, `sanitize_run_name:191`, `write_lora_config:198`, `run_training:206`, `_build_parser:262`, `main:288`
 - `tools/lexicon/README.md`
 - `tools/lexicon/oewn_candidates.py` — `CandidateProjectionError:34`, `ProjectionLimits:39`, `canonical_json:54`, `_digest:69`, `_required_text:76`, `_validate_attestation:82`, `_validate_staged:142`, `_source_surface_grid_form:280`, `project_candidates:301`, `build_review_from_archive:484`, `write_review_from_archive:509`, `main:537`
 - `tools/lexicon/oewn_import.py` — `OEWNImportError:62`, `ImportLimits:67`, `canonical_json:77`, `_canonical_chunks:89`, `_canonical_digest:100`, `_sha256:111`, `_stable_id:115`, `_duplicate_rejecting_object:120`, `_parse_json:129`, `_safe_members:144`, `_read_member:195`, `_lexical_pos_base:219`, `_pos_compatible:223`, `_normalized_surface:230`, `_form_shape:234`, `_quarantine:250` (+5 more)
