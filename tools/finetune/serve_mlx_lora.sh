@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Local loopback launcher for mlx_lm.server so the crossword app can call
+# `local:<model>` via CROSSWORD_LOCAL_OPENAI_URL=http://127.0.0.1:8080/v1.
+
+MLX_PYTHON="${MLX_PYTHON:-python3}"
+MLX_MODEL="${MLX_MODEL:-mlx-community/Qwen3-8B-4bit}"
+MLX_ADAPTER_PATH="${MLX_ADAPTER_PATH:-instance/finetune/adapters/nyt-clue-qwen3-8b}"
+MLX_HOST="${MLX_HOST:-127.0.0.1}"
+MLX_PORT="${MLX_PORT:-8080}"
+MLX_MAX_TOKENS="${MLX_MAX_TOKENS:-256}"
+
+case "$MLX_HOST" in
+  127.0.0.1|localhost|::1) ;;
+  *)
+    echo "Refusing non-loopback MLX_HOST: $MLX_HOST" >&2
+    exit 1
+    ;;
+esac
+
+if ! "$MLX_PYTHON" -c "import mlx_lm" >/dev/null 2>&1; then
+  echo "mlx_lm not found in $MLX_PYTHON. Set MLX_PYTHON to your MLX venv python." >&2
+  exit 1
+fi
+
+args=(
+  -m mlx_lm server
+  --model "$MLX_MODEL"
+  --host "$MLX_HOST"
+  --port "$MLX_PORT"
+  --max-tokens "$MLX_MAX_TOKENS"
+)
+
+if [[ -n "$MLX_ADAPTER_PATH" && -d "$MLX_ADAPTER_PATH" ]]; then
+  args+=(--adapter-path "$MLX_ADAPTER_PATH")
+else
+  echo "Note: adapter directory '$MLX_ADAPTER_PATH' not found; serving base model only." >&2
+fi
+
+echo "Starting mlx_lm.server on http://${MLX_HOST}:${MLX_PORT}/v1" >&2
+echo "Set CROSSWORD_PUZZLE_MODEL=local:${MLX_MODEL} and CROSSWORD_LOCAL_OPENAI_URL=http://${MLX_HOST}:${MLX_PORT}/v1" >&2
+
+exec "$MLX_PYTHON" "${args[@]}"
