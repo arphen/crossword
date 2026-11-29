@@ -35,6 +35,8 @@ from .clue_grammar_bridge import (
 from .clue_grounding_validators import validate_private_clue_witnesses
 from .clue_genre import observe_clue_genre
 from .clue_model import ChatCall, resolve_adapter, run_chat
+from .clue_angles import find_angles
+from .clue_archive_dedup import default_archive_dedup
 from .clue_witness import witness_clue_family
 from .private_clue_corpus import append_corpus_records, build_corpus_records
 from .clue_semantic_challenger import (
@@ -730,8 +732,13 @@ def _clue_family_observation(clue, answer=None):
         else:
             family = "definition"
 
+    angles = find_angles(answer) if isinstance(answer, str) and answer.strip() else None
     witness = witness_clue_family(
-        family, text, answer=answer, relation_pattern_matched=fact_pattern_matched
+        family,
+        text,
+        answer=answer,
+        relation_pattern_matched=fact_pattern_matched,
+        angles=angles,
     )
     return {
         "family": family,
@@ -5707,7 +5714,8 @@ def _make_candidate_clues(model, entries, context, weekday, *, reviewed_pack=Non
         validate_comparison_response,
     )
     from .clue_genre import observe_clue_genre
-    from .clue_witness import witness_clue_family
+
+    archive_dedup = default_archive_dedup()
 
     policy = _model_generation_policy(model)
     rounds = _bounded_rounds(
@@ -5962,11 +5970,28 @@ def _make_candidate_clues(model, entries, context, weekday, *, reviewed_pack=Non
                 for flag in _clue_risk_flags(entry, text) or []:
                     if isinstance(flag, str) and flag and flag != "foothold-required":
                         issue_codes.append(flag)
+                entry_answer = entry.get("answer")
+                entry_angles = (
+                    find_angles(entry_answer)
+                    if isinstance(entry_answer, str) and entry_answer.strip()
+                    else ()
+                )
                 verdict = witness_clue_family(
-                    _clue_family_observation(text).get("family", "definition"), text
+                    _clue_family_observation(text, answer=entry_answer).get(
+                        "family", "definition"
+                    ),
+                    text,
+                    answer=entry_answer,
+                    angles=entry_angles,
                 )
                 genre = observe_clue_genre(text).get("genre")
-                if strict_admission and verdict["family"] == "pseudo-pun":
+                if (
+                    archive_dedup.available
+                    and isinstance(entry_answer, str)
+                    and archive_dedup.is_memorized(entry_answer, text).memorized
+                ):
+                    decision = {"admitted": False, "reasons": ["archive-memorized"]}
+                elif strict_admission and verdict["family"] == "pseudo-pun":
                     decision = {"admitted": False, "reasons": ["pseudo-pun"]}
                 elif strict_admission and _hedged_definition(text):
                     decision = {"admitted": False, "reasons": ["hedged-definition"]}
@@ -6166,6 +6191,7 @@ def _make_candidate_clues(model, entries, context, weekday, *, reviewed_pack=Non
     )
     clue_timing["safetyNormalization"] = round(max(0.0, monotonic() - safety_started), 3)
     context["_clue_safety_fallbacks"] = safety_fallbacks
+    archive_dedup.close()
     publish_timing()
     return title.strip(), safe_clues
 

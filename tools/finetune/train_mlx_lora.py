@@ -48,9 +48,8 @@ class LoraTrainConfig:
     grad_checkpoint: bool = True
     lora_layers: int = 16
     lora_rank: int = 16
-    lora_alpha: int = 32
     lora_dropout: float = 0.05
-    lora_scale: float = 2.0
+    lora_scale: float = 20.0
     learning_rate: float = 1e-4
     iters: int = 1500
     val_batches: int = 25
@@ -83,7 +82,6 @@ class LoraTrainConfig:
             "mask_prompt": self.mask_prompt,
             "lora_parameters": {
                 "rank": self.lora_rank,
-                "alpha": self.lora_alpha,
                 "dropout": self.lora_dropout,
                 "scale": self.lora_scale,
             },
@@ -270,9 +268,8 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--no-grad-checkpoint", action="store_true")
     parser.add_argument("--lora-layers", type=int, default=16)
     parser.add_argument("--lora-rank", type=int, default=16)
-    parser.add_argument("--lora-alpha", type=int, default=32)
     parser.add_argument("--lora-dropout", type=float, default=0.05)
-    parser.add_argument("--lora-scale", type=float, default=2.0)
+    parser.add_argument("--lora-scale", type=float, default=20.0)
     parser.add_argument("--learning-rate", type=float, default=1e-4)
     parser.add_argument("--iters", type=int, default=1500)
     parser.add_argument("--val-batches", type=int, default=25)
@@ -297,7 +294,6 @@ def main(argv: list[str] | None = None) -> int:
         grad_checkpoint=not args.no_grad_checkpoint,
         lora_layers=args.lora_layers,
         lora_rank=args.lora_rank,
-        lora_alpha=args.lora_alpha,
         lora_dropout=args.lora_dropout,
         lora_scale=args.lora_scale,
         learning_rate=args.learning_rate,
