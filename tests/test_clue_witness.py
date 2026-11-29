@@ -264,3 +264,93 @@ def test_evaluation_tolerates_receipts_without_witnessed_counts():
     )
     assert report["summary"]["familyCountsWitnessed"] is None
     assert report["summary"]["witnessGap"] is None
+
+
+def test_expanded_polyseme_surface_pivot_witnessed_without_angles():
+    verdict = witness_pun("Stadium with a steep pitch?", "ARENA")
+    assert verdict["witnessed"] is True
+    assert verdict["family"] == "pun"
+    assert verdict["pivot"] == "PITCH"
+    assert verdict["senseSource"] == "expanded-v1"
+    assert verdict["witnessKind"] == "expanded-polyseme"
+
+
+def test_angle_backed_pun_families_are_witnessed_with_source_and_kind():
+    from crossword.clue_angles import find_angles
+
+    compound = witness_pun(
+        "Dining spot with no table?",
+        "NOTABLE",
+        angles=find_angles("NOTABLE"),
+    )
+    assert compound["witnessed"] is True
+    assert compound["family"] == "pun"
+    assert compound["witnessKind"] == "compound-split"
+    assert compound["senseSource"] == "compound-split:NO+TABLE"
+
+    agentive = witness_pun(
+        "Mountain stream, literally?",
+        "FLOWER",
+        angles=find_angles("FLOWER"),
+    )
+    assert agentive["witnessed"] is True
+    assert agentive["family"] == "pun"
+    assert agentive["witnessKind"] == "agentive-er"
+    assert agentive["senseSource"] == "agentive-er:FLOW+ER"
+
+    capitonym = witness_pun(
+        "Make glossy in Krakow?",
+        "POLISH",
+        angles=find_angles("POLISH"),
+    )
+    assert capitonym["witnessed"] is True
+    assert capitonym["family"] == "pun"
+    assert capitonym["witnessKind"] == "capitonym"
+    assert capitonym["senseSource"] == "capitonym:polish/Polish"
+
+    false_friend = witness_pun(
+        "Poisonous birthday surprise?",
+        "GIFT",
+        angles=find_angles("GIFT", languages=("de",)),
+    )
+    assert false_friend["witnessed"] is True
+    assert false_friend["family"] == "pun"
+    assert false_friend["witnessKind"] == "false-friend"
+    assert false_friend["senseSource"] == "false-friend:EN/DE"
+
+    dispatched = witness_clue_family(
+        "pun",
+        "Mountain stream, literally?",
+        "FLOWER",
+        angles=find_angles("FLOWER"),
+    )
+    assert dispatched["witnessed"] is True
+    assert dispatched["family"] == "pun"
+    assert dispatched["senseSource"] == "agentive-er:FLOW+ER"
+    assert dispatched["witness"]["witnessKind"] == "agentive-er"
+
+
+def test_bare_question_mark_stays_pseudo_pun_even_with_non_pun_angles():
+    from crossword.clue_angles import find_angles
+
+    for clue, answer in (
+        ("A quiet room?", "DEN"),
+        ("More shady?", "SHADIER"),
+        ("Alpine town?", "ALTA"),
+        ("Right away?", "ASAP"),
+        ("Weary breath?", "SIGH"),
+    ):
+        verdict = witness_pun(clue, answer, angles=find_angles(answer))
+        assert verdict["witnessed"] is False
+        assert verdict["family"] == "pseudo-pun"
+
+
+def test_factual_relation_supports_slovenian_and_capitalized_polish():
+    sl = witness_factual_relation("Bread in Slovenian")
+    assert sl["witnessed"] is True and sl["language"] == "slovenian"
+
+    pl = witness_factual_relation("Polish affirmative")
+    assert pl["witnessed"] is True and pl["language"] == "polish"
+
+    cosmetic = witness_factual_relation("Nail polish")
+    assert cosmetic["witnessed"] is False and cosmetic["family"] == "definition"

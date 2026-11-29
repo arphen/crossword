@@ -34,6 +34,9 @@ uses the curated homograph ledger below and labels every pun verdict
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
+
+from .clue_angles import EXPANDED_SENSE_INDEX, EXPANDED_SENSE_SOURCE_ID
 
 WITNESS_VERSION = "private-clue-witness-v1"
 SENSE_SOURCE_ID = "curated-v1"
@@ -107,12 +110,20 @@ _SPOKEN_LABEL_RE = re.compile(
 )
 _ABBREVIATION_RE = re.compile(r"[\[(]\s*abbr\.?\s*[\])]|\bbriefly\b", re.IGNORECASE)
 _LANGUAGE_RE = re.compile(
-    r"\b(?:in\s+)?(Dutch|French|German|Italian|Portuguese|Spanish|Japanese)\b",
-    re.IGNORECASE,
+    r"\b(?:[Ii][Nn]\s+)?((?i:Dutch|French|German|Italian|Portuguese|Spanish|Japanese|Slovenian|Slovene)|Polish)\b"
+    r"|\b[Ii][Nn]\s+(polish)\b"
 )
 _BRACKET_WRAP_RE = re.compile(r"^\[.*\]$", re.DOTALL)
 _HIDDEN_CUE_RE = re.compile(r"\b(?:hidden|concealed|inside|within|part\s+of|found\s+in)\b", re.IGNORECASE)
 _QUOTED_SPAN_RE = re.compile(r"[\"“‘]([^\"”’\n]{2,96})[\"”’]")
+
+_PUN_ANGLE_PRIORITY = {
+    "polyseme": 0,
+    "false-friend": 1,
+    "capitonym": 2,
+    "agentive-er": 3,
+    "compound-split": 4,
+}
 
 
 def _letters_only(value) -> str:
@@ -130,34 +141,126 @@ def ledger_senses(pivot: str):
     return _LEDGER_INDEX.get(_letters_only(pivot) or pivot.upper())
 
 
-def witness_pun(clue, answer=None) -> dict:
-    """Witness a pun claim: trailing ``?`` plus a ledger pivot in the surface.
+def expanded_senses(pivot: str):
+    """Return senses from the expanded inventory for a pivot, or None."""
+    if not isinstance(pivot, str):
+        return None
+    return EXPANDED_SENSE_INDEX.get(_letters_only(pivot) or pivot.upper())
 
-    The pivot must appear as a surface token, carry two ledger senses, and
-    must not be the answer itself. A trailing ``?`` without a pivot yields
-    ``pseudo-pun``, never ``pun``. No ``?`` at all is not a pun claim.
+
+def _normalize_angle_record(angle) -> dict | None:
+    if isinstance(angle, Mapping):
+        kind = angle.get("kind")
+        pivot = angle.get("pivot")
+        parts = angle.get("senses_or_parts") or angle.get("sensesOrParts") or ()
+        witness = angle.get("witness") or "clue-angles"
+        allowed = angle.get("allowed_lanes") or angle.get("allowedLanes") or ()
+    elif hasattr(angle, "kind") and hasattr(angle, "allowed_lanes"):
+        kind = getattr(angle, "kind", None)
+        pivot = getattr(angle, "pivot", None)
+        parts = getattr(angle, "senses_or_parts", ())
+        witness = getattr(angle, "witness", None) or "clue-angles"
+        allowed = getattr(angle, "allowed_lanes", ())
+    else:
+        return None
+    if not isinstance(kind, str) or not isinstance(pivot, str):
+        return None
+    allowed_set = {str(lane) for lane in allowed}
+    if "pun" not in allowed_set:
+        return None
+    senses = [str(part) for part in parts if str(part).strip()]
+    if not senses:
+        return None
+    return {
+        "kind": kind,
+        "pivot": _letters_only(pivot) or pivot.upper(),
+        "senses": senses,
+        "witness": str(witness),
+    }
+
+
+def _select_pun_angle(angles, surface_tokens: set[str]) -> dict | None:
+    if angles is None:
+        return None
+    items = [angles] if (isinstance(angles, Mapping) or hasattr(angles, "kind")) else list(angles)
+    candidates: list[tuple[int, int, dict]] = []
+    for raw in items:
+        record = _normalize_angle_record(raw)
+        if record is None:
+            continue
+        part_tokens = set()
+        for part in record["senses"]:
+            part_tokens.update(re.findall(r"[A-Za-z]+", part.upper()))
+        has_surface_overlap = 0 if (part_tokens & surface_tokens) else 1
+        priority = _PUN_ANGLE_PRIORITY.get(record["kind"], 99)
+        candidates.append((has_surface_overlap, priority, record))
+    if not candidates:
+        return None
+    candidates.sort(key=lambda row: (row[0], row[1], row[2]["pivot"], row[2]["witness"]))
+    return candidates[0][2]
+
+
+def witness_pun(clue, answer=None, *, angles=None) -> dict:
+    """Witness a pun claim: trailing ``?`` plus a ledger or angle witness.
+
+    The pivot may come from ``HOMOGRAPH_LEDGER`` (``curated-v1``), the
+    expanded sense inventory in ``clue_angles.py`` (``expanded-v1``), or a
+    pun-eligible ``ClueAngle`` supplied via ``angles`` (expanded polyseme,
+    compound split, ``-er`` agentive reading, capitonym, or false friend).
+    A trailing ``?`` without any witness yields ``pseudo-pun``, never ``pun``.
     """
     text = clue if isinstance(clue, str) else ""
     stripped = text.strip()
     if not stripped.endswith("?"):
         return {"witnessed": False, "family": "definition", "reason": "no-question-mark"}
     answer_letters = _letters_only(answer) if answer is not None else ""
+    surface_tokens = _tokens(stripped)
     candidates = sorted(
-        (token for token in _tokens(stripped) if token in _LEDGER_INDEX and token != answer_letters),
+        (token for token in surface_tokens if token in _LEDGER_INDEX and token != answer_letters),
         key=len,
         reverse=True,
     )
-    if not candidates:
-        return {"witnessed": False, "family": "pseudo-pun", "reason": "no-ledger-pivot"}
-    pivot = candidates[0]
-    sense_a, sense_b = _LEDGER_INDEX[pivot]
-    return {
-        "witnessed": True,
-        "family": "pun",
-        "pivot": pivot,
-        "senses": [sense_a, sense_b],
-        "senseSource": SENSE_SOURCE_ID,
-    }
+    if candidates:
+        pivot = candidates[0]
+        sense_a, sense_b = _LEDGER_INDEX[pivot]
+        return {
+            "witnessed": True,
+            "family": "pun",
+            "pivot": pivot,
+            "senses": [sense_a, sense_b],
+            "senseSource": SENSE_SOURCE_ID,
+        }
+    angle_match = _select_pun_angle(angles, surface_tokens)
+    if angle_match is not None:
+        return {
+            "witnessed": True,
+            "family": "pun",
+            "pivot": angle_match["pivot"],
+            "senses": angle_match["senses"],
+            "senseSource": angle_match["witness"],
+            "witnessKind": angle_match["kind"],
+        }
+    expanded_candidates = sorted(
+        (
+            token
+            for token in surface_tokens
+            if token in EXPANDED_SENSE_INDEX and token != answer_letters
+        ),
+        key=len,
+        reverse=True,
+    )
+    if expanded_candidates:
+        pivot = expanded_candidates[0]
+        sense_a, sense_b = EXPANDED_SENSE_INDEX[pivot]
+        return {
+            "witnessed": True,
+            "family": "pun",
+            "pivot": pivot,
+            "senses": [sense_a, sense_b],
+            "senseSource": EXPANDED_SENSE_SOURCE_ID,
+            "witnessKind": "expanded-polyseme",
+        }
+    return {"witnessed": False, "family": "pseudo-pun", "reason": "no-ledger-pivot"}
 
 
 def witness_fill_blank(clue) -> dict:
@@ -233,10 +336,11 @@ def witness_factual_relation(clue, relation_pattern_matched=False) -> dict:
     text = clue if isinstance(clue, str) else ""
     match = _LANGUAGE_RE.search(text)
     if match is not None:
+        lang = (match.group(1) or match.group(2)).casefold()
         return {
             "witnessed": True,
             "family": "factual-relation",
-            "language": match.group(1).casefold(),
+            "language": lang,
             "span": {"start": match.start(), "end": match.end()},
         }
     if relation_pattern_matched is True:
@@ -262,7 +366,14 @@ def witness_hidden_word_span(clue) -> dict:
     }
 
 
-def witness_clue_family(claimed_family, clue, answer=None, relation_pattern_matched=False) -> dict:
+def witness_clue_family(
+    claimed_family,
+    clue,
+    answer=None,
+    relation_pattern_matched=False,
+    *,
+    angles=None,
+) -> dict:
     """Admit or reduce one claimed family to its witnessed family.
 
     Returns ``claimed``, ``witnessed`` (bool), ``family`` (the witnessed
@@ -272,7 +383,7 @@ def witness_clue_family(claimed_family, clue, answer=None, relation_pattern_matc
     ``pseudo-pun`` for a bare ``?``), and it says so.
     """
     if claimed_family == "pun":
-        verdict = witness_pun(clue, answer)
+        verdict = witness_pun(clue, answer, angles=angles)
     elif claimed_family == "fill-blank":
         verdict = witness_fill_blank(clue)
     elif claimed_family == "spoken-equivalent":
