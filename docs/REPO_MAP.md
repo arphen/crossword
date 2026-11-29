@@ -419,6 +419,7 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `src/crossword/app.py` — `GameSession:98`, `GameSession.__init__:99`, `GameSession.update_cell:108`, `GameSession.to_dict:111`, `_react_index:122`, `index:131`, `future_index:137`, `react_assets:142`, `get_crossword:150`, `get_crossword_by_date:156`, `daterange:186`, `get_random_crossword:201`, `grid:248`, `get_completed_puzzles:255`, `check_puzzle_completed:266`, `mark_puzzle_completed:279` (+9 more)
 - `src/crossword/calibration_api.py` — `CalibrationSessionRecord:25`, `CalibrationRuntimeUnavailable:35`, `CalibrationPayloadRejected:39`, `_error:43`, `_canonical_json:50`, `_valid_uuid:54`, `_same_origin:63`, `_read_bounded_json:68`, `_catalog_stimuli:87`, `_run_validator:99`, `_sequences:144`, `_has_active_response:157`, `_validate_host_invariants:180`, `_validate_append:206`, `_etag:239`, `_session_response:243` (+4 more)
 - `src/crossword/calibration_hypothesis_api.py` — `CalibrationHypothesisDeckRecord:62`, `CalibrationHypothesisResponseRecord:79`, `CalibrationHypothesisActionRecord:96`, `HypothesisRuntimeUnavailable:114`, `_canonical:118`, `_hash:122`, `_valid_uuid:126`, `_local_origin:135`, `_error:140`, `_read_json:147`, `_catalog:168`, `_calibration_and_profile:183`, `_active_chosen_source:216`, `_text:303`, `_reject_player_inference:316`, `_validate_model_paths:322` (+32 more)
+- `src/crossword/clue_angles.py` — `ClueAngle:65`, `ClueAngle.to_dict:75`, `_letters_only:1711`, `normalize_languages:1715`, `_normalize_wordlist:1727`, `_find_compound_splits:1737`, `_find_hidden_carrier:1758`, `_find_dynamic_agentive:1786`, `find_angles:1807`, `board_angle_coverage:2083`
 - `src/crossword/clue_bakeoff.py` — `Arm:133`, `parse_arm_spec:140`, `load_answers:157`, `derived_seed:183`, `build_messages:188`, `_parse_clue:212`, `draft_model_arm:231`, `load_file_arm:286`, `build_cards:309`, `build_sheet_html:334`, `score:398`, `build_attestation:432`, `refuse_evidence_dir:468`
 - `src/crossword/clue_candidate_admission.py` — `_tokens:32`, `token_overlap:36`, `shape_admit:46`, `admit_candidate:58`, `select_survivors:76`, `comparison_payload:84`, `validate_comparison_response:99`, `score_surface_set:112`
 - `src/crossword/clue_genre.py` — `_text:132`, `observe_clue_genre:136`, `census_genres:203`
@@ -429,7 +430,7 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `src/crossword/clue_review_bundle.py` — `canonical_review_json:26`, `_digest:36`, `_text:42`, `_mapping:51`, `_json_copy:57`, `build_clue_review_bundle:64`, `verify_clue_review_bundle:176`
 - `src/crossword/clue_semantic_challenger.py` — `_codes:50`, `_mechanical_statuses:56`, `_model_projection:69`, `challenge_private_clue_pair:118`, `summarize_challenge_classifications:217`
 - `src/crossword/clue_specimens.py` — `real_path:41`, `load_harvest:49`, `is_scaffold_surface:107`, `_seeded_at:115`, `_slug:121`, `seed_records:127`, `_repo_root:249`, `ledger_path:253`, `_text:261`, `make_record:265`, `validate_ledger:303`, `load_ledger:349`, `save_ledger:364`, `_canonical_digest:378`, `ledger_attestation:388`, `agreement_report:418`
-- `src/crossword/clue_witness.py` — `_letters_only:118`, `_tokens:122`, `ledger_senses:126`, `witness_pun:133`, `witness_fill_blank:163`, `_quoted_spans:176`, `witness_spoken_equivalent:183`, `witness_nonverbal_expression:205`, `witness_metalinguistic:218`, `witness_factual_relation:231`, `witness_hidden_word_span:247`, `witness_clue_family:265`
+- `src/crossword/clue_witness.py` — `_letters_only:129`, `_tokens:133`, `ledger_senses:137`, `expanded_senses:144`, `_normalize_angle_record:151`, `_select_pun_angle:182`, `witness_pun:203`, `witness_fill_blank:266`, `_quoted_spans:279`, `witness_spoken_equivalent:286`, `witness_nonverbal_expression:308`, `witness_metalinguistic:321`, `witness_factual_relation:334`, `witness_hidden_word_span:351`, `witness_clue_family:369`
 - `src/crossword/construction_evidence.py` — `_canonical:24`, `_digest:28`, `_entry_id:32`, `_entry_cells:40`, `_board_projection:58`, `_round:74`, `_foothold_seed_plan:78`, `evaluate_private_board:211`
 - `src/crossword/construction_runtime.py` — `FullSizeRuntimeUnavailable:45`, `FullSizeDraftRejected:49`, `FullSizeDraftCancelled:53`, `_validated_options:57`, `_validate_result:97`, `_validate_admitted_wordlist:137`, `_stop_process:190`, `_run_cancellable:223`, `generate_full_size_draft:264`
 - `src/crossword/construction_simulation_adapter.py` — `DerivedFillSignalEnvelope:46`, `EstimateProvenanceEnvelope:52`, `EstimateProvenanceBinding:71`, `_canonical:82`, `_digest:92`, `_probability:96`, `_entry_cells:104`, `_crossings:126`, `_normalize_estimate_envelope:166`, `_estimate_provenance_binding:259`, `_verified_estimate_provenance:299`, `build_simulation_request:337`, `_invoke_bridge:432`, `run_sibling_simulation:463`, `evaluate_sibling_adapter:522`
@@ -478,6 +479,7 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `src/crossword/token_construction.py` — `NativeTokenConstructionRejected:26`, `_entry_id:30`, `_entry_cells:34`, `_bounded_text:53`, `_grid_dimensions:62`, `construct_native_token_grid:72`, `validate_native_token_cells:203`, `emit_single_cell_language_tokens:340`, `native_token_hints:424`
 - `src/crossword/v2_session_journal.py` — `FuturePuzzleV2PublishedRecord:54`, `FuturePuzzleV2SolveSession:71`, `FuturePuzzleV2SolveEvent:86`, `FuturePuzzleV2SolveAnalysis:104`, `_canonical:115`, `_v2_envelope_error:119`, `_validate_publication_receipt:126`, `_validated_published_record:148`, `_validated_profile_candidate:181`, `_validated_session_puzzle:216`, `_indexes:241`, `_validate_event_v2:277`, `_validate_v2_initial_grid:300`, `_writer_matches:307`, `_session_error:314`, `_recompute_final_v2_analysis:318` (+4 more)
 - `src/crossword/weekday_mechanics_evaluation.py` — `_canonical:23`, `_digest:33`, `_ordinary_answer:37`, `_board_and_provenance:47`, `_theme_entries:64`, `_mechanic_base:81`, `evaluate_thursday_mechanic_board:89`, `_evaluate_fallback:238`, `_entry_id:279`, `_uncertainty:283`, `_report:292`, `evaluate_thursday_mechanic_suite:320`, `evaluate_sunday_size_gate:354`
+- `src/crossword/weekday_recipes.py` — `LaneTemplate:44`, `LaneTemplate.format_prompt:52`, `WeekdayRecipe:83`, `RoutedEntry:99`, `_make_recipe:240`, `get_weekday_recipe:383`, `render_lane_prompt:393`, `_allocate_lane_quotas:413`, `_seeded_tiebreak:454`, `_best_angle_for_lane:459`, `route_board_entries:467`, `summarize_board_routing:575`
 
 ## tests
 
@@ -493,6 +495,7 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `tests/test_api_isolated.py`
 - `tests/test_calibration_api.py`
 - `tests/test_calibration_hypothesis_api.py`
+- `tests/test_clue_angles.py`
 - `tests/test_clue_bakeoff.py`
 - `tests/test_clue_candidate_admission.py`
 - `tests/test_clue_derivation_leak.py`
@@ -562,6 +565,7 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `tests/test_token_construction.py`
 - `tests/test_v2_session_journal.py`
 - `tests/test_weekday_mechanics_evaluation.py`
+- `tests/test_weekday_recipes.py`
 
 ## tools
 
