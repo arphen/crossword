@@ -376,6 +376,7 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `scripts/clue-cold-solver.py` — `_normalize:82`, `_salvage:86`, `_chat:100`, `_attempt_one:150`, `_attempt_two:166`, `_reveal:185`, `_classify:209`, `probe:237`, `main:269`
 - `scripts/clue-family-chisquare.py` — `_nyt_family:44`, `_benchmark_family:55`, `_chi_square:78`, `_monte_carlo_pvalue:93`, `main:112`
 - `scripts/clue-judge-calibration.py` — `_load_solvers:56`, `main:69`
+- `scripts/curate-wordlist.py` — `detect_input_wordlist:28`, `_load_boosts_config:44`, `build_parser:64`, `main:87`
 - `scripts/doctor.py` — `read_pin:14`, `command_version:22`, `node_package_manager:36`, `python_version:44`, `main:48`
 - `scripts/episteme-brief-evaluation.cjs` — `digest:22`, `parseArgs:26`, `buildReport:31`
 - `scripts/episteme-reducer.cjs`
@@ -475,9 +476,11 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `src/crossword/solve_replay.py` — `SolveReplayUnavailable:16`, `SolveReplayRejected:20`, `analyze_solve_session:24`, `analyze_solve_session_v2:29`, `validate_solve_puzzle_v2:34`, `evaluate_puzzle_v2_publication_gate:43`, `_analyze_solve_session:90`, `_run_analyzer:97`
 - `src/crossword/specimen_api.py` — `_repo_root:45`, `_attest_dir:49`, `_error:56`, `_local_origin:63`, `_read_body:68`, `_ledger_or_missing:87`, `_summary:96`, `list_specimens:126`, `specimen_status:142`, `seed_specimens:151`, `record_verdict:179`, `link_pair:213`, `attest_specimens:242`
 - `src/crossword/static/styles.css`
+- `src/crossword/theme_brainstorm.py` — `ThemeEntry:38`, `ThemeEntry.to_dict:44`, `ThemeRevealer:49`, `ThemeRevealer.to_dict:55`, `ThemeProposal:60`, `ThemeProposal.answer_strings:72`, `ThemeProposal.to_dict:75`, `normalize_entry_answer:87`, `is_valid_xfill_entry:103`, `has_symmetric_lengths:112`, `_select_symmetric_theme_entries:120`, `_normalize_weekday:372`, `_mode_for_weekday:381`, `_fallback_seed:385`, `_extract_response_text:398`, `_parse_json_payload:417` (+5 more)
 - `src/crossword/token_construction.py` — `NativeTokenConstructionRejected:26`, `_entry_id:30`, `_entry_cells:34`, `_bounded_text:53`, `_grid_dimensions:62`, `construct_native_token_grid:72`, `validate_native_token_cells:203`, `emit_single_cell_language_tokens:340`, `native_token_hints:424`
 - `src/crossword/v2_session_journal.py` — `FuturePuzzleV2PublishedRecord:54`, `FuturePuzzleV2SolveSession:71`, `FuturePuzzleV2SolveEvent:86`, `FuturePuzzleV2SolveAnalysis:104`, `_canonical:115`, `_v2_envelope_error:119`, `_validate_publication_receipt:126`, `_validated_published_record:148`, `_validated_profile_candidate:181`, `_validated_session_puzzle:216`, `_indexes:241`, `_validate_event_v2:277`, `_validate_v2_initial_grid:300`, `_writer_matches:307`, `_session_error:314`, `_recompute_final_v2_analysis:318` (+4 more)
 - `src/crossword/weekday_mechanics_evaluation.py` — `_canonical:23`, `_digest:33`, `_ordinary_answer:37`, `_board_and_provenance:47`, `_theme_entries:64`, `_mechanic_base:81`, `evaluate_thursday_mechanic_board:89`, `_evaluate_fallback:238`, `_entry_id:279`, `_uncertainty:283`, `_report:292`, `evaluate_thursday_mechanic_suite:320`, `evaluate_sunday_size_gate:354`
+- `src/crossword/wordlist_curation.py` — `CurationReceipt:692`, `CurationReceipt.to_dict:704`, `is_archaic_roman_numeral:717`, `_clamp_score:726`, `score_word:730`, `_normalize_boosts:773`, `_normalize_blocklist:787`, `curate_wordlist_lines:800`, `curate_wordlist_file:874`
 
 ## tests
 
@@ -559,9 +562,11 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `tests/test_session_journal.py`
 - `tests/test_solve_replay.py`
 - `tests/test_specimen_api.py`
+- `tests/test_theme_brainstorm.py`
 - `tests/test_token_construction.py`
 - `tests/test_v2_session_journal.py`
 - `tests/test_weekday_mechanics_evaluation.py`
+- `tests/test_wordlist_curation.py`
 
 ## tools
 
