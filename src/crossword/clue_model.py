@@ -292,6 +292,8 @@ class OpenAICompatAdapter:
             body["seed"] = call.seed
         if call.top_p is not None:
             body["top_p"] = call.top_p
+        if self.kind == "local":
+            body["chat_template_kwargs"] = {"enable_thinking": False}
         return body
 
     def chat(self, call: ChatCall) -> Any:

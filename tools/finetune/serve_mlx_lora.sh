@@ -6,7 +6,9 @@ set -euo pipefail
 
 MLX_PYTHON="${MLX_PYTHON:-python3}"
 MLX_MODEL="${MLX_MODEL:-mlx-community/Qwen3-8B-4bit}"
-MLX_ADAPTER_PATH="${MLX_ADAPTER_PATH:-instance/finetune/adapters/nyt-clue-qwen3-8b}"
+# An explicitly empty MLX_ADAPTER_PATH serves the base model (for A/B runs);
+# only an unset variable falls back to the default run directory.
+MLX_ADAPTER_PATH="${MLX_ADAPTER_PATH-instance/finetune/adapters/nyt-clue-qwen3-8b}"
 MLX_HOST="${MLX_HOST:-127.0.0.1}"
 MLX_PORT="${MLX_PORT:-8080}"
 MLX_MAX_TOKENS="${MLX_MAX_TOKENS:-256}"
@@ -32,10 +34,12 @@ args=(
   --max-tokens "$MLX_MAX_TOKENS"
 )
 
-if [[ -n "$MLX_ADAPTER_PATH" && -d "$MLX_ADAPTER_PATH" ]]; then
+# A --dry-run creates the run directory with only lora_config.yaml, so require
+# trained weights rather than just the directory.
+if [[ -n "$MLX_ADAPTER_PATH" && -f "$MLX_ADAPTER_PATH/adapter_config.json" && -f "$MLX_ADAPTER_PATH/adapters.safetensors" ]]; then
   args+=(--adapter-path "$MLX_ADAPTER_PATH")
 else
-  echo "Note: adapter directory '$MLX_ADAPTER_PATH' not found; serving base model only." >&2
+  echo "Note: no trained adapter at '$MLX_ADAPTER_PATH'; serving base model only." >&2
 fi
 
 echo "Starting mlx_lm.server on http://${MLX_HOST}:${MLX_PORT}/v1" >&2

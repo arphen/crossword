@@ -148,11 +148,13 @@ def make_openai_chat_fn(
                 "temperature": temperature,
                 "max_tokens": max_tokens,
                 "stream": False,
+                "chat_template_kwargs": {"enable_thinking": False},
             },
         )
         resp.raise_for_status()
         data = resp.json()
-        return str(data["choices"][0]["message"]["content"])
+        content = data["choices"][0]["message"].get("content")
+        return content if isinstance(content, str) else ""
 
     return _call
 

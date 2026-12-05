@@ -76,11 +76,11 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `apps/react/package.json`
 - `apps/react/src/ClueSpring.jsx` — `SPRING_EVENT:13`, `moveSprings:14`, `reducedMotion:18`, `easeOut:29`, `easeIn:30`, `clamp01:31`, `readCentres:41`, `readInk:59`, `resolve:64`, `ClueSpring:80`, `liveFor:111`, `tintFor:116`, `shapeOf:127`, `paint:139`, `loop:241`, `wake:249` (+14 more)
 - `apps/react/src/ComboMeter.jsx` — `formatPoints:10`, `multiplierText:11`, `ComboMeter:24`, `later:33`, `pop:34`, `unsubscribe:39`
-- `apps/react/src/CrosswordView.jsx` — `displayedPuzzleWeekday:21`, `clueSignalKind:37`, `renderClueSurface:47`, `classes:75`, `CrosswordView:85`, `scheduleTerritory:106`, `changeSettings:117`, `timer:129`, `copyPuzzleLink:132`, `copied:135`, `fallback:138`, `describeRebusInput:155`, `entryContainsCell:172`, `entryAtCell:177`, `directional:178`, `tokenAt:191` (+29 more)
+- `apps/react/src/CrosswordView.jsx` — `displayedPuzzleWeekday:21`, `clueSignalKind:37`, `renderClueSurface:47`, `classes:75`, `CrosswordView:85`, `scheduleTerritory:106`, `changeSettings:119`, `timer:131`, `copyPuzzleLink:134`, `copied:137`, `fallback:140`, `describeRebusInput:157`, `entryContainsCell:181`, `entryAtCell:186`, `directional:187`, `tokenAt:200` (+36 more)
 - `apps/react/src/CrosswordView.test.jsx`
-- `apps/react/src/MobileView.jsx` — `MobileView:5`, `setHiddenInput:6`
+- `apps/react/src/MobileView.jsx` — `MobileView:5`, `handleKeyDown:15`
 - `apps/react/src/Rapture.jsx` — `RaptureLayer:12`, `Confetti:31`, `Finale:59`
-- `apps/react/src/ViewControls.jsx` — `optionValue:88`, `ViewControls:90`, `choose:91`
+- `apps/react/src/ViewControls.jsx` — `optionValue:87`, `ViewControls:89`, `handlePointerDown:97`, `handleKeyDown:107`, `handleToggle:124`, `choose:128`
 - `apps/react/src/Volley.jsx` — `reducedMotion:14`, `seeded:17`, `Volley:25`, `fit:37`, `draw:43`, `wake:131`, `room:143`, `add:144`, `burst:147`, `unsubscribe:184`
 - `apps/react/src/answerTrack.js` — `squareUnits:17`, `spreadFill:34`, `boxes:42`
 - `apps/react/src/answerTrack.test.js`
@@ -89,7 +89,7 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `apps/react/src/behavior/desktop-focus.test.js`
 - `apps/react/src/behavior/desktop-link.test.js`
 - `apps/react/src/behavior/desktop.d.ts` — `createOptions:2`
-- `apps/react/src/behavior/desktop.js` — `predatesStock:11`, `focusCell:18`, `scroll:37`, `focusEntryStart:44`, `createOptions:47`, `data:53`, `isHalfCompleted:139`, `weekdayOptions:145`, `selectedWeekday:156`, `activeDirection:159`, `created:168`, `beforeUnmount:205`, `checkAndStartCaching:212`, `needsMore:215`, `handleOnlineStatus:243`, `updateCachedCounts:252` (+95 more)
+- `apps/react/src/behavior/desktop.js` — `predatesStock:11`, `focusCell:18`, `scroll:37`, `focusEntryStart:44`, `createOptions:47`, `data:53`, `isHalfCompleted:141`, `weekdayOptions:147`, `selectedWeekday:160`, `activeDirection:163`, `created:172`, `beforeUnmount:209`, `showNotice:226`, `dismissNotice:237`, `checkAndStartCaching:244`, `needsMore:247` (+94 more)
 - `apps/react/src/behavior/mobile.d.ts` — `createOptions:2`
 - `apps/react/src/behavior/mobile.js` — `createOptions:3`, `myEntries:19`, `sortedEntries:23`, `checkButtonLabel:33`, `toggleCheck:38`, `clearIncorrectAndMarkSolved:48`, `isPerfect:57`, `isEntryFilled:91`, `isCellCorrect:96`, `loadPuzzle:102`, `getCellValue:111`, `getCoordinates:115`, `selectEntry:125`, `focusInput:134`, `handleInput:143`, `handleKeydown:167` (+3 more)
 - `apps/react/src/board-presentation.test.jsx`
@@ -192,7 +192,6 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `apps/react/src/glass/tint.ts` — `Rgb:9`, `GlassTokens:11`, `DEFAULT_TOKENS:43`, `srgbToLinear:71`, `parseColor:76`, `hexToLinear:90`, `oklchToLinear:95`, `clip:102`, `contour:110`, `laneTint:116`, `flameTint:127`, `boardCharge:138`, `share:143`, `readTokens:153`, `read:155`, `n:156` (+5 more)
 - `apps/react/src/glass/webgl2.ts` — `compile:294`, `shader:295`, `createWebGl2Glass:312`, `Program:318`, `WebGl2Glass:326`, `locate:347`, `use:426`
 - `apps/react/src/glass/webgpu.ts` — `Descriptor:14`, `GpuBuffer:15`, `GpuCanvasContext:16`, `GpuDevice:17`, `GpuRenderPipeline:18`, `GpuTexture:19`, `Target:34`, `Pipelines:40`, `WebGpuOptions:50`, `createWebGpuGlass:55`, `errors:71`, `WebGpuGlass:81`, `make:151`, `settle:307`, `group:369`
-- `apps/react/src/lattice.css`
 - `apps/react/src/main.jsx` — `FutureApp:14`, `App:17`
 - `apps/react/src/mobile.css`
 - `apps/react/src/parity.test.js`
@@ -584,7 +583,7 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `tools/finetune/README.md`
 - `tools/finetune/__init__.py`
 - `tools/finetune/curate_nyt_clues.py` — `CuratedExample:200`, `clean_clue_text:212`, `_derivational_stems:221`, `has_answer_leak:255`, `filter_reason:298`, `classify_clue_style:333`, `_parse_year:366`, `_normalize_weekday:378`, `iter_puzzle_files:384`, `extract_puzzle_entries:393`, `_weighted_sample:459`, `split_by_answer:496`, `format_chat_record:540`, `_write_jsonl:557`, `_split_stats:567`, `curate_dataset:576` (+2 more)
-- `tools/finetune/eval_mlx_lora.py` — `validate_loopback_url:52`, `strip_thinking_and_wrappers:65`, `parse_test_record:73`, `load_test_cases:115`, `make_openai_chat_fn:131`, `make_ollama_chat_fn:160`, `_word_bucket:192`, `evaluate_cases:202`, `_build_parser:322`, `main:338`
+- `tools/finetune/eval_mlx_lora.py` — `validate_loopback_url:52`, `strip_thinking_and_wrappers:65`, `parse_test_record:73`, `load_test_cases:115`, `make_openai_chat_fn:131`, `make_ollama_chat_fn:162`, `_word_bucket:194`, `evaluate_cases:204`, `_build_parser:324`, `main:340`
 - `tools/finetune/serve_mlx_lora.sh`
 - `tools/finetune/train_mlx_lora.py` — `LoraTrainConfig:40`, `LoraTrainConfig.to_mlx_dict:62`, `_yaml_scalar:91`, `dump_yaml:99`, `validate_jsonl_split:116`, `validate_dataset_dir:146`, `_system_ram_gb:160`, `check_environment:171`, `sanitize_run_name:189`, `write_lora_config:196`, `run_training:204`, `_build_parser:260`, `main:285`
 - `tools/lexicon/README.md`
