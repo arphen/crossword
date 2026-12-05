@@ -68,6 +68,9 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
             completedWords: new Set(),  // Solved clues, by entryKey (`across-17`), never by wording
             activeClueNumber: null,  // Track which clue is active for highlighting
             activeDirection: null,   // Track active clue's direction
+            selectedCell: null,      // Currently focused grid square ({ row, col } | null)
+            notice: null,            // Quiet-glass status notice ({ text, tone } | null)
+            noticeTimer: null,       // Auto-dismiss timeout handle for notice
             isOffline: false,
             cachedCrosswordsCount: {
                 monday: 0,
@@ -115,8 +118,7 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
             timer: 0, // Time in seconds
             timerInterval: null, // Timer interval reference
             showFireworks: false, // Display fireworks overlay
-            fireworks: [], // Array of active fireworks
-            fireworksAnimationId: null, // Animation frame ID
+            fireworksTimeout: null, // Auto-hide timer for completion overlay
             selectedWeekday: 'monday',
             lastLoadedWeekday: 'monday',
             checksUsed: 0, // Track number of times check_all was used
@@ -148,7 +150,9 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
                 { value: 'tuesday', label: 'Tuesday' },
                 { value: 'wednesday', label: 'Wednesday' },
                 { value: 'thursday', label: 'Thursday' },
-                { value: 'friday', label: 'Friday' }
+                { value: 'friday', label: 'Friday' },
+                { value: 'saturday', label: 'Saturday' },
+                { value: 'sunday', label: 'Sunday' }
             ];
         }
     },
@@ -203,12 +207,40 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
         });
     },
     beforeUnmount() {
-        // Clean up timer when component is destroyed
+        // Clean up timers when component is destroyed
         this.stopTimer();
-        // Remove click listener
+        if (this.noticeTimer) {
+            clearTimeout(this.noticeTimer);
+            this.noticeTimer = null;
+        }
+        if (this.fireworksTimeout) {
+            clearTimeout(this.fireworksTimeout);
+            this.fireworksTimeout = null;
+        }
+        // Remove window & document listeners
+        window.removeEventListener('online', this.handleOnlineStatus);
+        window.removeEventListener('offline', this.handleOnlineStatus);
         document.removeEventListener('click', this.handleDocumentClick);
     },
     methods: {
+        showNotice(text, tone = 'info') {
+            if (this.noticeTimer) {
+                clearTimeout(this.noticeTimer);
+                this.noticeTimer = null;
+            }
+            this.notice = { text, tone };
+            this.noticeTimer = setTimeout(() => {
+                this.notice = null;
+                this.noticeTimer = null;
+            }, 4500);
+        },
+        dismissNotice() {
+            if (this.noticeTimer) {
+                clearTimeout(this.noticeTimer);
+                this.noticeTimer = null;
+            }
+            this.notice = null;
+        },
         async checkAndStartCaching(force = false) {
             // Only cache if any day has fewer than 10 puzzles (low threshold)
             // Unless forced (manual trigger)
@@ -395,7 +427,7 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
 
             // Safety check to prevent infinite recursion
             if (attempt > 10) {
-                alert(`Could not find a valid unsolved ${day} puzzle after multiple attempts. Please try again later or choose a different day.`);
+                this.showNotice(`Could not find a valid unsolved ${day} puzzle after multiple attempts. Please try again later or choose a different day.`, 'warning');
                 return;
             }
 
@@ -429,10 +461,12 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
                 // Cache the whole puzzle object (metadata + entries).
                 // Best-effort: a full or unavailable store must never
                 // displace the fresh puzzle just fetched.
-                try {
-                    this.cacheCrossword(day, response.data);
-                } catch (error) {
-                    console.error('Error caching crossword:', error);
+                if (day in this.cachedCrosswordsCount) {
+                    try {
+                        this.cacheCrossword(day, response.data);
+                    } catch (error) {
+                        console.error('Error caching crossword:', error);
+                    }
                 }
 
                 this.init();
@@ -510,7 +544,7 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
             }
 
             if (puzzles.length === 0) {
-                alert(`No cached ${day} crosswords available. Please connect to the internet to download new puzzles.`);
+                this.showNotice(`No cached ${day} crosswords available. Please connect to the internet to download new puzzles.`, 'warning');
                 return;
             }
 
@@ -519,7 +553,7 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
             // through the branch above. Bounding by the shrinking list would
             // trip while bad entries are still being cleared.
             if (attempt > 10) {
-                alert(`Could not find an unsolved ${day} crossword in the cache.`);
+                this.showNotice(`Could not find an unsolved ${day} crossword in the cache.`, 'warning');
                 return;
             }
 
@@ -570,7 +604,7 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
             // If we're online and cache is getting low, fill it up
             if (!this.isOffline) {
                 this.updateCachedCounts();
-                if (puzzles.length < 25) {
+                if (day in this.cachedCrosswordsCount && puzzles.length < 25) {
                     this.fillCache(day, 50 - puzzles.length);
                 }
             }
@@ -665,6 +699,7 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
         init() {
             this.clearChecks(); // Reset visual indicators
             this.completedWords.clear(); // Clear completed words
+            this.selectedCell = null; // Clear active cell selection for the new board
             this.fitPuzzleFrame(); // Cut away black padding around a rectangular grid
             this.buildCellMap();  // Build cell map from crossword entries with new Character model
             this.calculateGridSize();
@@ -1114,6 +1149,21 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
             console.log(`Placed ${this.crossword.length} entries in grid`);
         },
         handle_grid_cell_click(rowIndex, cellIndex) {
+            const opposite = this.direction === 'across' ? 'down' : 'across';
+            const sameCell = Boolean(
+                this.selectedCell &&
+                this.selectedCell.row === rowIndex &&
+                this.selectedCell.col === cellIndex
+            );
+            if (sameCell) {
+                if (this.findWordAt(rowIndex, cellIndex, opposite)) {
+                    this.direction = opposite;
+                }
+            } else if (!this.findWordAt(rowIndex, cellIndex, this.direction) &&
+                       this.findWordAt(rowIndex, cellIndex, opposite)) {
+                this.direction = opposite;
+            }
+            this.selectedCell = { row: rowIndex, col: cellIndex };
             this.selectWordAt(rowIndex, cellIndex);
         },
         selectWordAt(rowIndex, cellIndex) {
@@ -1130,6 +1180,7 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
             // Set active clue for highlighting
             this.activeClueNumber = entry.clue_number;
             this.activeDirection = entry.direction;
+            this.selectedCell = { row: entry.start_y, col: entry.start_x };
 
             // The cursor goes writable first: the grid node already exists, so
             // focus it synchronously instead of waiting for the selection
@@ -1148,6 +1199,7 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
             // Calculate the actual cell position based on direction and index
             const x = entry.direction === 'across' ? entry.start_x + cellIndex : entry.start_x;
             const y = entry.direction === 'across' ? entry.start_y : entry.start_y + cellIndex;
+            this.selectedCell = { row: y, col: x };
 
             // Focus on the specific cell, synchronously like a clue click: the
             // node exists, so the cursor is writable before the commit.
@@ -1174,10 +1226,10 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
             // Return the letters from the Character model
             return cell.letters;
         },
-        findCurrentWord(rowIndex, cellIndex) {
-            // Find the entry that contains this cell in the current direction
+        findWordAt(rowIndex, cellIndex, direction = this.direction) {
+            // Find the entry that contains this cell in the specified direction
             for (const entry of this.crossword) {
-                if (entry.direction === this.direction) {
+                if (entry.direction === direction) {
                     const length = entry.characters.length;
                     if (entry.direction === 'across') {
                         if (entry.start_y === rowIndex &&
@@ -1195,6 +1247,83 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
                 }
             }
             return null;
+        },
+        findCurrentWord(rowIndex, cellIndex) {
+            return this.findWordAt(rowIndex, cellIndex, this.direction);
+        },
+        stepClue(delta = 1) {
+            if (!this.crossword || this.crossword.length === 0) return null;
+            const across = this.crossword
+                .filter(entry => entry.direction === 'across')
+                .sort((a, b) => a.clue_number - b.clue_number);
+            const down = this.crossword
+                .filter(entry => entry.direction === 'down')
+                .sort((a, b) => a.clue_number - b.clue_number);
+            const ordered = [...across, ...down];
+            if (ordered.length === 0) return null;
+
+            const step = delta < 0 ? -1 : 1;
+            let currentIndex = -1;
+            if (this.activeClueNumber !== null && this.activeDirection) {
+                currentIndex = ordered.findIndex(
+                    entry => entry.clue_number === this.activeClueNumber && entry.direction === this.activeDirection
+                );
+            }
+            if (currentIndex === -1 && this.selectedCell) {
+                const current = this.findCurrentWord(this.selectedCell.row, this.selectedCell.col);
+                if (current) {
+                    currentIndex = ordered.findIndex(
+                        entry => entry.clue_number === current.clue_number && entry.direction === current.direction
+                    );
+                }
+            }
+
+            const total = ordered.length;
+            let target = null;
+            if (currentIndex === -1) {
+                const start = step > 0 ? 0 : total - 1;
+                for (let offset = 0; offset < total; offset++) {
+                    const candidate = ordered[((start + step * offset) % total + total) % total];
+                    if (!this.completedWords.has(entryKey(candidate))) {
+                        target = candidate;
+                        break;
+                    }
+                }
+                if (!target) {
+                    target = ordered[start];
+                }
+            } else {
+                for (let offset = 1; offset <= total; offset++) {
+                    const candidate = ordered[((currentIndex + step * offset) % total + total) % total];
+                    if (!this.completedWords.has(entryKey(candidate))) {
+                        target = candidate;
+                        break;
+                    }
+                }
+                if (!target) {
+                    target = ordered[((currentIndex + step) % total + total) % total];
+                }
+            }
+
+            let targetRow = target.start_y;
+            let targetCol = target.start_x;
+            for (let i = 0; i < target.characters.length; i++) {
+                const col = target.direction === 'across' ? target.start_x + i : target.start_x;
+                const row = target.direction === 'across' ? target.start_y : target.start_y + i;
+                const value = this.grid[row]?.[col];
+                if (value === '' || value === undefined) {
+                    targetRow = row;
+                    targetCol = col;
+                    break;
+                }
+            }
+
+            this.direction = target.direction;
+            this.activeClueNumber = target.clue_number;
+            this.activeDirection = target.direction;
+            this.selectedCell = { row: targetRow, col: targetCol };
+            focusCell(this, targetRow, targetCol, { deferScroll: true });
+            return target;
         },
         isWordEdge(rowIndex, cellIndex, direction) {
             // True when this cell is the last cell going forward, or the first
@@ -1235,6 +1364,7 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
             // focus lands synchronously — adjacent cell, native scroll — so
             // the keystroke's letter and the cursor commit together.
             if (targetCell !== null) {
+                this.selectedCell = { row: targetY, col: targetX };
                 focusCell(this, targetY, targetX);
                 this.selectWordAt(targetY, targetX);
             } else {
@@ -1245,9 +1375,27 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
         handle_crossword_cell_keydown(event, rowIndex, cellIndex) {
             // Check if this is a rebus cell and Space is pressed
             const isRebusCell = this.isRebus(cellIndex, rowIndex);
-            if (isRebusCell && event.key === ' ') {
+            if (event.key === ' ') {
                 event.preventDefault();
-                this.openRebusMenu(event, rowIndex, cellIndex);
+                if (isRebusCell) {
+                    this.openRebusMenu(event, rowIndex, cellIndex);
+                    return;
+                }
+                const opposite = this.direction === 'across' ? 'down' : 'across';
+                if (this.findWordAt(rowIndex, cellIndex, opposite)) {
+                    this.direction = opposite;
+                }
+                this.selectedCell = { row: rowIndex, col: cellIndex };
+                this.selectWordAt(rowIndex, cellIndex);
+                return;
+            }
+
+            if (event.key === 'Tab') {
+                event.preventDefault();
+                if (!this.selectedCell) {
+                    this.selectedCell = { row: rowIndex, col: cellIndex };
+                }
+                this.stepClue(event.shiftKey ? -1 : 1);
                 return;
             }
 
@@ -1256,6 +1404,7 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
                     this.move(rowIndex, cellIndex, 'forward');
                 else {
                     this.direction = 'across';
+                    this.selectedCell = { row: rowIndex, col: cellIndex };
                     this.selectWordAt(rowIndex, cellIndex);
                 }
             } else if (event.key === "ArrowLeft") {
@@ -1263,6 +1412,7 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
                     this.move(rowIndex, cellIndex, 'backward');
                 else {
                     this.direction = 'across';
+                    this.selectedCell = { row: rowIndex, col: cellIndex };
                     this.selectWordAt(rowIndex, cellIndex);
                 }
             } else if (event.key === "ArrowDown") {
@@ -1270,6 +1420,7 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
                     this.move(rowIndex, cellIndex, 'forward');
                 else {
                     this.direction = 'down';
+                    this.selectedCell = { row: rowIndex, col: cellIndex };
                     this.selectWordAt(rowIndex, cellIndex);
                 }
             } else if (event.key === "ArrowUp") {
@@ -1277,12 +1428,14 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
                     this.move(rowIndex, cellIndex, 'backward');
                 else {
                     this.direction = 'down';
+                    this.selectedCell = { row: rowIndex, col: cellIndex };
                     this.selectWordAt(rowIndex, cellIndex);
                 }
             } else if (event.key === "Backspace") {
                 this.grid[rowIndex][cellIndex] = '';
                 this.$forceUpdate();
                 event.preventDefault();
+                this.selectedCell = { row: rowIndex, col: cellIndex };
                 this.move(rowIndex, cellIndex, 'backward');
             } else if (event.key.length === 1 && /^[a-zA-Z]$/.test(event.key)) {
                 // For rebus cells, only allow single-letter input via context menu
@@ -1294,6 +1447,7 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
                 this.grid[rowIndex][cellIndex] = event.key.toUpperCase();
                 this.$forceUpdate();
                 event.preventDefault();
+                this.selectedCell = { row: rowIndex, col: cellIndex };
                 this.move(rowIndex, cellIndex, 'forward');
                 if (this.isChecking) {
                     this.clearChecks();
@@ -1448,6 +1602,7 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
             }
         },
         async fillCache(day, count) {
+            if (!(day in this.cachedCrosswordsCount)) return;
             // Don't start caching if we already have 50 puzzles
             const currentCount = this.cachedCrosswordsCount[day];
             if (currentCount >= 50 || this.activeCaching[day] || this.cachingErrors[day] > 3) {
@@ -1532,7 +1687,7 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
         },
         async manuallyStartCaching() {
             if (this.isCachingInProgress) {
-                alert('Caching is already in progress!');
+                this.showNotice('Caching is already in progress!', 'info');
                 return;
             }
 
@@ -1582,7 +1737,7 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
 
             } catch (error) {
                 console.error('Error fetching completed puzzles from backend:', error);
-                alert('Unable to load completed puzzles. Please make sure the server is running.');
+                this.showNotice('Unable to load completed puzzles. Please make sure the server is running.', 'error');
             }
 
             this.solvedPuzzlesList = allSolved;
@@ -1590,7 +1745,7 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
 
         async markCurrentPuzzleAsComplete(onConfirmed = undefined) {
             if (!this.currentPuzzleMetadata) {
-                alert("No puzzle loaded to mark as complete.");
+                this.showNotice?.('No puzzle loaded to mark as complete.', 'warning');
                 return false;
             }
 
@@ -1600,7 +1755,7 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
             const day = this.getCurrentDay();
             await this.markPuzzleSolved(day, puzzleId);
             await onConfirmed?.();
-            alert("Puzzle marked as complete. Loading a new one.");
+            this.showNotice?.('Puzzle marked as complete. Loading a new one.', 'info');
             this.loadCrossword(this.selectedWeekday);
             return true;
         },
@@ -1634,171 +1789,57 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
 
             } catch (error) {
                 console.error("Failed to start session:", error);
-                alert("Failed to start multiplayer session.");
+                this.showNotice('Failed to start multiplayer session.', 'error');
             }
         },
         async createHotspot() {
             try {
                 await axios.post('/api/system/wifi');
             } catch (error) {
-                alert("Failed to open system settings.");
+                this.showNotice('Failed to open system settings.', 'error');
             }
         },
 
-        // Celebration and Fireworks Methods
+        // Celebration Methods
         celebrateCompletion() {
             // Determine celebration level based on score
             let celebrationLevel = 'basic';
-            let fireworkCount = 3;
             let soundCount = 1;
 
             if (this.score >= 90) {
                 celebrationLevel = 'spectacular';
-                fireworkCount = 20;
                 soundCount = 5;
             } else if (this.score >= 70) {
                 celebrationLevel = 'great';
-                fireworkCount = 12;
                 soundCount = 3;
             } else if (this.score >= 50) {
                 celebrationLevel = 'good';
-                fireworkCount = 7;
                 soundCount = 2;
             }
 
             console.log(`Celebrating with ${celebrationLevel} level! Score: ${this.score}`);
 
-            // Show fireworks
+            // Show celebration overlay
             this.showFireworks = true;
-            this.launchFireworksSequence(fireworkCount);
 
             // Play sounds
             this.playCelebrationSounds(soundCount, celebrationLevel);
 
             // Auto-hide after the finale card has had its moment
-            setTimeout(() => {
+            if (this.fireworksTimeout) {
+                clearTimeout(this.fireworksTimeout);
+            }
+            this.fireworksTimeout = setTimeout(() => {
+                this.fireworksTimeout = null;
                 this.stopFireworks();
             }, 9000);
         },
 
-        launchFireworksSequence(count) {
-            const canvas = document.getElementById('fireworks-canvas');
-            if (!canvas) return;
-
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-            const ctx = canvas.getContext('2d');
-
-            this.fireworks = [];
-
-            // Launch fireworks with delays
-            for (let i = 0; i < count; i++) {
-                setTimeout(() => {
-                    this.launchFirework(canvas);
-                }, i * (3000 / count)); // Spread launches over 3 seconds
-            }
-
-            // Start animation loop
-            this.animateFireworks(canvas, ctx);
-        },
-
-        launchFirework(canvas) {
-            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff', '#ff8800', '#ff0088'];
-            const firework = {
-                x: Math.random() * canvas.width,
-                y: canvas.height,
-                targetY: Math.random() * canvas.height * 0.5 + 50,
-                color: colors[Math.floor(Math.random() * colors.length)],
-                phase: 'launch',
-                particles: []
-            };
-            this.fireworks.push(firework);
-        },
-
-        animateFireworks(canvas, ctx) {
-            if (!this.showFireworks) return;
-
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            this.fireworks = this.fireworks.filter(firework => {
-                if (firework.phase === 'launch') {
-                    // Launch phase - rocket going up
-                    firework.y -= 5;
-                    ctx.fillStyle = firework.color;
-                    ctx.beginPath();
-                    ctx.arc(firework.x, firework.y, 3, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    // Check if reached target
-                    if (firework.y <= firework.targetY) {
-                        firework.phase = 'explode';
-                        this.createExplosion(firework);
-                    }
-                    return true;
-                } else if (firework.phase === 'explode') {
-                    // Explosion phase
-                    let aliveParticles = 0;
-                    firework.particles.forEach(particle => {
-                        if (particle.life > 0) {
-                            particle.x += particle.vx;
-                            particle.y += particle.vy;
-                            particle.vy += 0.1; // Gravity
-                            particle.life -= 1;
-
-                            ctx.fillStyle = `rgba(${particle.r}, ${particle.g}, ${particle.b}, ${particle.life / 100})`;
-                            ctx.beginPath();
-                            ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
-                            ctx.fill();
-
-                            aliveParticles++;
-                        }
-                    });
-                    return aliveParticles > 0;
-                }
-                return false;
-            });
-
-            this.fireworksAnimationId = requestAnimationFrame(() => this.animateFireworks(canvas, ctx));
-        },
-
-        createExplosion(firework) {
-            const particleCount = 50 + Math.random() * 50;
-            const color = this.hexToRgb(firework.color);
-
-            for (let i = 0; i < particleCount; i++) {
-                const angle = (Math.PI * 2 * i) / particleCount;
-                const velocity = 2 + Math.random() * 3;
-
-                firework.particles.push({
-                    x: firework.x,
-                    y: firework.y,
-                    vx: Math.cos(angle) * velocity,
-                    vy: Math.sin(angle) * velocity,
-                    r: color.r,
-                    g: color.g,
-                    b: color.b,
-                    life: 100,
-                    size: 2 + Math.random() * 2
-                });
-            }
-        },
-
-        hexToRgb(hex) {
-            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-            return result ? {
-                r: parseInt(result[1], 16),
-                g: parseInt(result[2], 16),
-                b: parseInt(result[3], 16)
-            } : { r: 255, g: 255, b: 255 };
-        },
-
         stopFireworks() {
             this.showFireworks = false;
-            this.fireworks = [];
-            if (this.fireworksAnimationId) {
-                cancelAnimationFrame(this.fireworksAnimationId);
-                this.fireworksAnimationId = null;
+            if (this.fireworksTimeout) {
+                clearTimeout(this.fireworksTimeout);
+                this.fireworksTimeout = null;
             }
         },
 

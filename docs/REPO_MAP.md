@@ -88,6 +88,7 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `apps/react/src/behavior/desktop-cache.test.js`
 - `apps/react/src/behavior/desktop-focus.test.js`
 - `apps/react/src/behavior/desktop-link.test.js`
+- `apps/react/src/behavior/desktop-ux.test.js`
 - `apps/react/src/behavior/desktop.d.ts` — `createOptions:2`
 - `apps/react/src/behavior/desktop.js` — `predatesStock:11`, `focusCell:18`, `scroll:37`, `focusEntryStart:44`, `createOptions:47`, `data:53`, `isHalfCompleted:141`, `weekdayOptions:147`, `selectedWeekday:160`, `activeDirection:163`, `created:172`, `beforeUnmount:209`, `showNotice:226`, `dismissNotice:237`, `checkAndStartCaching:244`, `needsMore:247` (+94 more)
 - `apps/react/src/behavior/mobile.d.ts` — `createOptions:2`
