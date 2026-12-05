@@ -325,3 +325,14 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   row-gap: 12px;
 }
+
+@media (max-width: 1140px) {
+  #app.react-desktop-app .combo-meter .stat-value {
+    gap: 5px;
+  }
+
+  #app.react-desktop-app .combo-mult {
+    padding: 2px 5px;
+    font-size: 0.68rem;
+  }
+}

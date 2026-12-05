@@ -124,15 +124,19 @@
         var(--grid-rows) * min(var(--board-scale), 1)
     ),
     calc(
-      (100vw - 2 * var(--lane-min) - 2 * var(--bezel)) /
-        (var(--grid-columns) - 2 * var(--overlap)) * var(--board-scale)
+      (
+          100vw - 2 * var(--lane-min) - 2 * var(--bezel) - 2 *
+            var(--stage-gutter, 0px)
+        ) / var(--grid-columns) * var(--board-scale)
     )
   );
   --board-width: calc(
     var(--cell-size) * var(--grid-columns) + 2 * var(--bezel)
   );
-  --overlap-px: calc(var(--cell-size) * var(--overlap) + var(--bezel));
-  --stage: calc(var(--board-width) - 2 * var(--overlap-px));
+  --overlap-px: calc(var(--cell-size) * var(--overlap));
+  --stage: calc(
+    var(--board-width) - 2 * var(--overlap-px) + 2 * var(--stage-gutter, 0px)
+  );
 }
 
 #app.react-desktop-app[data-scale='compact'] {
@@ -795,17 +799,17 @@
   opacity: 0.22;
   color: color-mix(
     in oklab,
-    var(--active-clue-tint) 20%,
-    rgba(255, 152, 0, 0.75)
+    var(--active-clue-tint) 24%,
+    var(--react-orange)
   );
 }
 #app.react-desktop-app[data-ramp='on'][data-lit]
   .clue-column[data-label='DOWN'].active::before {
-  opacity: 0.22;
+  opacity: 0.25;
   color: color-mix(
     in oklab,
-    var(--active-clue-tint) 20%,
-    rgba(33, 150, 243, 0.75)
+    var(--active-clue-tint) 24%,
+    var(--react-blue)
   );
 }
 
@@ -1703,17 +1707,119 @@
   opacity: 0.55;
 }
 
-/* The cursor is the one place the palette reaches for white. It reaches for
-   ink instead, and keeps the ring, which reads as position rather than flare. */
-#app.react-desktop-app:is([data-luma='dim'], [data-luma='veil'])
+/* Light-mode low-bloom tiers: warm, genuinely softer low-glare paper tones
+   that win specificity over the standard light palette in desktop.css. */
+:root[style*='color-scheme: light'] #app.react-desktop-app[data-luma='dim'] {
+  --react-bg: #e6e3da;
+  --react-panel: #dad7ce;
+  --panel-light: #ece9e1;
+  --react-panel-edge: #bebbb1;
+  --react-cell: #efede5;
+  --react-cell-edge: #b8b6ac;
+  --react-ink: #2d3632;
+  --react-muted: #5e6762;
+  --board-bezel: #cecbbd;
+  --board-edge: #adaa9e;
+  --board-black: #3a4440;
+  --cell-shaded: #d6d4c9;
+  --slot-fill: #dfddd4;
+  --slot-edge: #aba99f;
+  --control-top: #f0eee7;
+  --control-fill: #e2dfd6;
+  --control-edge: #b7b4aa;
+  --surface-glint: #ffffff70;
+  --cell-glint: #ffffff55;
+  --entry-first: #a1661c;
+  --entry-last: #885619;
+  --entry-fill-first: #eed9b4;
+  --entry-fill-last: #e1cca9;
+  --cursor-fill: #745026;
+  --cursor-edge: #8f5918;
+  --lit-l-across: 0.79;
+  --lit-l-down: 0.72;
+  --cursor-l-across: 0.46;
+  --cursor-l-down: 0.42;
+}
+
+:root[style*='color-scheme: light']
+  #app.react-desktop-app[data-direction='down'][data-luma='dim'] {
+  --entry-first: #336d97;
+  --entry-last: #2d5a7c;
+  --entry-fill-first: #cedfeb;
+  --entry-fill-last: #c0d1df;
+  --cursor-fill: #355977;
+  --cursor-edge: #255376;
+}
+
+:root[style*='color-scheme: light'] #app.react-desktop-app[data-luma='veil'] {
+  --react-bg: #d8d4c9;
+  --react-panel: #cdc9be;
+  --panel-light: #dfdbd1;
+  --react-panel-edge: #aea99e;
+  --react-cell: #e2dfd6;
+  --react-cell-edge: #a9a59a;
+  --react-ink: #323a36;
+  --react-muted: #59615c;
+  --board-bezel: #c1bdb1;
+  --board-edge: #9e9a8f;
+  --board-black: #414a46;
+  --cell-shaded: #cac6ba;
+  --slot-fill: #d3d0c5;
+  --slot-edge: #9f9b90;
+  --control-top: #e3dfd6;
+  --control-fill: #d5d1c7;
+  --control-edge: #aba79c;
+  --surface-glint: #ffffff42;
+  --cell-glint: transparent;
+  --entry-first: #935f1e;
+  --entry-last: #7d511b;
+  --entry-fill-first: #e1cea9;
+  --entry-fill-last: #d4c19e;
+  --cursor-fill: #6a4a25;
+  --cursor-edge: #82531b;
+  --lit-l-across: 0.75;
+  --lit-l-down: 0.68;
+  --cursor-l-across: 0.43;
+  --cursor-l-down: 0.39;
+}
+
+:root[style*='color-scheme: light']
+  #app.react-desktop-app[data-direction='down'][data-luma='veil'] {
+  --entry-first: #316287;
+  --entry-last: #2b5270;
+  --entry-fill-first: #c2d2de;
+  --entry-fill-last: #b5c5d2;
+  --cursor-fill: #33536d;
+  --cursor-edge: #244b69;
+}
+
+/* The cursor is the one place the palette reaches for white. In dark mode it
+   reaches for soft cool ink; in light mode it uses warm paper cream on the
+   deep cursor fill so contrast stays clear without glaring white. */
+:root:not([style*='color-scheme: light'])
+  #app.react-desktop-app:is([data-luma='dim'], [data-luma='veil'])
   .grid-cell:focus-within
-  :is(input, .clue-index) {
+  :is(input:not(.red):not(.green), .clue-index) {
   color: #eef2f7;
 }
 
-#app.react-desktop-app:is([data-luma='dim'], [data-luma='veil'])
-  .state.cursor-cell {
+:root:not([style*='color-scheme: light'])
+  #app.react-desktop-app:is([data-luma='dim'], [data-luma='veil'])
+  .state.cursor-cell:not(.red):not(.green) {
   color: #eef2f7 !important;
+}
+
+:root[style*='color-scheme: light']
+  #app.react-desktop-app:is([data-luma='dim'], [data-luma='veil'])
+  .grid-cell:focus-within
+  :is(input:not(.red):not(.green), .clue-index) {
+  color: #f5f2ea;
+}
+
+:root[style*='color-scheme: light']
+  #app.react-desktop-app:is([data-luma='dim'], [data-luma='veil'])
+  .state.cursor-cell:not(.red):not(.green) {
+  color: #f5f2ea !important;
 }
 
 /* The page behind the app, so an overscroll or a short panel does not flash the
@@ -1723,6 +1829,12 @@ html[data-luma='dim'] {
 }
 html[data-luma='veil'] {
   background: #10151b;
+}
+:root[style*='color-scheme: light'][data-luma='dim'] {
+  background: #e6e3da;
+}
+:root[style*='color-scheme: light'][data-luma='veil'] {
+  background: #d8d4c9;
 }
 
 /* A display that asks for more contrast gets harder edges, not brighter ink. */
@@ -1803,14 +1915,18 @@ html[data-luma='veil'] {
   z-index: 30;
   right: 0;
   bottom: calc(100% + 8px);
+  box-sizing: border-box;
   display: grid;
   gap: 9px;
-  width: 272px;
+  width: min(296px, calc(100vw - 24px));
   padding: 12px;
   border: 1px solid var(--react-panel-edge);
   border-radius: 12px;
   background: linear-gradient(180deg, var(--panel-light), var(--react-panel));
-  box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.8);
+  box-shadow:
+    inset 0 1px 0 var(--surface-glint),
+    0 18px 40px -14px var(--panel-shadow),
+    0 4px 12px var(--panel-lowlight);
 }
 
 #app.react-desktop-app .view-tier {
@@ -1818,7 +1934,7 @@ html[data-luma='veil'] {
   gap: 6px;
   margin: 0;
   padding: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border: 1px solid color-mix(in oklab, var(--react-panel-edge) 70%, transparent);
   border-radius: 10px;
 }
 
@@ -1864,6 +1980,10 @@ html[data-luma='veil'] {
   font-family: inherit;
   font-size: 0.72rem;
   font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.1;
+  text-transform: none;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -1905,6 +2025,8 @@ html[data-luma='veil'] {
   color: var(--react-muted);
   font-family: inherit;
   font-size: 0.7rem;
+  letter-spacing: 0;
+  text-transform: none;
   text-decoration: underline;
   cursor: pointer;
 }
@@ -1939,7 +2061,10 @@ html[data-luma='veil'] {
    board simply floats in the middle of it.
    ========================================================================== */
 #app.react-desktop-app #notmenu {
-  grid-template-columns: minmax(0, 1fr) max(var(--stage), 600px) minmax(0, 1fr);
+  grid-template-columns:
+    minmax(0, 1fr)
+    max(var(--stage), min(560px, 52vw))
+    minmax(0, 1fr);
 }
 
 /* The view panel scrolls rather than running past a short window. */
@@ -2056,6 +2181,14 @@ html[data-luma='veil'] {
 #app.react-desktop-app[data-luma='veil'] {
   --backlight: 12%;
   --edge-light: 48%;
+}
+:root[style*='color-scheme: light'] #app.react-desktop-app[data-luma='dim'] {
+  --backlight: 8%;
+  --edge-light: 50%;
+}
+:root[style*='color-scheme: light'] #app.react-desktop-app[data-luma='veil'] {
+  --backlight: 4%;
+  --edge-light: 35%;
 }
 
 /* Each element that wears the territory computes it from the ranks published
@@ -2657,6 +2790,58 @@ html[data-luma='veil'] {
 }
 #app.react-desktop-app[data-cues='on'] .black-cell[data-gate-solved~='s'] {
   --gate-s-live: 0.1;
+}
+
+/* ==========================================================================
+   12. Responsive overrides (1360px and 1140px).
+   Loaded after desktop.css so single-column clue alignment, strip sizing,
+   and compact tray buttons stay consistent with vision.css's rules above.
+   ========================================================================== */
+@media (max-width: 1360px) {
+  #app.react-desktop-app[data-rail='on'] #across li,
+  #app.react-desktop-app[data-rail='on'] #down li {
+    min-height: 64px;
+  }
+
+  #app.react-desktop-app #across li:nth-child(n) .state-run {
+    justify-content: flex-end;
+  }
+
+  #app.react-desktop-app #down li:nth-child(n) .state-run {
+    justify-content: flex-start;
+  }
+
+  #app.react-desktop-app #menu-bottom .view-cluster-summary {
+    width: 32px;
+    height: 36px;
+  }
+}
+
+@media (max-width: 1140px) {
+  #app.react-desktop-app {
+    --strip-cell: calc(21px * var(--clue-letter-scale));
+    --strip-tear: calc(7px * var(--clue-letter-scale));
+  }
+
+  #app.react-desktop-app #notmenu {
+    grid-template-columns:
+      minmax(0, 1fr)
+      max(var(--stage), min(520px, 54vw))
+      minmax(0, 1fr);
+  }
+
+  #app.react-desktop-app .clue-content .clue-text {
+    font-size: calc(14px * var(--clue-text-scale));
+  }
+
+  #app.react-desktop-app :is(#across, #down) .clue-number {
+    font-size: 0.96rem;
+  }
+
+  #app.react-desktop-app #menu-bottom .view-cluster-summary {
+    width: 30px;
+    height: 34px;
+  }
 }
 
 /* ==========================================================================

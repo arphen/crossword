@@ -56,6 +56,16 @@
   --chip-edge: 0%;
 }
 
+@media (max-width: 1360px) {
+  #app.react-desktop-app #across li:nth-child(n)[data-rapture] {
+    --chip-edge: 100%;
+  }
+
+  #app.react-desktop-app #down li:nth-child(n)[data-rapture] {
+    --chip-edge: 0%;
+  }
+}
+
 /* A ring leaves the chip as the row lifts. */
 #app.react-desktop-app :is(#across, #down) li[data-rapture] > .clue-number::after {
   content: '';

@@ -1,3 +1,29 @@
+/* Base document reset for the standalone React entry (no legacy styles.css). */
+html {
+    margin: 0;
+    padding: 0;
+    scrollbar-width: none;
+    background: #0c1015;
+}
+
+:root[style*="color-scheme: light"] {
+    background: #f3f3ef;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+    display: none;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background: inherit;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
 /* Quiet-glass desktop composition: wide clue spines, a compact board panel,
    and no framed containers around the lanes. */
 #app.react-desktop-app {
@@ -70,6 +96,10 @@
 
 #app.react-desktop-app .clue-column {
     position: relative;
+    display: flex;
+    flex-direction: column;
+    isolation: isolate;
+    container-type: inline-size;
     height: 100vh;
     min-width: 0;
     padding: 20px 0;
@@ -83,31 +113,42 @@
 }
 
 #app.react-desktop-app .clue-column::before {
+    content: attr(data-label);
+    position: absolute;
+    inset: 0;
     z-index: 0;
-    top: 0;
-    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    writing-mode: vertical-lr;
+    text-orientation: mixed;
+    transform: rotate(180deg);
+    pointer-events: none;
+    white-space: nowrap;
+    letter-spacing: 0.2em;
+    font-weight: 900;
     font-size: min(9.9vw, 190px);
-    opacity: 0.06;
+    opacity: 0.08;
     text-shadow: none;
-    transition: opacity 220ms ease;
+    transition: opacity 220ms ease, color 220ms ease;
 }
 
 #app.react-desktop-app .clue-column[data-label="ACROSS"].active::before {
-    opacity: 0.45;
-    color: rgba(255, 152, 0, 0.75);
+    opacity: 0.24;
+    color: color-mix(in oklab, var(--react-orange) 82%, transparent);
     text-shadow: none;
 }
 
 #app.react-desktop-app .clue-column[data-label="DOWN"].active::before {
-    opacity: 0.45;
-    color: rgba(33, 150, 243, 0.75);
+    opacity: 0.28;
+    color: color-mix(in oklab, var(--react-blue) 90%, transparent);
     text-shadow: none;
 }
 
 #app.react-desktop-app .clue-column[data-label="ACROSS"].inactive::before,
 #app.react-desktop-app .clue-column[data-label="DOWN"].inactive::before {
-    opacity: 0.3;
-    color: #000;
+    opacity: 0.09;
+    color: var(--react-muted);
     text-shadow: none;
 }
 
@@ -140,6 +181,8 @@
     min-height: 0;
     margin: 0;
     padding: 0;
+    box-sizing: border-box;
+    list-style: none;
     overflow-y: auto;
     scrollbar-width: none;
     /* Scope layout and paint to the lane that changed; the territory
@@ -155,6 +198,7 @@
 #app.react-desktop-app #across li,
 #app.react-desktop-app #down li {
     position: relative;
+    box-sizing: border-box;
     display: flex;
     align-items: center;
     min-width: 0;
@@ -286,6 +330,8 @@
     font-weight: 400;
     line-height: 1.14;
     opacity: 1;
+    cursor: pointer;
+    user-select: none;
     overflow-wrap: break-word;
     text-align: inherit;
 }
@@ -431,6 +477,8 @@
     font-weight: 500;
     line-height: 1;
     opacity: 1;
+    cursor: pointer;
+    user-select: none;
     box-shadow: inset 0 1px 0 var(--surface-glint);
     transition: opacity 180ms ease, transform 180ms ease;
 }
@@ -461,14 +509,16 @@
    corners by the territory on screen (vision.css section 10). Every control
    shares one motion curve and two durations. */
 #app.react-desktop-app {
-    --top-band: 96px;
-    --notepad-band: 34px;
+    --top-band: 108px;
+    --notepad-band: 64px;
     --bottom-band: 84px;
     --bezel: 6px;
-    --overlap: 0.3;
+    --overlap: 0;
+    --stage-gutter: 12px;
     /* The lanes are where the solver lives: they keep this much before the
        board may grow. */
-    --lane-min: 390px;
+    --lane-min: 380px;
+    --dock-offset: 56px;
     --inner-radius: 8px;
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     --dur-quick: 140ms;
@@ -485,7 +535,7 @@
     flex: none;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     align-self: stretch;
     gap: 0;
     width: auto;
@@ -493,7 +543,7 @@
     min-height: 0;
     max-height: none;
     margin: 0;
-    padding: var(--top-band) 0 var(--bottom-band);
+    padding: 12px 0 var(--bottom-band);
     box-sizing: border-box;
     overflow: visible;
     border: 0;
@@ -514,39 +564,25 @@
     backdrop-filter: none;
 }
 
-/* The lanes lie over the board's outer edge as light smoke: thickest at the
-   board's own edge, gone a little way past the notches, so what lies beneath
-   stays legible as a notch and the lane still reads as on top. */
 #app.react-desktop-app .clue-column {
     z-index: 10;
 }
-#app.react-desktop-app .clue-column[data-label="ACROSS"] {
-    background: linear-gradient(
-        270deg,
-        color-mix(in oklab, var(--react-bg) 18%, transparent) 0,
-        var(--smoke) var(--overlap-px),
-        transparent var(--overlap-px)
-    );
-}
+#app.react-desktop-app .clue-column[data-label="ACROSS"],
 #app.react-desktop-app .clue-column[data-label="DOWN"] {
-    background: linear-gradient(
-        90deg,
-        color-mix(in oklab, var(--react-bg) 18%, transparent) 0,
-        var(--smoke) var(--overlap-px),
-        transparent var(--overlap-px)
-    );
+    background: transparent;
 }
 
-/* The dock floats over the foot of both lanes, so each lane keeps room to
-   scroll its last clues up clear of the glass. */
-#app.react-desktop-app :is(#across, #down) {
-    padding-bottom: calc(var(--bottom-band) + 8px);
+/* Each lane keeps breathing room from the board edge and clearance above the
+   bottom dock so its last clues scroll clear of the glass. */
+#app.react-desktop-app #across {
+    padding: 0 10px calc(var(--bottom-band) + 8px) 8px;
+}
+#app.react-desktop-app #down {
+    padding: 0 8px calc(var(--bottom-band) + 8px) 10px;
 }
 
-/* Glass for the floating instruments: tinted, edged, lifted — and only these
-   large surfaces blur what lies beneath them. */
+/* Glass for the instruments: tinted, edged, lifted. */
 #app.react-desktop-app :is(#menu-top, .action-bar, #menu-bottom) {
-    position: absolute;
     z-index: 12;
     box-sizing: border-box;
     border: 1px solid var(--glass-edge);
@@ -559,13 +595,18 @@
         0 2px 6px var(--panel-lowlight);
 }
 
-/* Masthead: the puzzle's name on the left, the two numbers a solver glances
-   at on the right, and the completion line across the foot. */
+#app.react-desktop-app :is(.action-bar, #menu-bottom) {
+    position: absolute;
+}
+
+/* Masthead: normal flex flow above the grid so a multi-line constructor note
+   can never overlap Row 0. */
 #app.react-desktop-app #menu-top {
-    top: 14px;
-    left: 50%;
+    position: relative;
+    flex: 0 0 auto;
     display: grid;
-    width: clamp(560px, calc(var(--stage) - 24px), 780px);
+    width: min(calc(100% - 16px), 760px);
+    margin: 0 auto 10px;
     grid-template-columns: minmax(0, 1fr) auto auto;
     grid-template-areas:
         "info time score"
@@ -575,7 +616,6 @@
     row-gap: 10px;
     padding: 12px 18px 11px;
     border-radius: 16px;
-    transform: translateX(-50%);
 }
 
 #app.react-desktop-app .info-bar {
@@ -655,7 +695,7 @@
         "progress progress progress";
 }
 #app.react-desktop-app[data-notepad] {
-    --top-band: calc(96px + var(--notepad-band));
+    --top-band: calc(108px + var(--notepad-band));
 }
 
 /* The stats' wrapper dissolves, so each stat takes its own place in the
@@ -730,7 +770,10 @@
     border: 1px solid var(--react-panel-edge);
     border-radius: 12px;
     background: linear-gradient(180deg, var(--panel-light), var(--react-panel));
-    box-shadow: 0 14px 30px -12px #000000cc;
+    box-shadow:
+        inset 0 1px 0 var(--surface-glint),
+        0 14px 30px -12px var(--panel-shadow),
+        0 2px 8px var(--panel-lowlight);
     opacity: 0;
     visibility: hidden;
     transform: translateY(-4px);
@@ -794,14 +837,15 @@
     transition: transform 700ms var(--ease-out);
 }
 
-/* The board is wider than its column by the overlap on each side, and
-   centred on it, so its outer edge runs on beneath the lanes. */
+/* The board sits centred vertically between the masthead and the dock,
+   never pushed underneath either instrument. */
 #app.react-desktop-app #crossword-container {
     display: flex;
     flex: 0 0 auto;
     align-items: center;
     justify-content: center;
     width: var(--stage);
+    margin-block: auto;
     min-height: 0;
     padding: 0;
     overflow: visible;
@@ -809,6 +853,7 @@
 
 /* A square bezel: the grid of reality has no soft corners. */
 #app.react-desktop-app .grid {
+    display: grid;
     flex: 0 0 auto;
     width: fit-content;
     padding: 5px;
@@ -821,7 +866,12 @@
     overflow: hidden;
 }
 
+#app.react-desktop-app .grid-row {
+    display: grid;
+}
+
 #app.react-desktop-app .grid-cell {
+    position: relative;
     box-sizing: border-box;
     width: var(--cell-size);
     height: var(--cell-size);
@@ -839,6 +889,13 @@
 
 #app.react-desktop-app .grid-cell input {
     box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    outline: none;
+    text-align: center;
+    text-transform: uppercase;
     color: var(--react-ink);
     background: transparent;
     font-family: var(--react-mono);
@@ -850,11 +907,58 @@
     transition: none;
 }
 
-#app.react-desktop-app .grid-cell input:focus { background: transparent; }
+#app.react-desktop-app .grid-cell input:focus { background: transparent; outline: none; }
 #app.react-desktop-app .black-cell { background: var(--board-black); box-shadow: inset 0 1px 3px var(--panel-shadow); border-color: var(--board-black); }
 #app.react-desktop-app .grid-cell.shaded { background: var(--cell-shaded); }
-#app.react-desktop-app .grid-cell.circled::after { border-color: currentColor; opacity: 0.42; }
-#app.react-desktop-app .grid-cell.rebus input { font-size: calc(var(--cell-size) * 0.26); letter-spacing: -0.06em; padding: 0 2px; }
+#app.react-desktop-app .grid-cell.circled::after {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    border: 1.5px solid color-mix(in oklab, currentColor 48%, transparent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 1;
+}
+#app.react-desktop-app .grid-cell.circled .clue-index {
+    top: 1px;
+    left: 1px;
+    padding: 0 2px;
+    border-radius: 3px;
+    background: color-mix(in oklab, var(--react-cell) 88%, transparent);
+    line-height: 1.05;
+}
+#app.react-desktop-app .grid-cell.circled.shaded .clue-index {
+    background: color-mix(in oklab, var(--shade-fill, var(--cell-shaded)) 88%, transparent);
+}
+#app.react-desktop-app .grid-cell.circled[data-entry-index] .clue-index {
+    background: color-mix(in oklab, var(--lit-wash, var(--entry-fill)) 88%, transparent);
+}
+#app.react-desktop-app .grid-cell.circled:focus-within .clue-index {
+    background: color-mix(in oklab, var(--cursor-wash, var(--cursor-fill)) 90%, transparent);
+}
+#app.react-desktop-app .grid-cell.rebus {
+    background-color: color-mix(in oklab, var(--react-blue) 16%, var(--react-cell));
+    box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--react-blue) 62%, transparent), inset 0 1px 0 var(--cell-glint);
+}
+#app.react-desktop-app .grid-cell.rebus.shaded {
+    background-color: color-mix(in oklab, var(--react-blue) 16%, var(--shade-fill, var(--cell-shaded)));
+}
+#app.react-desktop-app .grid-cell.rebus input { font-size: calc(var(--cell-size) * 0.26); letter-spacing: -0.06em; padding: calc(var(--cell-size) * 0.1) 2px 0; }
+#app.react-desktop-app .grid-cell .rebus-indicator {
+    position: absolute;
+    right: 2px;
+    bottom: 1px;
+    z-index: 2;
+    padding: 1px 3px;
+    border-radius: 3px;
+    background: color-mix(in oklab, var(--react-panel) 84%, transparent);
+    color: var(--react-blue);
+    font-family: var(--react-mono);
+    font-size: clamp(7px, calc(var(--cell-size) * 0.17), 9px);
+    font-weight: 700;
+    line-height: 1;
+    pointer-events: none;
+}
 #app.react-desktop-app .grid-cell.future-token-cell { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--react-blue) 42%, transparent), inset 0 1px 0 var(--cell-glint); }
 #app.react-desktop-app .future-token-marker {
     position: absolute;
@@ -869,8 +973,12 @@
 }
 
 #app.react-desktop-app .clue-index {
+    position: absolute;
     top: 3px;
     left: 3px;
+    z-index: 2;
+    pointer-events: none;
+    line-height: 1;
     color: var(--react-muted);
     font-family: var(--react-mono);
     font-size: clamp(8px, calc(var(--cell-size) * 0.21), 11px);
@@ -920,7 +1028,7 @@
 /* The dock: commands and tray as two glass capsules meeting at the centre
    beneath the board. */
 #app.react-desktop-app .action-bar {
-    right: calc(50% + 4px);
+    right: calc(50% + 4px + var(--dock-offset));
     bottom: 16px;
     display: flex;
     flex-wrap: nowrap;
@@ -953,6 +1061,7 @@
     letter-spacing: 0;
     text-transform: none;
     text-decoration: none;
+    cursor: pointer;
     transition:
         transform var(--dur-quick) var(--ease-out),
         border-color var(--dur-quick) var(--ease-out),
@@ -961,7 +1070,7 @@
     backdrop-filter: none;
 }
 #app.react-desktop-app .action-button::after { content: none; }
-#app.react-desktop-app .action-button svg { opacity: 0.8; }
+#app.react-desktop-app .action-button svg { opacity: 0.8; flex-shrink: 0; }
 #app.react-desktop-app .action-button:hover {
     border-color: color-mix(in oklab, var(--react-muted) 70%, var(--control-edge));
     transform: translateY(-1px);
@@ -969,6 +1078,11 @@
 #app.react-desktop-app .action-button:active {
     transform: translateY(0) scale(0.97);
     transition-duration: 60ms;
+}
+#app.react-desktop-app .action-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
 }
 
 #app.react-desktop-app :is(button, select, a, summary):focus-visible,
@@ -982,7 +1096,7 @@
    itself until the pointer finds them. */
 #app.react-desktop-app #menu-bottom {
     bottom: 16px;
-    left: calc(50% + 4px);
+    left: calc(50% + 4px - var(--dock-offset));
     width: auto;
     padding: 5px;
     border-radius: 14px;
@@ -1010,13 +1124,30 @@
     clip-path: inset(50%);
     white-space: nowrap;
 }
-#app.react-desktop-app .select-wrapper { position: relative; }
+#app.react-desktop-app .select-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+#app.react-desktop-app .select-wrapper::after {
+    content: "\25BE";
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: var(--react-muted);
+    font-size: 0.85rem;
+    line-height: 1;
+}
 #app.react-desktop-app .select-wrapper select {
+    appearance: none;
+    -webkit-appearance: none;
     box-sizing: border-box;
     min-width: 112px;
     height: 40px;
     min-height: 40px;
-    padding: 0 30px 0 12px;
+    padding: 0 28px 0 12px;
     border: 1px solid transparent;
     border-radius: var(--inner-radius);
     background: color-mix(in oklab, var(--react-ink) 6%, transparent);
@@ -1025,12 +1156,17 @@
     font-family: var(--react-face, inherit);
     font-size: 0.82rem;
     font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
     transition: background-color var(--dur-quick) var(--ease-out);
 }
 #app.react-desktop-app .select-wrapper select:hover {
     background: color-mix(in oklab, var(--react-ink) 10%, transparent);
 }
-#app.react-desktop-app .select-wrapper::after { color: var(--react-muted); }
+#app.react-desktop-app .select-wrapper select option {
+    background: var(--react-panel);
+    color: var(--react-ink);
+}
 
 #app.react-desktop-app :is(#get-puzzle-button, .icon-button, .theme-switch) {
     position: relative;
@@ -1049,6 +1185,7 @@
     color: var(--react-muted);
     box-shadow: none;
     text-decoration: none;
+    cursor: pointer;
     transition:
         color var(--dur-quick) var(--ease-out),
         background-color var(--dur-quick) var(--ease-out),
@@ -1073,17 +1210,59 @@
 #app.react-desktop-app .icon-button.puzzle-link.copied,
 #app.react-desktop-app .icon-button.puzzle-link.copied:hover { color: var(--react-green); }
 #app.react-desktop-app .theme-switch .switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
     height: 100%;
-    justify-content: center;
+    padding: 0;
     cursor: pointer;
+}
+#app.react-desktop-app .switch input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
 }
 #app.react-desktop-app .theme-icon {
     width: 19px;
     height: 19px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
     color: currentColor;
     opacity: 1;
     filter: none;
+    transition: transform 320ms var(--ease-out);
+}
+#app.react-desktop-app .theme-icon .sun-disc {
+    fill: currentColor;
+}
+#app.react-desktop-app .theme-icon .mask-circle {
+    transition: transform 320ms var(--ease-out);
+}
+#app.react-desktop-app .theme-icon .sun-beams {
+    transform-origin: center center;
+    opacity: 1;
+    transition: transform 320ms var(--ease-out), opacity 220ms var(--ease-out);
+}
+#app.react-desktop-app .switch input:checked + .theme-icon .mask-circle {
+    transform: translateX(-19px);
+}
+#app.react-desktop-app .switch input:checked + .theme-icon .sun-beams {
+    transform: rotate(-90deg);
+    opacity: 0;
+}
+#app.react-desktop-app .switch input:checked + .theme-icon {
+    transform: rotate(360deg);
 }
 
 /* Validation wins over selection, including the cursor at an intersection. */
@@ -1160,10 +1339,571 @@
 }
 
 :root[style*="color-scheme: light"] #app.react-desktop-app .clue-column.inactive::before { color: #52655a; opacity: 0.1; }
-:root[style*="color-scheme: light"] #app.react-desktop-app .clue-column.active::before { opacity: 0.24; }
+:root[style*="color-scheme: light"] #app.react-desktop-app .clue-column.active::before { opacity: 0.22; }
 
-@media (max-width: 1180px) {
-    #app.react-desktop-app #notmenu { min-width: 1180px; }
+/* Quiet-glass modals and rebus context menu (adapting to dark and light tokens). */
+#app.react-desktop-app .modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-sizing: border-box;
+    background: color-mix(in oklab, var(--react-bg) 72%, transparent);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+}
+
+#app.react-desktop-app .modal-content {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: min(580px, 100%);
+    max-height: 82vh;
+    padding: 24px 26px;
+    border: 1px solid var(--react-panel-edge);
+    border-radius: 18px;
+    background: linear-gradient(180deg, var(--panel-light), var(--react-panel));
+    color: var(--react-ink);
+    font-family: var(--react-face, inherit);
+    box-shadow:
+        inset 0 1px 0 var(--surface-glint),
+        0 28px 64px -20px var(--panel-shadow),
+        0 6px 18px var(--panel-lowlight);
+}
+
+#app.react-desktop-app .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--react-panel-edge);
+}
+
+#app.react-desktop-app .modal-header h2 {
+    margin: 0;
+    color: var(--react-ink);
+    font-size: 1.25rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+}
+
+#app.react-desktop-app .modal-close-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--inner-radius);
+    background: transparent;
+    color: var(--react-muted);
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+        color var(--dur-quick) var(--ease-out),
+        background-color var(--dur-quick) var(--ease-out);
+}
+
+#app.react-desktop-app .modal-close-button:hover {
+    background: color-mix(in oklab, var(--react-ink) 8%, transparent);
+    color: var(--react-ink);
+}
+
+#app.react-desktop-app .modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    color: var(--react-ink);
+}
+
+#app.react-desktop-app .modal-body p {
+    margin: 0;
+    padding: 16px 8px;
+    color: var(--react-muted);
+    font-size: 0.9rem;
+    line-height: 1.45;
+    text-align: center;
+}
+
+#app.react-desktop-app .solved-day-section h3,
+#app.react-desktop-app .cache-status-section h3 {
+    margin: 18px 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--react-panel-edge);
+    color: var(--react-ink);
+    font-size: 0.96rem;
+    font-weight: 650;
+}
+
+#app.react-desktop-app .solved-day-section:first-child h3,
+#app.react-desktop-app .cache-status-section h3 {
+    margin-top: 0;
+}
+
+#app.react-desktop-app .solved-puzzles-list,
+#app.react-desktop-app .cache-list {
+    list-style: none;
+    margin: 0 0 16px;
+    padding: 0;
+}
+
+#app.react-desktop-app .solved-puzzle-item,
+#app.react-desktop-app .cache-item {
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    border: 1px solid var(--react-panel-edge);
+    border-radius: 12px;
+    background: color-mix(in oklab, var(--react-bg) 52%, var(--react-panel));
+    transition:
+        transform var(--dur-quick) var(--ease-out),
+        border-color var(--dur-quick) var(--ease-out);
+}
+
+#app.react-desktop-app .solved-puzzle-item:hover {
+    transform: translateY(-1px);
+    border-color: color-mix(in oklab, var(--react-muted) 55%, var(--react-panel-edge));
+}
+
+#app.react-desktop-app .puzzle-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+#app.react-desktop-app .puzzle-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+#app.react-desktop-app .puzzle-title {
+    color: var(--react-ink);
+    font-size: 0.98rem;
+    font-weight: 650;
+}
+
+#app.react-desktop-app .solved-puzzle-item .puzzle-date {
+    color: var(--react-muted);
+    font-family: var(--react-mono);
+    font-size: 0.8rem;
+}
+
+#app.react-desktop-app .solved-puzzle-item .puzzle-authors {
+    color: var(--react-muted);
+    font-size: 0.84rem;
+}
+
+#app.react-desktop-app .puzzle-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 4px;
+    color: var(--react-muted);
+    font-size: 0.82rem;
+}
+
+#app.react-desktop-app .puzzle-stats .stat strong {
+    color: var(--react-ink);
+}
+
+#app.react-desktop-app .cache-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+#app.react-desktop-app .cache-day {
+    min-width: 92px;
+    color: var(--react-ink);
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+#app.react-desktop-app .cache-progress {
+    flex: 1 1 auto;
+    height: 10px;
+    overflow: hidden;
+    border: 1px solid var(--react-panel-edge);
+    border-radius: 999px;
+    background: var(--track-empty);
+}
+
+#app.react-desktop-app .cache-progress-bar {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--react-blue), color-mix(in oklab, var(--react-blue) 68%, var(--react-green)));
+    transition: width 260ms var(--ease-out);
+}
+
+#app.react-desktop-app .cache-count {
+    min-width: 54px;
+    color: var(--react-muted);
+    font-family: var(--react-mono);
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+#app.react-desktop-app .cache-actions {
+    display: flex;
+    justify-content: center;
+    padding-top: 14px;
+    border-top: 1px solid var(--react-panel-edge);
+}
+
+#app.react-desktop-app .multiplayer-start {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#app.react-desktop-app .lobby-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--react-panel-edge);
+    border-radius: 12px;
+    background: color-mix(in oklab, var(--react-bg) 52%, var(--react-panel));
+}
+
+#app.react-desktop-app .room-code {
+    color: var(--react-muted);
+    font-size: 0.92rem;
+}
+
+#app.react-desktop-app .room-code strong {
+    color: var(--react-ink);
+    font-family: var(--react-mono);
+    letter-spacing: 0.06em;
+}
+
+#app.react-desktop-app .qr-container {
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+#app.react-desktop-app .qr-item h3 {
+    margin: 0 0 10px;
+    color: var(--react-ink);
+    font-size: 0.92rem;
+    font-weight: 600;
+}
+
+#app.react-desktop-app .qr-item img {
+    padding: 6px;
+    border-radius: 10px;
+    background: #fff;
+}
+
+#app.react-desktop-app .rebus-context-menu {
+    position: fixed;
+    z-index: 1000;
+    box-sizing: border-box;
+    min-width: 224px;
+    padding: 14px;
+    border: 1px solid var(--react-panel-edge);
+    border-radius: 14px;
+    background: linear-gradient(180deg, var(--panel-light), var(--react-panel));
+    color: var(--react-ink);
+    font-family: var(--react-face, inherit);
+    box-shadow:
+        inset 0 1px 0 var(--surface-glint),
+        0 18px 40px -14px var(--panel-shadow),
+        0 4px 12px var(--panel-lowlight);
+}
+
+#app.react-desktop-app .rebus-context-menu-header {
+    margin-bottom: 8px;
+    color: var(--react-ink);
+    font-size: 0.86rem;
+    font-weight: 650;
+}
+
+#app.react-desktop-app .rebus-context-menu-input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid color-mix(in oklab, var(--react-blue) 65%, var(--react-panel-edge));
+    border-radius: var(--inner-radius);
+    background: var(--react-cell);
+    color: var(--react-ink);
+    font-family: var(--react-mono);
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-align: center;
+    text-transform: uppercase;
+    outline: none;
+}
+
+#app.react-desktop-app .rebus-context-menu-input:focus {
+    border-color: var(--react-blue);
+    box-shadow: 0 0 0 2px color-mix(in oklab, var(--react-blue) 28%, transparent);
+}
+
+#app.react-desktop-app .rebus-context-menu-hint {
+    margin-top: 6px;
+    color: var(--react-muted);
+    font-size: 0.72rem;
+    text-align: center;
+}
+
+#app.react-desktop-app .rebus-context-menu-buttons {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+#app.react-desktop-app .rebus-context-menu-button {
+    flex: 1 1 0;
+    min-height: 34px;
+    padding: 0 12px;
+    border: 1px solid color-mix(in oklab, var(--react-blue) 55%, var(--control-edge));
+    border-radius: var(--inner-radius);
+    background: color-mix(in oklab, var(--react-blue) 22%, var(--control-fill));
+    color: var(--react-ink);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background-color var(--dur-quick) var(--ease-out),
+        border-color var(--dur-quick) var(--ease-out),
+        transform var(--dur-quick) var(--ease-out);
+}
+
+#app.react-desktop-app .rebus-context-menu-button:hover {
+    background: color-mix(in oklab, var(--react-blue) 32%, var(--control-fill));
+    transform: translateY(-1px);
+}
+
+#app.react-desktop-app .rebus-context-menu-button.cancel {
+    border-color: var(--control-edge);
+    background: var(--control-fill);
+    color: var(--react-muted);
+}
+
+#app.react-desktop-app .rebus-context-menu-button.cancel:hover {
+    color: var(--react-ink);
+    border-color: color-mix(in oklab, var(--react-muted) 65%, var(--control-edge));
+}
+
+/* Responsive desktop breakpoints: keep a legible 15x15 board and single-column
+   clue lanes at 1280x800 and 1024x768 with zero right-edge clipping. */
+@media (max-width: 1360px) {
+    #app.react-desktop-app {
+        --lane-min: 250px;
+        --stage-gutter: 10px;
+        --top-band: 104px;
+        --notepad-band: 60px;
+        --bottom-band: 78px;
+        --clue-number-ladder-offset: 0px;
+        --dock-offset: 60px;
+    }
+
+    #app.react-desktop-app[data-notepad] {
+        --top-band: calc(104px + var(--notepad-band));
+    }
+
+    #app.react-desktop-app .clue-column::after {
+        display: none;
+    }
+
+    #app.react-desktop-app #across,
+    #app.react-desktop-app #down {
+        grid-template-columns: 1fr;
+    }
+
+    #app.react-desktop-app #across li,
+    #app.react-desktop-app #down li {
+        min-height: 64px;
+        padding: 8px 10px;
+    }
+
+    #app.react-desktop-app #across li:nth-child(n) .clue-content {
+        order: 1;
+        align-items: flex-end;
+        text-align: right;
+    }
+
+    #app.react-desktop-app #across li:nth-child(n) .clue-number {
+        order: 2;
+        margin: 0 0 0 10px;
+        transform: none;
+    }
+
+    #app.react-desktop-app #across li:nth-child(n) .state-container {
+        justify-content: flex-end;
+    }
+
+    #app.react-desktop-app #across li:nth-child(n).highlighted-clue::before {
+        left: auto;
+        right: 3px;
+    }
+
+    #app.react-desktop-app #down li:nth-child(n) .clue-content {
+        order: 2;
+        align-items: flex-start;
+        text-align: left;
+    }
+
+    #app.react-desktop-app #down li:nth-child(n) .clue-number {
+        order: 1;
+        margin: 0 10px 0 0;
+        transform: none;
+    }
+
+    #app.react-desktop-app #down li:nth-child(n) .state-container {
+        justify-content: flex-start;
+    }
+
+    #app.react-desktop-app #down li:nth-child(n).highlighted-clue::before {
+        left: 3px;
+        right: auto;
+    }
+
+    #app.react-desktop-app .action-bar {
+        bottom: 12px;
+        gap: 3px;
+        padding: 4px;
+    }
+
+    #app.react-desktop-app .action-button {
+        min-height: 36px;
+        padding: 0 11px;
+        gap: 5px;
+        font-size: 0.8rem;
+    }
+
+    #app.react-desktop-app #menu-bottom {
+        bottom: 12px;
+        padding: 4px;
+    }
+
+    #app.react-desktop-app .select-wrapper select {
+        min-width: 88px;
+        height: 36px;
+        min-height: 36px;
+        padding: 0 22px 0 9px;
+        font-size: 0.78rem;
+    }
+
+    #app.react-desktop-app .select-wrapper::after {
+        right: 7px;
+    }
+
+    #app.react-desktop-app :is(#get-puzzle-button, .icon-button, .theme-switch) {
+        flex: 0 0 32px;
+        width: 32px;
+        height: 36px;
+        min-height: 36px;
+    }
+
+    #app.react-desktop-app :is(#get-puzzle-button, .icon-button) svg,
+    #app.react-desktop-app .theme-icon {
+        width: 17px;
+        height: 17px;
+    }
+}
+
+@media (max-width: 1140px) {
+    #app.react-desktop-app {
+        --lane-min: 195px;
+        --stage-gutter: 8px;
+        --top-band: 98px;
+        --notepad-band: 58px;
+        --bottom-band: 74px;
+        --dock-offset: 64px;
+    }
+
+    #app.react-desktop-app[data-notepad] {
+        --top-band: calc(98px + var(--notepad-band));
+    }
+
+    #app.react-desktop-app #menu-top {
+        column-gap: 14px;
+        row-gap: 7px;
+        padding: 10px 14px 9px;
+        margin-bottom: 8px;
+    }
+
+    #app.react-desktop-app .info-bar .puzzle-weekday {
+        font-size: 1.02rem;
+    }
+
+    #app.react-desktop-app .stat-value {
+        font-size: 1.2rem;
+    }
+
+    #app.react-desktop-app #across {
+        padding: 0 6px calc(var(--bottom-band) + 8px) 6px;
+    }
+
+    #app.react-desktop-app #down {
+        padding: 0 6px calc(var(--bottom-band) + 8px) 6px;
+    }
+
+    #app.react-desktop-app #across li,
+    #app.react-desktop-app #down li {
+        padding: 7px 6px;
+    }
+
+    #app.react-desktop-app .clue-number {
+        flex: 0 0 36px;
+        width: 36px;
+        height: 28px;
+        font-size: 0.94rem;
+    }
+
+    #app.react-desktop-app #across li:nth-child(n) .clue-number {
+        margin-left: 8px;
+    }
+
+    #app.react-desktop-app #down li:nth-child(n) .clue-number {
+        margin-right: 8px;
+    }
+
+    #app.react-desktop-app .clue-text {
+        font-size: 14px;
+    }
+
+    #app.react-desktop-app .action-button {
+        min-height: 34px;
+        padding: 0 9px;
+        gap: 4px;
+        font-size: 0.76rem;
+    }
+
+    #app.react-desktop-app .action-button svg {
+        width: 15px;
+        height: 15px;
+    }
+
+    #app.react-desktop-app .select-wrapper select {
+        min-width: 78px;
+        height: 34px;
+        min-height: 34px;
+        padding: 0 20px 0 8px;
+        font-size: 0.75rem;
+    }
+
+    #app.react-desktop-app :is(#get-puzzle-button, .icon-button, .theme-switch) {
+        flex: 0 0 30px;
+        width: 30px;
+        height: 34px;
+        min-height: 34px;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
