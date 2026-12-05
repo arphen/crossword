@@ -174,6 +174,7 @@ body {
     z-index: 1;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: max-content;
     align-content: start;
     flex: 1 1 auto;
     gap: 0;
@@ -199,13 +200,16 @@ body {
 #app.react-desktop-app #down li {
     position: relative;
     box-sizing: border-box;
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 42px;
+    column-gap: 8px;
     align-items: center;
+    align-self: stretch;
     min-width: 0;
     min-height: 100px;
-    height: max-content;
+    height: auto;
     margin: 0;
-    padding: 10px;
+    padding: 10px 6px;
     border: 0;
     border-radius: 0;
     background: transparent !important;
@@ -218,12 +222,12 @@ body {
 
 #app.react-desktop-app #across li:nth-child(odd),
 #app.react-desktop-app #down li:nth-child(odd) {
-    flex-direction: row;
+    grid-template-columns: minmax(0, 1fr) 42px;
 }
 
 #app.react-desktop-app #across li:nth-child(even),
 #app.react-desktop-app #down li:nth-child(even) {
-    flex-direction: row;
+    grid-template-columns: 42px minmax(0, 1fr);
 }
 
 #app.react-desktop-app #across li:nth-child(odd),
@@ -280,28 +284,30 @@ body {
 
 #app.react-desktop-app #across li:nth-child(odd) .clue-content,
 #app.react-desktop-app #down li:nth-child(odd) .clue-content {
-    order: 1;
-    align-items: flex-end;
+    grid-column: 1;
+    grid-row: 1;
     text-align: right;
 }
 
 #app.react-desktop-app #across li:nth-child(odd) .clue-number,
 #app.react-desktop-app #down li:nth-child(odd) .clue-number {
-    order: 2;
-    margin: 0 0 0 8px;
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
 }
 
 #app.react-desktop-app #across li:nth-child(even) .clue-content,
 #app.react-desktop-app #down li:nth-child(even) .clue-content {
-    order: 2;
-    align-items: flex-start;
+    grid-column: 2;
+    grid-row: 1;
     text-align: left;
 }
 
 #app.react-desktop-app #across li:nth-child(even) .clue-number,
 #app.react-desktop-app #down li:nth-child(even) .clue-number {
-    order: 1;
-    margin: 0 8px 0 0;
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0;
 }
 
 #app.react-desktop-app #across li:nth-child(odd) .clue-number,
@@ -315,15 +321,13 @@ body {
 }
 
 #app.react-desktop-app .clue-content {
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
+    display: block;
+    flex: 1 1 0%;
     min-width: 0;
 }
 
 #app.react-desktop-app .clue-text {
+    display: block;
     max-width: 100%;
     color: var(--react-ink);
     font-size: clamp(15px, 1.04vw, 20px);
@@ -433,12 +437,12 @@ body {
 }
 
 #app.react-desktop-app .state-container {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 3px;
+    display: block;
+    margin-top: 10px;
     min-height: 25px;
+    font-size: 0;
+    line-height: 0;
+    text-align: inherit;
 }
 
 #app.react-desktop-app .state-group-end {
@@ -447,7 +451,7 @@ body {
 
 #app.react-desktop-app #across li:nth-child(odd) .state-container,
 #app.react-desktop-app #down li:nth-child(odd) .state-container {
-    justify-content: flex-end;
+    text-align: right;
 }
 
 /* One selection palette, shared by the grid and all of its crossing boxes.
@@ -574,10 +578,10 @@ body {
 
 /* Each lane keeps breathing room from the board edge and bottom edge. */
 #app.react-desktop-app #across {
-    padding: 0 10px 24px 8px;
+    padding: 0 6px 24px 6px;
 }
 #app.react-desktop-app #down {
-    padding: 0 8px 24px 10px;
+    padding: 0 6px 24px 6px;
 }
 
 /* Glass for the instruments: tinted, edged, lifted. */
@@ -1841,78 +1845,7 @@ body {
 
 /* Responsive desktop breakpoints: keep a legible 15x15 board and single-column
    clue lanes at 1280x800 and 1024x768 with zero right-edge clipping. */
-@media (max-width: 1360px) {
-    #app.react-desktop-app {
-        --lane-min: 250px;
-        --stage-gutter: 10px;
-        --top-band: 104px;
-        --notepad-band: 60px;
-        --bottom-band: 78px;
-        --clue-number-ladder-offset: 0px;
-        --dock-offset: 60px;
-    }
-
-    #app.react-desktop-app[data-notepad] {
-        --top-band: calc(104px + var(--notepad-band));
-    }
-
-    #app.react-desktop-app .clue-column::after {
-        display: none;
-    }
-
-    #app.react-desktop-app #across,
-    #app.react-desktop-app #down {
-        grid-template-columns: 1fr;
-    }
-
-    #app.react-desktop-app #across li,
-    #app.react-desktop-app #down li {
-        min-height: 64px;
-        padding: 8px 10px;
-    }
-
-    #app.react-desktop-app #across li:nth-child(n) .clue-content {
-        order: 1;
-        align-items: flex-end;
-        text-align: right;
-    }
-
-    #app.react-desktop-app #across li:nth-child(n) .clue-number {
-        order: 2;
-        margin: 0 0 0 10px;
-        transform: none;
-    }
-
-    #app.react-desktop-app #across li:nth-child(n) .state-container {
-        justify-content: flex-end;
-    }
-
-    #app.react-desktop-app #across li:nth-child(n).highlighted-clue::before {
-        left: auto;
-        right: 3px;
-    }
-
-    #app.react-desktop-app #down li:nth-child(n) .clue-content {
-        order: 2;
-        align-items: flex-start;
-        text-align: left;
-    }
-
-    #app.react-desktop-app #down li:nth-child(n) .clue-number {
-        order: 1;
-        margin: 0 10px 0 0;
-        transform: none;
-    }
-
-    #app.react-desktop-app #down li:nth-child(n) .state-container {
-        justify-content: flex-start;
-    }
-
-    #app.react-desktop-app #down li:nth-child(n).highlighted-clue::before {
-        left: 3px;
-        right: auto;
-    }
-
+@media (max-width: 1420px) {
     #app.react-desktop-app .dock-bar {
         gap: 6px;
         margin-top: 8px;
@@ -1969,6 +1902,91 @@ body {
     }
 }
 
+@media (max-width: 1360px) {
+    #app.react-desktop-app {
+        --lane-min: 250px;
+        --stage-gutter: 10px;
+        --top-band: 104px;
+        --notepad-band: 60px;
+        --bottom-band: 78px;
+        --clue-number-ladder-offset: 0px;
+        --dock-offset: 60px;
+    }
+
+    #app.react-desktop-app[data-notepad] {
+        --top-band: calc(104px + var(--notepad-band));
+    }
+
+    #app.react-desktop-app .clue-column::after {
+        display: none;
+    }
+
+    #app.react-desktop-app #across,
+    #app.react-desktop-app #down {
+        grid-template-columns: 1fr;
+    }
+
+    #app.react-desktop-app #across li,
+    #app.react-desktop-app #down li {
+        min-height: 64px;
+        padding: 8px 10px;
+    }
+
+    #app.react-desktop-app #across li:nth-child(n) {
+        grid-template-columns: minmax(0, 1fr) 42px;
+        column-gap: 10px;
+    }
+
+    #app.react-desktop-app #across li:nth-child(n) .clue-content {
+        grid-column: 1;
+        grid-row: 1;
+        text-align: right;
+    }
+
+    #app.react-desktop-app #across li:nth-child(n) .clue-number {
+        grid-column: 2;
+        grid-row: 1;
+        margin: 0;
+        transform: none;
+    }
+
+    #app.react-desktop-app #across li:nth-child(n) .state-container {
+        text-align: right;
+    }
+
+    #app.react-desktop-app #across li:nth-child(n).highlighted-clue::before {
+        left: auto;
+        right: 3px;
+    }
+
+    #app.react-desktop-app #down li:nth-child(n) {
+        grid-template-columns: 42px minmax(0, 1fr);
+        column-gap: 10px;
+    }
+
+    #app.react-desktop-app #down li:nth-child(n) .clue-content {
+        grid-column: 2;
+        grid-row: 1;
+        text-align: left;
+    }
+
+    #app.react-desktop-app #down li:nth-child(n) .clue-number {
+        grid-column: 1;
+        grid-row: 1;
+        margin: 0;
+        transform: none;
+    }
+
+    #app.react-desktop-app #down li:nth-child(n) .state-container {
+        text-align: left;
+    }
+
+    #app.react-desktop-app #down li:nth-child(n).highlighted-clue::before {
+        left: 3px;
+        right: auto;
+    }
+}
+
 @media (max-width: 1140px) {
     #app.react-desktop-app {
         --lane-min: 195px;
@@ -2018,12 +2036,19 @@ body {
         font-size: 0.94rem;
     }
 
-    #app.react-desktop-app #across li:nth-child(n) .clue-number {
-        margin-left: 8px;
+    #app.react-desktop-app #across li:nth-child(n) {
+        grid-template-columns: minmax(0, 1fr) 36px;
+        column-gap: 8px;
     }
 
+    #app.react-desktop-app #down li:nth-child(n) {
+        grid-template-columns: 36px minmax(0, 1fr);
+        column-gap: 8px;
+    }
+
+    #app.react-desktop-app #across li:nth-child(n) .clue-number,
     #app.react-desktop-app #down li:nth-child(n) .clue-number {
-        margin-right: 8px;
+        margin: 0;
     }
 
     #app.react-desktop-app .clue-text {

@@ -970,21 +970,26 @@
 }
 
 #app.react-desktop-app .state-container {
-  /* A definite width, so a wrapping track never depends on shrink-to-fit sizing
-     to decide how tall its row is. Alignment is justify-content's job. */
-  align-self: stretch;
+  /* Inline formatting context avoids Firefox's nested flex-wrap grid-row
+     height collapse bug so tall multi-run clues never overlap the next row. */
+  display: block;
   box-sizing: border-box;
-  gap: calc(6px * var(--clue-letter-scale)) 0;
+  margin-top: 10px;
+  margin-bottom: calc(-6px * var(--clue-letter-scale));
   min-height: var(--strip-cell);
+  font-size: 0;
+  line-height: 0;
 }
 
 #app.react-desktop-app .state-run {
   display: inline-flex;
   align-items: center;
+  vertical-align: top;
   flex-wrap: wrap;
   gap: 0;
   max-width: 100%;
   min-width: 0;
+  margin-bottom: calc(6px * var(--clue-letter-scale));
   box-shadow: 0 3px 8px -4px var(--strip-shadow);
 }
 
@@ -2797,6 +2802,13 @@ html[data-luma='veil'] {
    Loaded after desktop.css so single-column clue alignment, strip sizing,
    and compact tray buttons stay consistent with vision.css's rules above.
    ========================================================================== */
+@media (max-width: 1420px) {
+  #app.react-desktop-app #menu-bottom .view-cluster-summary {
+    width: 26px;
+    height: 36px;
+  }
+}
+
 @media (max-width: 1360px) {
   #app.react-desktop-app[data-rail='on'] #across li,
   #app.react-desktop-app[data-rail='on'] #down li {
@@ -2809,11 +2821,6 @@ html[data-luma='veil'] {
 
   #app.react-desktop-app #down li:nth-child(n) .state-run {
     justify-content: flex-start;
-  }
-
-  #app.react-desktop-app #menu-bottom .view-cluster-summary {
-    width: 26px;
-    height: 36px;
   }
 }
 
