@@ -543,7 +543,7 @@ body {
     min-height: 0;
     max-height: none;
     margin: 0;
-    padding: 12px 0 var(--bottom-band);
+    padding: 12px 0;
     box-sizing: border-box;
     overflow: visible;
     border: 0;
@@ -572,13 +572,12 @@ body {
     background: transparent;
 }
 
-/* Each lane keeps breathing room from the board edge and clearance above the
-   bottom dock so its last clues scroll clear of the glass. */
+/* Each lane keeps breathing room from the board edge and bottom edge. */
 #app.react-desktop-app #across {
-    padding: 0 10px calc(var(--bottom-band) + 8px) 8px;
+    padding: 0 10px 24px 8px;
 }
 #app.react-desktop-app #down {
-    padding: 0 8px calc(var(--bottom-band) + 8px) 10px;
+    padding: 0 8px 24px 10px;
 }
 
 /* Glass for the instruments: tinted, edged, lifted. */
@@ -595,8 +594,23 @@ body {
         0 2px 6px var(--panel-lowlight);
 }
 
+#app.react-desktop-app .dock-bar {
+    position: relative;
+    z-index: 12;
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    max-width: calc(100% - 12px);
+    margin: 10px auto 0;
+}
+
 #app.react-desktop-app :is(.action-bar, #menu-bottom) {
-    position: absolute;
+    position: relative;
+    flex: 0 1 auto;
 }
 
 /* Masthead: normal flex flow above the grid so a multi-line constructor note
@@ -1028,14 +1042,12 @@ body {
 /* The dock: commands and tray as two glass capsules meeting at the centre
    beneath the board. */
 #app.react-desktop-app .action-bar {
-    right: calc(50% + 4px + var(--dock-offset));
-    bottom: 16px;
     display: flex;
     flex-wrap: nowrap;
     justify-content: flex-start;
     width: auto;
-    gap: 4px;
-    padding: 5px;
+    gap: 3px;
+    padding: 4px;
     border-radius: 14px;
     white-space: nowrap;
 }
@@ -1047,16 +1059,16 @@ body {
     flex: 0 0 auto;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    min-height: 40px;
-    padding: 0 16px;
+    gap: 5px;
+    min-height: 38px;
+    padding: 0 10px;
     border: 1px solid var(--control-edge);
     border-radius: 10px;
     background: linear-gradient(var(--control-top), var(--control-fill));
     color: var(--react-ink);
     box-shadow: inset 0 1px 0 var(--surface-glint), 0 2px 3px var(--control-shadow);
     font-family: var(--react-face, inherit);
-    font-size: 0.86rem;
+    font-size: 0.8rem;
     font-weight: 550;
     letter-spacing: 0;
     text-transform: none;
@@ -1070,7 +1082,7 @@ body {
     backdrop-filter: none;
 }
 #app.react-desktop-app .action-button::after { content: none; }
-#app.react-desktop-app .action-button svg { opacity: 0.8; flex-shrink: 0; }
+#app.react-desktop-app .action-button svg { width: 15px; height: 15px; opacity: 0.8; flex-shrink: 0; }
 #app.react-desktop-app .action-button:hover {
     border-color: color-mix(in oklab, var(--react-muted) 70%, var(--control-edge));
     transform: translateY(-1px);
@@ -1085,6 +1097,24 @@ body {
     transform: none;
 }
 
+#app.react-desktop-app #check-all[aria-pressed='true'] {
+    border-color: color-mix(in oklab, var(--react-blue) 70%, var(--control-edge));
+    background: linear-gradient(
+        color-mix(in oklab, var(--react-blue) 22%, var(--control-top)),
+        color-mix(in oklab, var(--react-blue) 14%, var(--control-fill))
+    );
+    color: var(--react-ink);
+    box-shadow:
+        inset 0 1px 0 var(--surface-glint),
+        0 0 0 1px color-mix(in oklab, var(--react-blue) 30%, transparent),
+        0 2px 6px var(--control-shadow);
+}
+
+#app.react-desktop-app #check-all[aria-pressed='true'] svg {
+    color: var(--react-blue);
+    opacity: 1;
+}
+
 #app.react-desktop-app :is(button, select, a, summary):focus-visible,
 #app.react-desktop-app .theme-switch:focus-within {
     outline: 2px solid var(--react-blue);
@@ -1095,10 +1125,8 @@ body {
    solution, light or dark, and the view settings. Quiet glyphs on the panel
    itself until the pointer finds them. */
 #app.react-desktop-app #menu-bottom {
-    bottom: 16px;
-    left: calc(50% + 4px - var(--dock-offset));
     width: auto;
-    padding: 5px;
+    padding: 4px;
     border-radius: 14px;
     white-space: nowrap;
 }
@@ -1106,7 +1134,7 @@ body {
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
-    gap: 2px;
+    gap: 1px;
     padding: 0;
 }
 #app.react-desktop-app .menu-spacer { display: none; }
@@ -1132,29 +1160,29 @@ body {
 #app.react-desktop-app .select-wrapper::after {
     content: "\25BE";
     position: absolute;
-    right: 10px;
+    right: 8px;
     top: 50%;
     transform: translateY(-50%);
     pointer-events: none;
     color: var(--react-muted);
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     line-height: 1;
 }
 #app.react-desktop-app .select-wrapper select {
     appearance: none;
     -webkit-appearance: none;
     box-sizing: border-box;
-    min-width: 112px;
-    height: 40px;
-    min-height: 40px;
-    padding: 0 28px 0 12px;
+    min-width: 88px;
+    height: 38px;
+    min-height: 38px;
+    padding: 0 21px 0 9px;
     border: 1px solid transparent;
     border-radius: var(--inner-radius);
     background: color-mix(in oklab, var(--react-ink) 6%, transparent);
     color: var(--react-ink);
     box-shadow: none;
     font-family: var(--react-face, inherit);
-    font-size: 0.82rem;
+    font-size: 0.78rem;
     font-weight: 600;
     line-height: 1;
     cursor: pointer;
@@ -1172,12 +1200,12 @@ body {
     position: relative;
     box-sizing: border-box;
     display: inline-flex;
-    flex: 0 0 38px;
+    flex: 0 0 31px;
     align-items: center;
     justify-content: center;
-    width: 38px;
-    height: 40px;
-    min-height: 40px;
+    width: 31px;
+    height: 38px;
+    min-height: 38px;
     padding: 0;
     border: 0;
     border-radius: var(--inner-radius);
@@ -1201,11 +1229,11 @@ body {
     transition-duration: 60ms;
 }
 #app.react-desktop-app :is(#get-puzzle-button, .icon-button) svg {
-    width: 19px;
-    height: 19px;
+    width: 17px;
+    height: 17px;
     stroke: currentColor;
 }
-#app.react-desktop-app #get-puzzle-button { margin-inline-start: 2px; }
+#app.react-desktop-app #get-puzzle-button { margin-inline-start: 1px; }
 /* The link button confirms a copy in place: a check, in the success colour. */
 #app.react-desktop-app .icon-button.puzzle-link.copied,
 #app.react-desktop-app .icon-button.puzzle-link.copied:hover { color: var(--react-green); }
@@ -1374,6 +1402,10 @@ body {
         0 6px 18px var(--panel-lowlight);
 }
 
+#app.react-desktop-app .modal-content-wide {
+    width: min(600px, 100%);
+}
+
 #app.react-desktop-app .modal-header {
     display: flex;
     align-items: center;
@@ -1430,6 +1462,10 @@ body {
     font-size: 0.9rem;
     line-height: 1.45;
     text-align: center;
+}
+
+#app.react-desktop-app .modal-body p.modal-empty {
+    padding: 28px 12px;
 }
 
 #app.react-desktop-app .solved-day-section h3,
@@ -1566,6 +1602,12 @@ body {
     align-items: center;
 }
 
+#app.react-desktop-app .multiplayer-start-button {
+    width: 100%;
+    justify-content: center;
+    margin-top: 20px;
+}
+
 #app.react-desktop-app .lobby-header {
     display: flex;
     align-items: center;
@@ -1590,8 +1632,15 @@ body {
 }
 
 #app.react-desktop-app .qr-container {
+    display: flex;
+    justify-content: space-around;
     gap: 16px;
     flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+#app.react-desktop-app .qr-item {
+    text-align: center;
 }
 
 #app.react-desktop-app .qr-item h3 {
@@ -1601,10 +1650,101 @@ body {
     font-weight: 600;
 }
 
+#app.react-desktop-app .qr-code-image,
 #app.react-desktop-app .qr-item img {
+    width: 150px;
+    height: 150px;
     padding: 6px;
+    border: 1px solid var(--react-panel-edge);
     border-radius: 10px;
     background: #fff;
+}
+
+#app.react-desktop-app .multiplayer-hint {
+    margin-top: 20px;
+    color: var(--react-muted);
+    text-align: center;
+}
+
+/* Quiet-glass status notice toast: finite entrance only, non-blocking. */
+#app.react-desktop-app .notice-toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--bottom-band) + 12px);
+    z-index: 40;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    max-width: min(460px, calc(100vw - 32px));
+    padding: 9px 12px 9px 16px;
+    border: 1px solid
+        color-mix(
+            in oklab,
+            var(--notice-accent, var(--react-blue)) 46%,
+            var(--react-panel-edge)
+        );
+    border-radius: 12px;
+    background: linear-gradient(180deg, var(--panel-light), var(--react-panel));
+    color: var(--react-ink);
+    font-family: var(--react-face, inherit);
+    font-size: 0.84rem;
+    font-weight: 500;
+    line-height: 1.35;
+    box-shadow:
+        inset 0 1px 0 var(--surface-glint),
+        0 16px 36px -14px var(--panel-shadow),
+        0 3px 10px var(--panel-lowlight);
+    transform: translateX(-50%);
+    animation: react-notice-in 180ms var(--ease-out) both;
+}
+
+#app.react-desktop-app .notice-toast[data-tone='info'] {
+    --notice-accent: var(--react-blue);
+}
+
+#app.react-desktop-app .notice-toast[data-tone='warning'] {
+    --notice-accent: var(--react-orange);
+}
+
+#app.react-desktop-app .notice-toast[data-tone='error'] {
+    --notice-accent: var(--react-red);
+}
+
+#app.react-desktop-app .notice-toast-close {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--react-muted);
+    font-size: 1.15rem;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+        color var(--dur-quick) var(--ease-out),
+        background-color var(--dur-quick) var(--ease-out);
+}
+
+#app.react-desktop-app .notice-toast-close:hover {
+    background: color-mix(in oklab, var(--react-ink) 8%, transparent);
+    color: var(--react-ink);
+}
+
+@keyframes react-notice-in {
+    from {
+        opacity: 0;
+        transform: translate(-50%, 6px);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
 }
 
 #app.react-desktop-app .rebus-context-menu {
@@ -1773,47 +1913,59 @@ body {
         right: auto;
     }
 
+    #app.react-desktop-app .dock-bar {
+        gap: 6px;
+        margin-top: 8px;
+    }
+
     #app.react-desktop-app .action-bar {
-        bottom: 12px;
         gap: 3px;
         padding: 4px;
     }
 
     #app.react-desktop-app .action-button {
         min-height: 36px;
-        padding: 0 11px;
-        gap: 5px;
-        font-size: 0.8rem;
+        padding: 0 7px;
+        gap: 3px;
+        font-size: 0.74rem;
+    }
+
+    #app.react-desktop-app .action-button svg {
+        width: 13px;
+        height: 13px;
     }
 
     #app.react-desktop-app #menu-bottom {
-        bottom: 12px;
         padding: 4px;
     }
 
+    #app.react-desktop-app .selection-row {
+        gap: 1px;
+    }
+
     #app.react-desktop-app .select-wrapper select {
-        min-width: 88px;
+        min-width: 74px;
         height: 36px;
         min-height: 36px;
-        padding: 0 22px 0 9px;
-        font-size: 0.78rem;
+        padding: 0 18px 0 7px;
+        font-size: 0.74rem;
     }
 
     #app.react-desktop-app .select-wrapper::after {
-        right: 7px;
+        right: 6px;
     }
 
     #app.react-desktop-app :is(#get-puzzle-button, .icon-button, .theme-switch) {
-        flex: 0 0 32px;
-        width: 32px;
+        flex: 0 0 26px;
+        width: 26px;
         height: 36px;
         min-height: 36px;
     }
 
     #app.react-desktop-app :is(#get-puzzle-button, .icon-button) svg,
     #app.react-desktop-app .theme-icon {
-        width: 17px;
-        height: 17px;
+        width: 15px;
+        height: 15px;
     }
 }
 
@@ -1847,11 +1999,11 @@ body {
     }
 
     #app.react-desktop-app #across {
-        padding: 0 6px calc(var(--bottom-band) + 8px) 6px;
+        padding: 0 6px 20px 6px;
     }
 
     #app.react-desktop-app #down {
-        padding: 0 6px calc(var(--bottom-band) + 8px) 6px;
+        padding: 0 6px 20px 6px;
     }
 
     #app.react-desktop-app #across li,
@@ -1880,29 +2032,34 @@ body {
 
     #app.react-desktop-app .action-button {
         min-height: 34px;
-        padding: 0 9px;
-        gap: 4px;
-        font-size: 0.76rem;
-    }
-
-    #app.react-desktop-app .action-button svg {
-        width: 15px;
-        height: 15px;
-    }
-
-    #app.react-desktop-app .select-wrapper select {
-        min-width: 78px;
-        height: 34px;
-        min-height: 34px;
-        padding: 0 20px 0 8px;
+        padding: 0 8px;
+        gap: 3px;
         font-size: 0.75rem;
     }
 
-    #app.react-desktop-app :is(#get-puzzle-button, .icon-button, .theme-switch) {
-        flex: 0 0 30px;
-        width: 30px;
+    #app.react-desktop-app .action-button svg {
+        display: none;
+    }
+
+    #app.react-desktop-app .select-wrapper select {
+        min-width: 74px;
         height: 34px;
         min-height: 34px;
+        padding: 0 18px 0 7px;
+        font-size: 0.74rem;
+    }
+
+    #app.react-desktop-app :is(#get-puzzle-button, .icon-button, .theme-switch) {
+        flex: 0 0 26px;
+        width: 26px;
+        height: 34px;
+        min-height: 34px;
+    }
+
+    #app.react-desktop-app :is(#get-puzzle-button, .icon-button) svg,
+    #app.react-desktop-app .theme-icon {
+        width: 15px;
+        height: 15px;
     }
 }
 

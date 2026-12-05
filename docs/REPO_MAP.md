@@ -81,6 +81,7 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `apps/react/src/MobileView.jsx` — `MobileView:5`, `handleKeyDown:15`
 - `apps/react/src/Rapture.jsx` — `RaptureLayer:12`, `Confetti:31`, `Finale:59`
 - `apps/react/src/ViewControls.jsx` — `optionValue:87`, `ViewControls:89`, `handlePointerDown:97`, `handleKeyDown:107`, `handleToggle:124`, `choose:128`
+- `apps/react/src/ViewControls.test.jsx`
 - `apps/react/src/Volley.jsx` — `reducedMotion:14`, `seeded:17`, `Volley:25`, `fit:37`, `draw:43`, `wake:131`, `room:143`, `add:144`, `burst:147`, `unsubscribe:184`
 - `apps/react/src/answerTrack.js` — `squareUnits:17`, `spreadFill:34`, `boxes:42`
 - `apps/react/src/answerTrack.test.js`

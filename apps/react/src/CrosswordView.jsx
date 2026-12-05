@@ -104,6 +104,8 @@ export default function CrosswordView({
     const acrossRef = useRef(/** @type {HTMLUListElement | null} */ (null));
     const downRef = useRef(/** @type {HTMLUListElement | null} */ (null));
     const scheduleTerritory = useRef(() => {});
+    const callbacksRef = useRef({ onEntryFocused, onCellChanged, onCellRevealed, languageInput });
+    callbacksRef.current = { onEntryFocused, onCellChanged, onCellRevealed, languageInput };
     // Reader-adjustable view settings: presentation only, kept in local storage,
     // and published to the board root as data-* attributes so that vision.css can
     // own every visual consequence (see viewSettings.js). A first visit on a
@@ -169,6 +171,13 @@ export default function CrosswordView({
     const isChecking = app.isChecking;
     const completedWords = app.completedWords;
     const tokenCells = app.currentPuzzleTokenManifest?.cells ?? null;
+    const cellMapSize = app.cellMap?.size ?? 0;
+    // Compact value signature of the in-place mutated grid so memoized board and
+    // clue subtrees recompute on every typed letter while skipping 1-second timer
+    // ticks when nothing on the board changed.
+    const gridText = grid
+        .map(row => row.map(cell => (cell === null ? '#' : cell || '')).join(','))
+        .join('|');
     const entryContainsCell = (entry, rowIndex, cellIndex) => entry?.characters.some((_, index) => (
         entry.direction === 'across'
             ? entry.start_y === rowIndex && entry.start_x + index === cellIndex
@@ -219,13 +228,12 @@ export default function CrosswordView({
     const gridValues = () => new Map(grid.flatMap((row, rowIndex) => row.flatMap((value, cellIndex) => (
         value === null ? [] : [[`r${rowIndex}c${cellIndex}`, value ? String(value) : null]]
     ))));
-    const clueClasses = entry => classes({
-        'highlighted-clue': app.isActiveClue(entry),
-        'affected-clue': isClueAffected(entry)
-    });
-    const activeEntry = app.activeClueNumber && app.activeDirection
-        ? app.getEntryByClueNumber(app.activeClueNumber, app.activeDirection)
-        : null;
+    const activeEntry = useMemo(
+        () => (app.activeClueNumber && app.activeDirection
+            ? app.getEntryByClueNumber(app.activeClueNumber, app.activeDirection)
+            : null),
+        [app, entries, app.activeClueNumber, app.activeDirection],
+    );
     // Best-effort glow: the selection's light (blurred shadows, its ignition
     // animations) is the most expensive paint on the board, so a fresh
     // selection first lands without it — cursor, letters and washes stay
@@ -253,7 +261,7 @@ export default function CrosswordView({
         };
     }, [litKey, selectionKey]);
     const glowOn = litKey === selectionKey;
-    const selection = createSelectionPresentation(activeEntry);
+    const selection = useMemo(() => createSelectionPresentation(activeEntry), [activeEntry]);
     // A lit square carries the active entry's rank alongside its coordinate, so
     // every representation of the selection — board squares and answer boxes —
     // glows in the hue of the clue being solved.
@@ -382,6 +390,14 @@ export default function CrosswordView({
     const shownScore = shown ? shown.score : app.score;
     const shownCombo = shown ? shown.combo : app.combo;
     const showVerdicts = isChecking && !shown;
+    const solvedSig = [...settledWords].join(',');
+    const completedSig = [...completedWords].join(',');
+    const heldSig = held ? [...held.keys()].join(',') : '';
+    const cursorCellKey = cursorCell ? `${cursorCell.rowIndex},${cursorCell.cellIndex}` : '';
+    const clueClasses = entry => classes({
+        'highlighted-clue': app.isActiveClue(entry),
+        'affected-clue': isClueAffected(entry)
+    });
     const laneEntries = direction => entries.filter(entry => entry.direction === direction && (!completedWords.has(entryKey(entry)) || held?.has(entryKey(entry))));
     // The row carries its own rank next to the chip it already sits beside, so
     // the answer track and every glow on the row read the same hue as the
@@ -390,12 +406,12 @@ export default function CrosswordView({
     // useRapture marks it directly, so the hold costs no restyle here.)
     const rowProps = entry => (settings.ramp ? { style: clueRampStyle(clueRamp, entry.clue_number) } : {});
     const springState = entry => (app.isActiveClue(entry) ? 'active' : isClueAffected(entry) ? 'affected' : '');
-    const laneSprings = (direction, entries) => settings.rail && (
+    const laneSprings = (direction, laneList) => settings.rail && (
         <ClueSpring
             lane={direction}
             ramp={clueRamp}
-            numbers={entries.map(entry => entry.clue_number)}
-            states={entries.map(springState)}
+            numbers={laneList.map(entry => entry.clue_number)}
+            states={laneList.map(springState)}
         />
     );
     // Everything a square needs to be drawn: the selection styling the controller
@@ -407,25 +423,29 @@ export default function CrosswordView({
     // open. As words are solved their notches go out and the charge flows into
     // the ones that remain, which burn brighter (vision.css section 11); every
     // check and reveal drains the whole charge with the score.
-    let solvedCount = 0;
     // What the solve has closed, per square: the directions of the solved words
     // a square belongs to, and on a black square which of the words it opens
     // are solved. vision.css lets a solved word settle into the board and its
     // notch close down to a single remaining point (section 11). Derived from
-    // the controller's completed words on every render; nothing is stored.
-    const solvedSquares = new Map();
-    const solvedOpenings = new Set();
-    for (const entry of entries) {
-        if (!settledWords.has(entryKey(entry))) continue;
-        solvedOpenings.add(`${entry.start_y},${entry.start_x},${entry.direction}`);
-        solvedCount += 1;
-        entry.characters.forEach((_, index) => {
-            const key = entry.direction === 'across'
-                ? `${entry.start_y},${entry.start_x + index}`
-                : `${entry.start_y + index},${entry.start_x}`;
-            solvedSquares.set(key, [...(solvedSquares.get(key) || []), entry.direction]);
-        });
-    }
+    // the controller's completed words whenever settledWords changes; nothing is stored.
+    const solvedState = useMemo(() => {
+        let count = 0;
+        const squares = new Map();
+        const openings = new Set();
+        for (const entry of entries) {
+            if (!settledWords.has(entryKey(entry))) continue;
+            openings.add(`${entry.start_y},${entry.start_x},${entry.direction}`);
+            count += 1;
+            entry.characters.forEach((_, index) => {
+                const key = entry.direction === 'across'
+                    ? `${entry.start_y},${entry.start_x + index}`
+                    : `${entry.start_y + index},${entry.start_x}`;
+                squares.set(key, [...(squares.get(key) || []), entry.direction]);
+            });
+        }
+        return { solvedCount: count, solvedSquares: squares, solvedOpenings: openings };
+    }, [entries, solvedSig]);
+    const { solvedCount, solvedSquares, solvedOpenings } = solvedState;
     const solvedProps = (rowIndex, cellIndex) => {
         const key = `${rowIndex},${cellIndex}`;
         const directions = solvedSquares.get(key);
@@ -512,7 +532,7 @@ export default function CrosswordView({
                     'rebus-state': char.length > 1
                 })} onClick={event => {
                     app.handle_cell_click(event, entry, index);
-                    onEntryFocused?.(entry, 'pointer');
+                    callbacksRef.current.onEntryFocused?.(entry, 'pointer');
                 }}>{char}</span>);
             });
         });
@@ -633,6 +653,52 @@ export default function CrosswordView({
         if (rapture.busy) return;
         scheduleTerritory.current();
     }, [completedWords.size, holding, rapture.busy]);
+    // Auto-scroll the active clue into view inside its own lane list (never
+    // scrolling the window). Uses live bounding rects when available (falling
+    // back to offsetTop in jsdom) and instant scroll so rapid navigation never
+    // lags or stalls mid-animation.
+    useEffect(() => {
+        if (!app.activeClueNumber || !app.activeDirection || rapture.busy) return;
+        const list = app.activeDirection === 'across' ? acrossRef.current : downRef.current;
+        if (!list || list.clientHeight <= 0) return;
+        const row = list.querySelector(`li[data-entry="${app.activeDirection}-${app.activeClueNumber}"]`);
+        if (!(row instanceof HTMLElement)) return;
+        const listRect = list.getBoundingClientRect?.();
+        const rowRect = row.getBoundingClientRect?.();
+        const hasRects = Boolean(listRect && rowRect && listRect.height > 0 && rowRect.height > 0);
+        const rowTop = hasRects ? rowRect.top - listRect.top + list.scrollTop : row.offsetTop;
+        const rowHeight = hasRects ? rowRect.height : row.offsetHeight;
+        const rowBottom = rowTop + rowHeight;
+        const topLimit = list.scrollTop + 12;
+        const bottomLimit = list.scrollTop + list.clientHeight - 24;
+        if (rowTop >= topLimit && rowBottom <= bottomLimit) return;
+        const usableHeight = Math.max(0, list.clientHeight - 24);
+        const targetTop = Math.max(0, Math.round(rowTop - Math.max(12, (usableHeight - rowHeight) / 2)));
+        if (typeof list.scrollTo === 'function') {
+            try {
+                list.scrollTo({ top: targetTop, behavior: 'auto' });
+            } catch {
+                list.scrollTop = targetTop;
+            }
+        } else {
+            list.scrollTop = targetTop;
+        }
+    }, [app.activeClueNumber, app.activeDirection, rapture.busy]);
+    // Dismiss open overlays on Escape (rebus menu first, then modals).
+    useEffect(() => {
+        if (!app.showRebusMenu && !app.showSolvedModal && !app.showCacheModal && !app.showMultiplayerModal) {
+            return undefined;
+        }
+        const onKeyDown = event => {
+            if (event.key !== 'Escape' || event.defaultPrevented) return;
+            if (app.showRebusMenu) app.closeRebusMenu();
+            else if (app.showSolvedModal) app.closeSolvedModal();
+            else if (app.showCacheModal) app.closeCacheModal();
+            else if (app.showMultiplayerModal) app.closeMultiplayerModal();
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [app, app.showRebusMenu, app.showSolvedModal, app.showCacheModal, app.showMultiplayerModal]);
     // The last notch becomes the fireworks: the board remembers which words
     // were still open, and when the puzzle completes the finale bursts from the
     // opening of the last of them (the black square's edge or the board's rim
@@ -654,10 +720,238 @@ export default function CrosswordView({
         setFinaleOrigin(box
             ? (last.direction === 'across' ? { x: box.left, y: box.top + box.height / 2 } : { x: box.left + box.width / 2, y: box.top })
             : null);
-    });
+    }, [app.showFireworks, entries, completedWords, completedSig, finaleOrigin]);
     const selfClick = handler => event => {
         if (event.target === event.currentTarget) handler(event);
     };
+
+    // Memoize the 225-cell board and both clue lanes on board/selection/verdict/
+    // settings state so 1-second timer ticks skip reconciling ~1,200 DOM nodes.
+    const acrossLaneElement = useMemo(() => {
+        const list = laneEntries('across');
+        return (
+            <ul id="across" ref={acrossRef}>
+                {list.map(entry => (
+                    <li key={'across-' + entry.clue_number} data-entry={entryKey(entry)} onClick={event => {
+                        app.handle_clue_click(event, entry);
+                        callbacksRef.current.onEntryFocused?.(entry, 'pointer');
+                    }} className={clueClasses(entry)} {...rowProps(entry)}>
+                        <div className="clue-content">
+                            <span className="clue-text">{renderClueSurface(entry.clue_text, annotateClueGrammar)}</span>
+                            <div className="state-container">{answer(entry)}</div>
+                        </div>
+                        <strong className="clue-number" style={settings.ramp ? clueRampStyle(clueRamp, entry.clue_number) : undefined}>{entry.clue_number}</strong>
+                    </li>
+                ))}
+                {laneSprings('across', list)}
+            </ul>
+        );
+    }, [
+        app,
+        entries,
+        gridText,
+        cellMapSize,
+        selectionKey,
+        completedSig,
+        heldSig,
+        showVerdicts,
+        cursorCellKey,
+        settings,
+        clueRamp,
+        affectedKeys,
+        tokenCells,
+        annotateClueGrammar,
+        selection,
+        activeEntry,
+    ]);
+
+    const downLaneElement = useMemo(() => {
+        const list = laneEntries('down');
+        return (
+            <ul id="down" ref={downRef}>
+                {list.map(entry => (
+                    <li key={'down-' + entry.clue_number} data-entry={entryKey(entry)} onClick={event => {
+                        app.handle_clue_click(event, entry);
+                        callbacksRef.current.onEntryFocused?.(entry, 'pointer');
+                    }} className={clueClasses(entry)} {...rowProps(entry)}>
+                        <strong className="clue-number" style={settings.ramp ? clueRampStyle(clueRamp, entry.clue_number) : undefined}>{entry.clue_number}</strong>
+                        <div className="clue-content">
+                            <span className="clue-text">{renderClueSurface(entry.clue_text, annotateClueGrammar)}</span>
+                            <div className="state-container">{answer(entry)}</div>
+                        </div>
+                    </li>
+                ))}
+                {laneSprings('down', list)}
+            </ul>
+        );
+    }, [
+        app,
+        entries,
+        gridText,
+        cellMapSize,
+        selectionKey,
+        completedSig,
+        heldSig,
+        showVerdicts,
+        cursorCellKey,
+        settings,
+        clueRamp,
+        affectedKeys,
+        tokenCells,
+        annotateClueGrammar,
+        selection,
+        activeEntry,
+    ]);
+
+    const gridElement = useMemo(() => (
+        <div className="grid" ref={boardRef} style={{ gridTemplateRows: `repeat(${grid.length}, var(--cell-size))` }}>
+            {grid.map((row, rowIndex) => (
+                <div className="grid-row" key={rowIndex} style={{ gridTemplateColumns: `repeat(${row.length}, var(--cell-size))` }}>
+                    {row.map((cell, cellIndex) => (
+                        <div key={cellIndex} {...gridCellProps(rowIndex, cellIndex)} className={classes('grid-cell', app.getCellClasses(rowIndex, cellIndex), {
+                            'black-cell': cell === null,
+                            'has-letter': Boolean(cell),
+                            'highlighted-cell': selection.has(`${rowIndex},${cellIndex}`),
+                            'future-token-cell': Boolean(tokenAt(rowIndex, cellIndex)),
+                            ...activeEntryCellClasses(rowIndex, cellIndex)
+                        })} data-token-display={tokenAt(rowIndex, cellIndex)?.displayToken || undefined}>
+                            {/* The square carries the rank (see gridCellProps); the index just inherits its tone. */}
+                            {Boolean(startNumbers.get(`${rowIndex},${cellIndex}`)) && <span className="clue-index">{startNumbers.get(`${rowIndex},${cellIndex}`)}</span>}
+                            {cell !== null && (
+                                <>
+                                <input ref={element => { app.setRef('input-' + rowIndex + '-' + cellIndex, element); }} type="text"
+                                        maxLength={app.isRebus(cellIndex, rowIndex) ? 10 : 1}
+                                        value={displayGridValue(grid[rowIndex][cellIndex], rowIndex, cellIndex)}
+                                        aria-label={tokenAt(rowIndex, cellIndex)
+                                            ? `grid cell ${rowIndex}-${cellIndex}, declared token ${tokenAt(rowIndex, cellIndex).displayToken}`
+                                            : 'grid cell ' + rowIndex + '-' + cellIndex}
+                                        title={tokenAt(rowIndex, cellIndex)
+                                            ? `Declared token: ${tokenAt(rowIndex, cellIndex).displayToken}`
+                                            : undefined}
+                                        onChange={event => {
+                                            const cellId = `r${rowIndex}c${cellIndex}`;
+                                            const marker = inputSources.current.get(cellId);
+                                            const nativeEvent = /** @type {InputEvent} */ (event.nativeEvent);
+                                            const inputType = nativeEvent.inputType || '';
+                                            const source = nativeEvent.isComposing || inputType.includes('Composition')
+                                                ? 'composition'
+                                                : inputType === 'insertFromPaste'
+                                                    ? 'paste'
+                                                    : marker?.source === 'touch' && Date.now() - marker.at < 1500
+                                                        ? 'touch'
+                                                        : marker?.source === 'keyboard' ? 'keyboard' : 'unknown';
+                                            const beforeToken = app.grid[rowIndex][cellIndex] || null;
+                                            const isRebusCell = Boolean(app.isRebus(cellIndex, rowIndex));
+                                            const normalized = callbacksRef.current.languageInput?.normalizeForCell(event.target.value, { isRebus: isRebusCell });
+                                            const afterToken = normalized?.accepted ? normalized.fill : event.target.value;
+                                            const sourceEntry = entryAtCell(rowIndex, cellIndex);
+                                            const sourceEntryId = sourceEntry ? `${sourceEntry.direction}-${sourceEntry.clue_number}` : null;
+                                            app.grid[rowIndex][cellIndex] = afterToken;
+                                            inputSources.current.delete(cellId);
+                                            if (beforeToken !== afterToken) {
+                                                callbacksRef.current.onCellChanged?.({ row: rowIndex, column: cellIndex, beforeToken, afterToken, source, activeEntryId: sourceEntryId });
+                                            }
+                                        }}
+                                        onFocus={() => {
+                                            setCursorCell({ rowIndex, cellIndex });
+                                            requestAnimationFrame(() => {
+                                                const entry = entryAtCell(rowIndex, cellIndex);
+                                                if (entry) callbacksRef.current.onEntryFocused?.(entry, 'programmatic');
+                                            });
+                                        }}
+                                        onBlur={() => setCursorCell(null)}
+                                        onPointerDown={event => {
+                                            if (event.pointerType === 'touch') inputSources.current.set(`r${rowIndex}c${cellIndex}`, { source: 'touch', at: Date.now() });
+                                        }}
+                                        onClick={() => {
+                                            app.handle_grid_cell_click(rowIndex, cellIndex);
+                                            const entry = entryAtCell(rowIndex, cellIndex);
+                                            if (entry) callbacksRef.current.onEntryFocused?.(entry, 'pointer');
+                                        }}
+                                        onKeyDown={event => {
+                                            const cellId = `r${rowIndex}c${cellIndex}`;
+                                            const marker = inputSources.current.get(cellId);
+                                            if (!event.key.startsWith('Arrow') && !(marker?.source === 'touch' && Date.now() - marker.at < 1500)) {
+                                                inputSources.current.set(cellId, { source: 'keyboard', at: Date.now() });
+                                            }
+                                            const beforeToken = app.grid[rowIndex][cellIndex] || null;
+                                            const sourceEntry = entryAtCell(rowIndex, cellIndex);
+                                            const sourceEntryId = sourceEntry ? `${sourceEntry.direction}-${sourceEntry.clue_number}` : null;
+                                            const isRebusCell = Boolean(app.isRebus(cellIndex, rowIndex));
+                                            const normalized = normalizeFutureKey(callbacksRef.current.languageInput, event.key, {
+                                                isRebus: isRebusCell,
+                                                ctrlKey: event.ctrlKey,
+                                                metaKey: event.metaKey,
+                                                altKey: event.altKey
+                                            });
+                                            // The existing controller owns all ordinary ASCII navigation. A future
+                                            // language pack only intercepts a supported, single-cell token whose
+                                            // canonical fill differs from that ASCII path (for example é → E).
+                                            // Rebus/multi-token input remains in the existing context-menu path.
+                                            if (!isRebusCell && normalized?.accepted && normalized.fill.length === 1 && normalized.fill !== event.key.toUpperCase()) {
+                                                event.preventDefault();
+                                                app.grid[rowIndex][cellIndex] = normalized.fill;
+                                                app.$forceUpdate();
+                                                app.move(rowIndex, cellIndex, 'forward');
+                                                if (app.isChecking) app.clearChecks();
+                                                inputSources.current.delete(cellId);
+                                                callbacksRef.current.onCellChanged?.({ row: rowIndex, column: cellIndex, beforeToken, afterToken: normalized.fill, source: 'keyboard', activeEntryId: sourceEntryId });
+                                                return;
+                                            }
+                                            app.handle_crossword_cell_keydown(event, rowIndex, cellIndex);
+                                            const afterToken = app.grid[rowIndex][cellIndex] || null;
+                                            if (beforeToken !== afterToken) {
+                                                const source = marker?.source === 'touch' && Date.now() - marker.at < 1500 ? 'touch' : 'keyboard';
+                                                inputSources.current.delete(cellId);
+                                                callbacksRef.current.onCellChanged?.({ row: rowIndex, column: cellIndex, beforeToken, afterToken, source, activeEntryId: sourceEntryId });
+                                            }
+                                            if (event.key.startsWith('Arrow') || event.key === 'Tab') {
+                                                const entry = entryAtCell(rowIndex, cellIndex);
+                                                if (entry) callbacksRef.current.onEntryFocused?.(entry, 'keyboard');
+                                            }
+                                        }}
+                                        onContextMenu={event => {
+                                            const beforeToken = app.grid[rowIndex][cellIndex] || null;
+                                            app.handle_crossword_cell_contextmenu(event, rowIndex, cellIndex);
+                                            const token = app.grid[rowIndex][cellIndex] || null;
+                                            if (beforeToken !== token && token) {
+                                                callbacksRef.current.onCellRevealed?.({ row: rowIndex, column: cellIndex, beforeToken, token }, app);
+                                            }
+                                        }}
+                                        data-row={rowIndex} data-cell={cellIndex}
+                                        data-solution={app.find_solution(rowIndex, cellIndex)}
+                                        />
+                                    {tokenAt(rowIndex, cellIndex) && (
+                                        <span className="future-token-marker" aria-hidden="true">◇</span>
+                                    )}
+                                    {Boolean(app.isRebus(cellIndex, rowIndex)) && <span className="rebus-indicator">{app.getRebusCount(cellIndex, rowIndex)}</span>}
+                                </>
+                            )}
+                        </div>
+                    ))}
+                </div>
+            ))}
+        </div>
+    ), [
+        app,
+        entries,
+        gridText,
+        cellMapSize,
+        selectionKey,
+        solvedSig,
+        settings,
+        clueRamp,
+        startNumbers,
+        wordsThroughSquare,
+        staticCues,
+        tokenCells,
+        selection,
+        activeEntry,
+        solvedState,
+    ]);
+
+    const solvedEntriesByDay = Object.entries(app.solvedPuzzlesList || {});
+    const hasAnySolved = solvedEntriesByDay.some(([, list]) => list.length > 0);
 
     return (
         <div id="app" className={classes({ 'half-completed': entries.length > 0 && settledWords.size / entries.length > 0.5, 'react-desktop-app': true })}
@@ -684,21 +978,7 @@ export default function CrosswordView({
             })}>
             <div id="notmenu">
                 <div className={classes('clue-column', { active: app.direction === 'across', inactive: app.direction !== 'across' })} data-label="ACROSS">
-                    <ul id="across" ref={acrossRef}>
-                        {laneEntries('across').map(entry => (
-                            <li key={'across-' + entry.clue_number} data-entry={entryKey(entry)} onClick={event => {
-                                app.handle_clue_click(event, entry);
-                                onEntryFocused?.(entry, 'pointer');
-                            }} className={clueClasses(entry)} {...rowProps(entry)}>
-                                <div className="clue-content">
-                                    <span className="clue-text">{renderClueSurface(entry.clue_text, annotateClueGrammar)}</span>
-                                    <div className="state-container">{answer(entry)}</div>
-                                </div>
-                                <strong className="clue-number" style={settings.ramp ? clueRampStyle(clueRamp, entry.clue_number) : undefined}>{entry.clue_number}</strong>
-                            </li>
-                        ))}
-                        {laneSprings('across', laneEntries('across'))}
-                    </ul>
+                    {acrossLaneElement}
                 </div>
 
                 <div className="center-column">
@@ -731,7 +1011,7 @@ export default function CrosswordView({
                                 <span className="stat-label">Time</span>
                                 <span className="stat-value">{app.formatTime(app.timer)}</span>
                             </div>
-                            <div className="score-cluster" tabIndex={0} aria-label={`Score ${app.score}: ${app.checksUsed} checks, ${app.revealsUsed} reveals`}>
+                            <div className="score-cluster" tabIndex={0} title="Accuracy score (starts at 100; checks with mistakes and reveals deduct points)" aria-label={`Score ${app.score}: ${app.checksUsed} checks, ${app.revealsUsed} reveals`}>
                                 <div className="stat-item stat-score">
                                     <span className="stat-label">Score</span>
                                     <span className="stat-value">{app.score}</span>
@@ -749,156 +1029,17 @@ export default function CrosswordView({
                             </div>
                         </div>
 
-                            <div className="puzzle-loader-header">
-                                <label className="field-label" htmlFor="header-weekday-select">Weekday</label>
-                                <select id="header-weekday-select" value={app.selectedWeekday} onChange={event => { app.selectedWeekday = event.target.value; }}>
-                                    {app.weekdayOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
-                                </select>
-                                <button onClick={() => app.loadSelectedWeekday()} id="header-get-puzzle-button" aria-label="Get new puzzle">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                        <circle cx="12" cy="12" r="10"></circle>
-                                        <polyline points="12 16 16 12 12 8"></polyline>
-                                        <line x1="8" y1="12" x2="16" y2="12"></line>
-                                    </svg>
-                                </button>
-                            </div>
-
                     </div>
 
                     {/* Crossword Grid */}
                     <div id="crossword-container">
                         <div className="board-glow" ref={glowRef} aria-hidden="true"></div>
                         <GlassLayer gridRef={boardRef} light={!app.isDarkMode} direction={app.activeDirection === 'down' ? 'down' : 'across'} onBackend={setGlass} />
-                        <div className="grid" ref={boardRef} style={{ gridTemplateRows: `repeat(${grid.length}, var(--cell-size))` }}>
-                            {grid.map((row, rowIndex) => (
-                                <div className="grid-row" key={rowIndex} style={{ gridTemplateColumns: `repeat(${row.length}, var(--cell-size))` }}>
-                                    {row.map((cell, cellIndex) => (
-                                        <div key={cellIndex} {...gridCellProps(rowIndex, cellIndex)} className={classes('grid-cell', app.getCellClasses(rowIndex, cellIndex), {
-                                            'black-cell': cell === null,
-                                            'has-letter': Boolean(cell),
-                                            'highlighted-cell': selection.has(`${rowIndex},${cellIndex}`),
-                                            'future-token-cell': Boolean(tokenAt(rowIndex, cellIndex)),
-                                            ...activeEntryCellClasses(rowIndex, cellIndex)
-                                        })} data-token-display={tokenAt(rowIndex, cellIndex)?.displayToken || undefined}>
-                                            {/* The square carries the rank (see gridCellProps); the index just inherits its tone. */}
-                                            {Boolean(startNumbers.get(`${rowIndex},${cellIndex}`)) && <span className="clue-index">{startNumbers.get(`${rowIndex},${cellIndex}`)}</span>}
-                                            {cell !== null && (
-                                                <>
-                                                <input ref={element => { app.setRef('input-' + rowIndex + '-' + cellIndex, element); }} type="text"
-                                                        maxLength={app.isRebus(cellIndex, rowIndex) ? 10 : 1}
-                                                        value={displayGridValue(grid[rowIndex][cellIndex], rowIndex, cellIndex)}
-                                                        aria-label={tokenAt(rowIndex, cellIndex)
-                                                            ? `grid cell ${rowIndex}-${cellIndex}, declared token ${tokenAt(rowIndex, cellIndex).displayToken}`
-                                                            : 'grid cell ' + rowIndex + '-' + cellIndex}
-                                                        title={tokenAt(rowIndex, cellIndex)
-                                                            ? `Declared token: ${tokenAt(rowIndex, cellIndex).displayToken}`
-                                                            : undefined}
-                                                        onChange={event => {
-                                                            const cellId = `r${rowIndex}c${cellIndex}`;
-                                                            const marker = inputSources.current.get(cellId);
-                                                            const nativeEvent = /** @type {InputEvent} */ (event.nativeEvent);
-                                                            const inputType = nativeEvent.inputType || '';
-                                                            const source = nativeEvent.isComposing || inputType.includes('Composition')
-                                                                ? 'composition'
-                                                                : inputType === 'insertFromPaste'
-                                                                    ? 'paste'
-                                                                    : marker?.source === 'touch' && Date.now() - marker.at < 1500
-                                                                        ? 'touch'
-                                                                        : marker?.source === 'keyboard' ? 'keyboard' : 'unknown';
-                                                            const beforeToken = app.grid[rowIndex][cellIndex] || null;
-                                                            const isRebusCell = Boolean(app.isRebus(cellIndex, rowIndex));
-                                                            const normalized = languageInput?.normalizeForCell(event.target.value, { isRebus: isRebusCell });
-                                                            const afterToken = normalized?.accepted ? normalized.fill : event.target.value;
-                                                            const sourceEntry = entryAtCell(rowIndex, cellIndex);
-                                                            const sourceEntryId = sourceEntry ? `${sourceEntry.direction}-${sourceEntry.clue_number}` : null;
-                                                            app.grid[rowIndex][cellIndex] = afterToken;
-                                                            inputSources.current.delete(cellId);
-                                                            if (beforeToken !== afterToken) {
-                                                                onCellChanged?.({ row: rowIndex, column: cellIndex, beforeToken, afterToken, source, activeEntryId: sourceEntryId });
-                                                            }
-                                                        }}
-                                                        onFocus={() => {
-                                                            setCursorCell({ rowIndex, cellIndex });
-                                                            requestAnimationFrame(() => {
-                                                                const entry = entryAtCell(rowIndex, cellIndex);
-                                                                if (entry) onEntryFocused?.(entry, 'programmatic');
-                                                            });
-                                                        }}
-                                                        onBlur={() => setCursorCell(null)}
-                                                        onPointerDown={event => {
-                                                            if (event.pointerType === 'touch') inputSources.current.set(`r${rowIndex}c${cellIndex}`, { source: 'touch', at: Date.now() });
-                                                        }}
-                                                        onClick={() => {
-                                                            app.handle_grid_cell_click(rowIndex, cellIndex);
-                                                            const entry = entryAtCell(rowIndex, cellIndex);
-                                                            if (entry) onEntryFocused?.(entry, 'pointer');
-                                                        }}
-                                                        onKeyDown={event => {
-                                                            const cellId = `r${rowIndex}c${cellIndex}`;
-                                                            const marker = inputSources.current.get(cellId);
-                                                            if (!event.key.startsWith('Arrow') && !(marker?.source === 'touch' && Date.now() - marker.at < 1500)) {
-                                                                inputSources.current.set(cellId, { source: 'keyboard', at: Date.now() });
-                                                            }
-                                                            const beforeToken = app.grid[rowIndex][cellIndex] || null;
-                                                            const sourceEntry = entryAtCell(rowIndex, cellIndex);
-                                                            const sourceEntryId = sourceEntry ? `${sourceEntry.direction}-${sourceEntry.clue_number}` : null;
-                                                            const isRebusCell = Boolean(app.isRebus(cellIndex, rowIndex));
-                                                            const normalized = normalizeFutureKey(languageInput, event.key, {
-                                                                isRebus: isRebusCell,
-                                                                ctrlKey: event.ctrlKey,
-                                                                metaKey: event.metaKey,
-                                                                altKey: event.altKey
-                                                            });
-                                                            // The existing controller owns all ordinary ASCII navigation. A future
-                                                            // language pack only intercepts a supported, single-cell token whose
-                                                            // canonical fill differs from that ASCII path (for example é → E).
-                                                            // Rebus/multi-token input remains in the existing context-menu path.
-                                                            if (!isRebusCell && normalized?.accepted && normalized.fill.length === 1 && normalized.fill !== event.key.toUpperCase()) {
-                                                                event.preventDefault();
-                                                                app.grid[rowIndex][cellIndex] = normalized.fill;
-                                                                app.$forceUpdate();
-                                                                app.move(rowIndex, cellIndex, 'forward');
-                                                                if (app.isChecking) app.clearChecks();
-                                                                inputSources.current.delete(cellId);
-                                                                onCellChanged?.({ row: rowIndex, column: cellIndex, beforeToken, afterToken: normalized.fill, source: 'keyboard', activeEntryId: sourceEntryId });
-                                                                return;
-                                                            }
-                                                            app.handle_crossword_cell_keydown(event, rowIndex, cellIndex);
-                                                            const afterToken = app.grid[rowIndex][cellIndex] || null;
-                                                            if (beforeToken !== afterToken) {
-                                                                const source = marker?.source === 'touch' && Date.now() - marker.at < 1500 ? 'touch' : 'keyboard';
-                                                                inputSources.current.delete(cellId);
-                                                                onCellChanged?.({ row: rowIndex, column: cellIndex, beforeToken, afterToken, source, activeEntryId: sourceEntryId });
-                                                            }
-                                                            if (event.key.startsWith('Arrow') || event.key === 'Tab') {
-                                                                const entry = entryAtCell(rowIndex, cellIndex);
-                                                                if (entry) onEntryFocused?.(entry, 'keyboard');
-                                                            }
-                                                        }}
-                                                        onContextMenu={event => {
-                                                            const beforeToken = app.grid[rowIndex][cellIndex] || null;
-                                                            app.handle_crossword_cell_contextmenu(event, rowIndex, cellIndex);
-                                                            const token = app.grid[rowIndex][cellIndex] || null;
-                                                            if (beforeToken !== token && token) {
-                                                                onCellRevealed?.({ row: rowIndex, column: cellIndex, beforeToken, token }, app);
-                                                            }
-                                                        }}
-                                                        data-row={rowIndex} data-cell={cellIndex}
-                                                        data-solution={app.find_solution(rowIndex, cellIndex)}
-                                                        />
-                                                    {tokenAt(rowIndex, cellIndex) && (
-                                                        <span className="future-token-marker" aria-hidden="true">◇</span>
-                                                    )}
-                                                    {Boolean(app.isRebus(cellIndex, rowIndex)) && <span className="rebus-indicator">{app.getRebusCount(cellIndex, rowIndex)}</span>}
-                                                </>
-                                            )}
-                                        </div>
-                                    ))}
-                                </div>
-                            ))}
-                        </div>
+                        {gridElement}
                     </div>
 
+                    {/* Bottom dock: commands and session tray centered cleanly under the board. */}
+                    <div className="dock-bar">
                     {/* The commands a solver reaches for mid-solve. */}
                     <div className="menu-row action-bar">
                         <button onClick={() => {
@@ -911,13 +1052,12 @@ export default function CrosswordView({
                                 rapture.play(app.lastCheck, before);
                                 onCheckAll?.(app);
                             }
-                        }} id="check-all" className="action-button blue-action" title="Check all">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        }} id="check-all" className="action-button blue-action" aria-pressed={isChecking} title={isChecking ? 'Clear check marks' : 'Check all'}>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                 <circle cx="12" cy="12" r="10"></circle>
-                                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
-                                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                                <path d="m9 12 2 2 4-4"></path>
                             </svg>
-                            <span>Check</span>
+                            <span>{isChecking ? 'Clear' : 'Check'}</span>
                         </button>
                         <button onClick={() => {
                             const before = onRevealAll ? gridValues() : null;
@@ -957,21 +1097,21 @@ export default function CrosswordView({
                                 </svg>
                             </button>
                             <div className="menu-spacer"></div>
-                            <button onClick={() => app.openSolvedModal()} id="overview-button" className="icon-button" title="Overview">
+                            <button onClick={() => app.openSolvedModal()} id="overview-button" className="icon-button" title="Overview" aria-label="Solved puzzles overview">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                     <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
                                     <line x1="3" y1="9" x2="21" y2="9"></line>
                                     <line x1="9" y1="21" x2="9" y2="9"></line>
                                 </svg>
                             </button>
-                            <button onClick={() => app.openCacheModal()} id="cache-button" className="icon-button" title="Cache Status">
+                            <button onClick={() => app.openCacheModal()} id="cache-button" className="icon-button" title="Cache Status" aria-label="Offline cache status">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                     <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
                                     <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
                                     <line x1="12" y1="22.08" x2="12" y2="12"></line>
                                 </svg>
                             </button>
-                            <button onClick={() => app.openMultiplayerModal()} id="multiplayer-button" className="icon-button" title="Multiplayer">
+                            <button onClick={() => app.openMultiplayerModal()} id="multiplayer-button" className="icon-button" title="Multiplayer" aria-label="Multiplayer setup">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                     <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
                                     <circle cx="9" cy="7" r="4"></circle>
@@ -1031,65 +1171,61 @@ export default function CrosswordView({
                             <ViewControls settings={settings} onChange={changeSettings} onReset={() => changeSettings(VIEW_DEFAULTS)} />
                         </div>
                     </div>
+                    </div>
                 </div>
 
                 <div className={classes('clue-column', { active: app.direction === 'down', inactive: app.direction !== 'down' })} data-label="DOWN">
-                    <ul id="down" ref={downRef}>
-                        {laneEntries('down').map(entry => (
-                            <li key={'down-' + entry.clue_number} data-entry={entryKey(entry)} onClick={event => {
-                                app.handle_clue_click(event, entry);
-                                onEntryFocused?.(entry, 'pointer');
-                            }} className={clueClasses(entry)} {...rowProps(entry)}>
-                                <strong className="clue-number" style={settings.ramp ? clueRampStyle(clueRamp, entry.clue_number) : undefined}>{entry.clue_number}</strong>
-                                <div className="clue-content">
-                                    <span className="clue-text">{renderClueSurface(entry.clue_text, annotateClueGrammar)}</span>
-                                    <div className="state-container">{answer(entry)}</div>
-                                </div>
-                            </li>
-                        ))}
-                        {laneSprings('down', laneEntries('down'))}
-                    </ul>
+                    {downLaneElement}
                 </div>
             </div>
+
+            {app.notice?.text && (
+                <div className="notice-toast" data-tone={app.notice.tone || 'info'} role="status" aria-live="polite">
+                    <span>{app.notice.text}</span>
+                    <button type="button" className="notice-toast-close" aria-label="Dismiss notice" onClick={() => app.dismissNotice?.()}>&times;</button>
+                </div>
+            )}
 
             {/* Solved Puzzles Modal */}
             {app.showSolvedModal && (
                 <div className="modal-overlay" onClick={selfClick(app.closeSolvedModal)}>
-                    <div className="modal-content">
+                    <div className="modal-content" role="dialog" aria-modal="true" aria-labelledby="solved-modal-title">
                         <div className="modal-header">
-                            <h2>Solved Puzzles</h2>
-                            <button onClick={app.closeSolvedModal} className="modal-close-button">&times;</button>
+                            <h2 id="solved-modal-title">Solved Puzzles</h2>
+                            <button type="button" onClick={app.closeSolvedModal} className="modal-close-button" aria-label="Close">&times;</button>
                         </div>
                         <div className="modal-body">
-                            {Object.entries(app.solvedPuzzlesList).map(([dayKey, solvedEntries]) => (
-                                <div key={dayKey} className="solved-day-section">
-                                    {solvedEntries.length > 0 && <h3>{dayKey.charAt(0).toUpperCase() + dayKey.slice(1)} ({solvedEntries.length})</h3>}
-                                    {solvedEntries.length > 0 && (
-                                        <ul className="solved-puzzles-list">
-                                            {solvedEntries.map((puzzle, index) => (
-                                                <li key={puzzle.id + '-' + index} className="solved-puzzle-item">
-                                                    <div className="puzzle-info">
-                                                        <div className="puzzle-header">
-                                                            <strong className="puzzle-title">{puzzle.title || 'Untitled Puzzle'}</strong>
-                                                            <span className="puzzle-date">{puzzle.id}</span>
+                            {!hasAnySolved ? (
+                                <p className="modal-empty">You haven't solved any puzzles yet!</p>
+                            ) : (
+                                solvedEntriesByDay
+                                    .filter(([, solvedEntries]) => solvedEntries.length > 0)
+                                    .map(([dayKey, solvedEntries]) => (
+                                        <div key={dayKey} className="solved-day-section">
+                                            <h3>{dayKey.charAt(0).toUpperCase() + dayKey.slice(1)} ({solvedEntries.length})</h3>
+                                            <ul className="solved-puzzles-list">
+                                                {solvedEntries.map((puzzle, index) => (
+                                                    <li key={puzzle.id + '-' + index} className="solved-puzzle-item">
+                                                        <div className="puzzle-info">
+                                                            <div className="puzzle-header">
+                                                                <strong className="puzzle-title">{puzzle.title || 'Untitled Puzzle'}</strong>
+                                                                <span className="puzzle-date">{puzzle.id}</span>
+                                                            </div>
+                                                            <div className="puzzle-authors">
+                                                                <em>{puzzle.authors && puzzle.authors.length > 0 ? puzzle.authors.join(', ') : 'Unknown Author'}</em>
+                                                            </div>
+                                                            <div className="puzzle-stats">
+                                                                {puzzle.score !== null && puzzle.score !== undefined && <span className="stat"><strong>Score:</strong> {puzzle.score}</span>}
+                                                                {Boolean(puzzle.timeTaken) && <span className="stat"><strong>Time:</strong> {app.formatTime(puzzle.timeTaken)}</span>}
+                                                                <span className="stat"><strong>Completed:</strong> {new Date(puzzle.dateSolved).toLocaleDateString()}</span>
+                                                            </div>
                                                         </div>
-                                                        <div className="puzzle-authors">
-                                                            <em>{puzzle.authors && puzzle.authors.length > 0 ? puzzle.authors.join(', ') : 'Unknown Author'}</em>
-                                                        </div>
-                                                        <div className="puzzle-stats">
-                                                            {puzzle.score !== null && puzzle.score !== undefined && <span className="stat"><strong>Score:</strong> {puzzle.score}</span>}
-                                                            {Boolean(puzzle.timeTaken) && <span className="stat"><strong>Time:</strong> {app.formatTime(puzzle.timeTaken)}</span>}
-                                                            <span className="stat"><strong>Completed:</strong> {new Date(puzzle.dateSolved).toLocaleDateString()}</span>
-                                                        </div>
-                                                    </div>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    )}
-                                    {solvedEntries.length === 0 && dayKey !== 'saturday' && dayKey !== 'sunday' && <p>No puzzles solved for {dayKey}.</p>}
-                                </div>
-                            ))}
-                            {Object.values(app.solvedPuzzlesList).every(list => list.length === 0) && <p>You haven't solved any puzzles yet!</p>}
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    ))
+                            )}
                         </div>
                     </div>
                 </div>
@@ -1098,10 +1234,10 @@ export default function CrosswordView({
             {/* Cache Status Modal */}
             {app.showCacheModal && (
                 <div className="modal-overlay" onClick={selfClick(app.closeCacheModal)}>
-                    <div className="modal-content">
+                    <div className="modal-content" role="dialog" aria-modal="true" aria-labelledby="cache-modal-title">
                         <div className="modal-header">
-                            <h2>Cache Status</h2>
-                            <button onClick={app.closeCacheModal} className="modal-close-button">&times;</button>
+                            <h2 id="cache-modal-title">Cache Status</h2>
+                            <button type="button" onClick={app.closeCacheModal} className="modal-close-button" aria-label="Close">&times;</button>
                         </div>
                         <div className="modal-body">
                             <div className="cache-status-section">
@@ -1136,16 +1272,16 @@ export default function CrosswordView({
             {/* Multiplayer Modal */}
             {app.showMultiplayerModal && (
                 <div className="modal-overlay" onClick={selfClick(app.closeMultiplayerModal)}>
-                    <div className="modal-content" style={{ maxWidth: '600px' }}>
+                    <div className="modal-content modal-content-wide" role="dialog" aria-modal="true" aria-labelledby="multiplayer-modal-title">
                         <div className="modal-header">
-                            <h2>Multiplayer Setup</h2>
-                            <button onClick={app.closeMultiplayerModal} className="modal-close-button">&times;</button>
+                            <h2 id="multiplayer-modal-title">Multiplayer Setup</h2>
+                            <button type="button" onClick={app.closeMultiplayerModal} className="modal-close-button" aria-label="Close">&times;</button>
                         </div>
                         <div className="modal-body">
                             {!app.multiplayerRoomId ? (
                                 <div className="multiplayer-start">
                                     <p>Start a multiplayer session to play with friends on mobile devices.</p>
-                                    <button onClick={() => app.startMultiplayerSession()} className="action-button blue-action" style={{ width: '100%', justifyContent: 'center', marginTop: '20px' }}>
+                                    <button type="button" onClick={() => app.startMultiplayerSession()} className="action-button blue-action multiplayer-start-button">
                                         Start Session
                                     </button>
                                 </div>
@@ -1163,17 +1299,17 @@ export default function CrosswordView({
                                             <span>WiFi Hotspot</span>
                                         </button>
                                     </div>
-                                    <div className="qr-container" style={{ display: 'flex', justifyContent: 'space-around', marginTop: '20px' }}>
-                                        <div className="qr-item" style={{ textAlign: 'center' }}>
+                                    <div className="qr-container">
+                                        <div className="qr-item">
                                             <h3>Player 1 (Across)</h3>
-                                            {app.qrAcross ? <img src={app.qrAcross} style={{ width: '150px', height: '150px', border: '1px solid #ccc' }} /> : <div>Loading...</div>}
+                                            {app.qrAcross ? <img src={app.qrAcross} className="qr-code-image" alt="Player 1 (Across) join QR code" /> : <div>Loading...</div>}
                                         </div>
-                                        <div className="qr-item" style={{ textAlign: 'center' }}>
+                                        <div className="qr-item">
                                             <h3>Player 2 (Down)</h3>
-                                            {app.qrDown ? <img src={app.qrDown} style={{ width: '150px', height: '150px', border: '1px solid #ccc' }} /> : <div>Loading...</div>}
+                                            {app.qrDown ? <img src={app.qrDown} className="qr-code-image" alt="Player 2 (Down) join QR code" /> : <div>Loading...</div>}
                                         </div>
                                     </div>
-                                    <p style={{ textAlign: 'center', marginTop: '20px', color: '#666' }}>
+                                    <p className="multiplayer-hint">
                                         Scan the QR codes to join. Ensure devices are on the same Wi-Fi.
                                     </p>
                                 </div>
@@ -1229,7 +1365,7 @@ export default function CrosswordView({
                 </div>
             )}
 
-            {/* The finish and the check celebrations are plain DOM, not a canvas. */}
+            {/* Volley draws particle bursts on its own canvas; RaptureLayer and Finale are plain DOM. */}
             <Volley bus={rapture.bus} />
             <RaptureLayer active={rapture.active} />
             {/* The finish waits for the check that completed the puzzle to play out. */}

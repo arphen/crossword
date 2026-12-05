@@ -1,20 +1,19 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   GROUPING_MODES,
   GLYPH_LEVELS,
   LUMA_LEVELS,
   SCALE_LEVELS,
   VIBRANCE_LEVELS,
-  VIEW_DEFAULTS,
 } from './viewSettings.js';
 
 // A native details/summary keeps the cluster keyboard- and screen-reader-correct
 // for free; the tiers are just progressive disclosure of the same settings
-// object, so a reader can stop at mini and never see the rest.
+// object, so a reader can stop at the display tier and never see the rest.
 const TIERS = [
   {
     key: 'mini',
-    title: 'Mini',
+    title: 'Display',
     hint: 'Comfort',
     rows: [
       {
@@ -33,7 +32,7 @@ const TIERS = [
   },
   {
     key: 'micro',
-    title: 'Micro',
+    title: 'Clues & colors',
     hint: 'Reading aids',
     rows: [
       {
@@ -64,8 +63,8 @@ const TIERS = [
   },
   {
     key: 'nano',
-    title: 'Nano',
-    hint: 'Board cues',
+    title: 'Grid cues',
+    hint: 'Board details',
     rows: [
       {
         key: 'cues',
@@ -88,11 +87,55 @@ const TIERS = [
 const optionValue = (value) => String(value);
 
 export default function ViewControls({ settings, onChange, onReset }) {
+  const detailsRef = useRef(/** @type {HTMLDetailsElement | null} */ (null));
+  const summaryRef = useRef(/** @type {HTMLElement | null} */ (null));
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return undefined;
+
+    const handlePointerDown = (event) => {
+      const details = detailsRef.current;
+      if (!details || !details.open) return;
+      if (event.target instanceof Node && details.contains(event.target)) {
+        return;
+      }
+      details.open = false;
+      setOpen(false);
+    };
+
+    const handleKeyDown = (event) => {
+      const details = detailsRef.current;
+      if (event.key !== 'Escape' || !details || !details.open) return;
+      event.preventDefault();
+      details.open = false;
+      setOpen(false);
+      summaryRef.current?.focus();
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [open]);
+
+  const handleToggle = (event) => {
+    setOpen(event.currentTarget.open);
+  };
+
   const choose = (key, value) => onChange({ ...settings, [key]: value });
 
   return (
-    <details className="view-cluster" data-testid="view-cluster">
+    <details
+      ref={detailsRef}
+      className="view-cluster"
+      data-testid="view-cluster"
+      onToggle={handleToggle}
+    >
       <summary
+        ref={summaryRef}
         className="view-cluster-summary"
         title="Adjust how the board reads"
       >
@@ -155,7 +198,7 @@ export default function ViewControls({ settings, onChange, onReset }) {
           </fieldset>
         ))}
         <button type="button" className="view-reset" onClick={onReset}>
-          Reset to defaults ({VIEW_DEFAULTS.luma})
+          Reset to defaults
         </button>
       </div>
     </details>
