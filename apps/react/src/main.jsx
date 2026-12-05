@@ -26,10 +26,12 @@ function App() {
   useEffect(() => {
     if (mobile) {
       document.title = 'Crossword Mobile';
-      /** @type {HTMLMetaElement} */ (
+      const viewport = /** @type {HTMLMetaElement | null} */ (
         document.querySelector('meta[name="viewport"]')
-      ).content =
-        'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no';
+      );
+      if (viewport) {
+        viewport.content = 'width=device-width, initial-scale=1.0';
+      }
     }
     controller.start();
     return () => controller.dispose();
