@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [master]
+    branches: [main]
   pull_request:
-    branches: [master]
+    branches: [main]
   # A manual CI run always includes mutation testing after the other gates.
   workflow_dispatch:
 
@@ -13,8 +13,8 @@ permissions:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}-${{ github.event_name }}
-  # Only superseded PR pushes may be cancelled. A run on master is the record of
-  # whether master is green, so a newer merge must not cancel it.
+  # Only superseded PR pushes may be cancelled. A run on main is the record of
+  # whether main is green, so a newer merge must not cancel it.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 defaults:
