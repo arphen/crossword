@@ -399,6 +399,60 @@ it('keeps an overlong rebus fill visible in its last box', async () => {
   expect(host.querySelectorAll('#across .state.rebus-state')).toHaveLength(1);
 });
 
+const rebusSquare = (app) => app.$refs['input-0-1'][0];
+const rebusEditor = (host) => host.querySelector('.rebus-context-menu-input');
+const press = (target, key) => act(async () => {
+  target.dispatchEvent(new window.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+});
+const rightClick = (target) => act(async () => {
+  target.dispatchEvent(new window.MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+});
+const enterText = (field, value) => act(async () => {
+  Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set.call(field, value);
+  field.dispatchEvent(new window.Event('input', { bubbles: true }));
+});
+
+it('reveals a rebus square from its editor, at the price of any other reveal', async () => {
+  const host = await mountBoard(rebusEntries());
+  const { app } = controllers[controllers.length - 1];
+  await rightClick(rebusSquare(app));
+  // Opening the editor alone costs nothing.
+  expect([app.grid[0][1], app.revealsUsed, app.score]).toEqual(['', 0, 100]);
+  await act(async () => { host.querySelector('.rebus-context-menu-button.reveal').click(); });
+  expect([app.grid[0][1], app.revealsUsed, app.score]).toEqual(['RAIN', 1, 80]);
+  expect(rebusEditor(host)).toBeNull();
+  expect(document.activeElement).toBe(rebusSquare(app));
+});
+
+it('starts the rebus editor from the typed letter and moves on once it is saved', async () => {
+  const host = await mountBoard(rebusEntries());
+  const { app } = controllers[controllers.length - 1];
+  await act(async () => { rebusSquare(app).focus(); });
+  await press(rebusSquare(app), 'r');
+  expect(rebusEditor(host).value).toBe('R');
+  await enterText(rebusEditor(host), 'Ra in');
+  await press(rebusEditor(host), 'Enter');
+  expect(app.grid[0][1]).toBe('RAIN');
+  expect(document.activeElement).toBe(app.$refs['input-0-2'][0]);
+});
+
+it('lets the rebus editor be emptied, and leaves the square alone on Escape', async () => {
+  const host = await mountBoard(rebusEntries());
+  const { app } = controllers[controllers.length - 1];
+  await act(async () => { app.grid[0][1] = 'RAIN'; });
+  await rightClick(rebusSquare(app));
+  expect(rebusEditor(host).value).toBe('RAIN');
+  await enterText(rebusEditor(host), '');
+  expect(rebusEditor(host).value).toBe('');
+  await press(rebusEditor(host), 'Escape');
+  expect(app.grid[0][1]).toBe('RAIN');
+  expect(document.activeElement).toBe(rebusSquare(app));
+  await rightClick(rebusSquare(app));
+  await enterText(rebusEditor(host), '');
+  await press(rebusEditor(host), 'Enter');
+  expect(app.grid[0][1]).toBe('');
+});
+
 it('keeps a clue on the ladder when another clue with the same wording is solved', async () => {
   // Cross-references often repeat word for word; solving one must not take the
   // other with it.

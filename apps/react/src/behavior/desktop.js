@@ -1438,10 +1438,11 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
                 this.selectedCell = { row: rowIndex, col: cellIndex };
                 this.move(rowIndex, cellIndex, 'backward');
             } else if (event.key.length === 1 && /^[a-zA-Z]$/.test(event.key)) {
-                // For rebus cells, only allow single-letter input via context menu
+                // A rebus is typed in its editor, which starts from this letter
+                // (replacing the old fill, as typing on any other square does).
                 if (isRebusCell) {
                     event.preventDefault();
-                    this.openRebusMenu(event, rowIndex, cellIndex);
+                    this.openRebusMenu(event, rowIndex, cellIndex, event.key.toUpperCase());
                     return;
                 }
                 this.grid[rowIndex][cellIndex] = event.key.toUpperCase();
@@ -1461,38 +1462,40 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
             const isRebusCell = this.isRebus(cellIndex, rowIndex);
 
             if (isRebusCell) {
-                // Show rebus context menu
+                // The editor offers the reveal, so that opening it to type an
+                // answer never costs one by accident.
                 this.openRebusMenu(event, rowIndex, cellIndex);
             } else {
                 // Only reveal if the cell is empty
                 const currentValue = this.grid[rowIndex][cellIndex];
                 if (currentValue === '' || currentValue === null || currentValue === undefined) {
-                    // Find the correct letter for this cell
-                    const correctLetter = this.find_solution(rowIndex, cellIndex);
-                    if (correctLetter) {
-                        this.grid[rowIndex][cellIndex] = correctLetter.toUpperCase();
-                        this.$forceUpdate();
-
-                        // Increment reveals counter
-                        this.revealsUsed++;
-
-                        // Deduct points for revealing a letter (but keep score >= 0)
-                        this.score = Math.max(0, this.score - 20);
-                        // A reveal ends the combo run (it keeps its points).
-                        this.breakCombo('reveal');
-
-                        // Clear any check marks if they're showing
-                        if (this.isChecking) {
-                            this.clearChecks();
-                        }
-                    }
+                    this.revealCell(rowIndex, cellIndex);
                 }
             }
         },
-        openRebusMenu(event, rowIndex, cellIndex) {
-            // Get current value or empty string
-            const currentValue = this.grid[rowIndex][cellIndex] || '';
-            this.rebusInputValue = currentValue;
+        revealCell(rowIndex, cellIndex) {
+            // Fill one square with its whole answer, at the price of a reveal.
+            const solution = this.find_solution(rowIndex, cellIndex);
+            if (!solution) return;
+            this.grid[rowIndex][cellIndex] = solution.toUpperCase();
+            this.$forceUpdate();
+
+            // Increment reveals counter
+            this.revealsUsed++;
+
+            // Deduct points for revealing a square (but keep score >= 0)
+            this.score = Math.max(0, this.score - 20);
+            // A reveal ends the combo run (it keeps its points).
+            this.breakCombo('reveal');
+
+            // Clear any check marks if they're showing
+            if (this.isChecking) {
+                this.clearChecks();
+            }
+        },
+        openRebusMenu(event, rowIndex, cellIndex, typed = '') {
+            // Start from the letter just typed, or else the current value
+            this.rebusInputValue = typed || this.grid[rowIndex][cellIndex] || '';
             this.rebusMenuCell = { row: rowIndex, col: cellIndex };
 
             // Position the menu near the cell
@@ -1514,19 +1517,55 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
                 const input = document.querySelector('.rebus-context-menu-input');
                 if (input) {
                     input.focus();
-                    input.select();
+                    // A typed letter is the start of the answer: keep it, and
+                    // let the next letter follow it.
+                    if (typed) input.setSelectionRange(input.value.length, input.value.length);
+                    else input.select();
                 }
+                this.keepRebusMenuOnScreen(cellElement);
             });
         },
-        closeRebusMenu() {
+        keepRebusMenuOnScreen(cellElement) {
+            // Near the bottom of the window the menu opens above its square;
+            // near a side it slides in until all of it shows.
+            const menu = document.querySelector('.rebus-context-menu');
+            if (!menu) return;
+            const gap = 10;
+            const { width, height } = menu.getBoundingClientRect();
+            const square = cellElement?.getBoundingClientRect();
+            let { x, y } = this.rebusMenuPosition;
+            if (y + height + gap > window.innerHeight) {
+                y = Math.max(gap, (square ? square.top : y) - gap - height);
+            }
+            x = Math.max(gap + width / 2, Math.min(x, window.innerWidth - gap - width / 2));
+            if (x !== this.rebusMenuPosition.x || y !== this.rebusMenuPosition.y) {
+                this.rebusMenuPosition = { x, y };
+            }
+        },
+        closeRebusMenu({ restoreFocus = true } = {}) {
+            const { row, col } = this.rebusMenuCell;
+            const wasOpen = this.showRebusMenu;
             this.showRebusMenu = false;
             this.rebusInputValue = '';
             this.rebusMenuCell = { row: -1, col: -1 };
+            // Hand the cursor back to the square, so solving goes on from there.
+            if (wasOpen && restoreFocus && row >= 0 && col >= 0) {
+                this.selectedCell = { row, col };
+                focusCell(this, row, col);
+                this.selectWordAt(row, col);
+            }
+        },
+        revealRebus() {
+            const { row, col } = this.rebusMenuCell;
+            if (row >= 0 && col >= 0) this.revealCell(row, col);
+            this.closeRebusMenu();
         },
         saveRebusValue() {
-            if (this.rebusMenuCell.row >= 0 && this.rebusMenuCell.col >= 0) {
-                const value = this.rebusInputValue.toUpperCase().trim();
-                this.grid[this.rebusMenuCell.row][this.rebusMenuCell.col] = value;
+            const { row, col } = this.rebusMenuCell;
+            // One square holds one run of letters, however it was spaced
+            const value = this.rebusInputValue.toUpperCase().replace(/\s+/g, '');
+            if (row >= 0 && col >= 0) {
+                this.grid[row][col] = value;
                 this.$forceUpdate();
 
                 // Clear any check marks if they're showing
@@ -1535,6 +1574,8 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
                 }
             }
             this.closeRebusMenu();
+            // A filled square moves the cursor on, as typing a letter does.
+            if (value && row >= 0 && col >= 0) this.move(row, col, 'forward');
         },
         handleRebusMenuKeydown(event) {
             if (event.key === 'Enter') {
@@ -1550,7 +1591,8 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
             if (this.showRebusMenu) {
                 const menu = document.querySelector('.rebus-context-menu');
                 if (menu && !menu.contains(event.target)) {
-                    this.closeRebusMenu();
+                    // The click has already chosen where the cursor goes.
+                    this.closeRebusMenu({ restoreFocus: false });
                 }
             }
         },

@@ -1838,6 +1838,12 @@ body {
     color: var(--react-muted);
 }
 
+#app.react-desktop-app .rebus-context-menu-button.reveal {
+    border-color: var(--control-edge);
+    background: var(--control-fill);
+}
+
+#app.react-desktop-app .rebus-context-menu-button.reveal:hover,
 #app.react-desktop-app .rebus-context-menu-button.cancel:hover {
     color: var(--react-ink);
     border-color: color-mix(in oklab, var(--react-muted) 65%, var(--control-edge));

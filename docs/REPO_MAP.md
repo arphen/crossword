@@ -76,7 +76,7 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `apps/react/package.json`
 - `apps/react/src/ClueSpring.jsx` — `SPRING_EVENT:13`, `moveSprings:14`, `reducedMotion:18`, `easeOut:29`, `easeIn:30`, `clamp01:31`, `readCentres:41`, `readInk:59`, `resolve:64`, `ClueSpring:80`, `liveFor:111`, `tintFor:116`, `shapeOf:127`, `paint:139`, `loop:241`, `wake:249` (+14 more)
 - `apps/react/src/ComboMeter.jsx` — `formatPoints:10`, `multiplierText:11`, `ComboMeter:24`, `later:33`, `pop:34`, `unsubscribe:39`
-- `apps/react/src/CrosswordView.jsx` — `displayedPuzzleWeekday:21`, `clueSignalKind:37`, `renderClueSurface:47`, `classes:75`, `CrosswordView:85`, `scheduleTerritory:106`, `changeSettings:119`, `timer:131`, `copyPuzzleLink:134`, `copied:137`, `fallback:140`, `describeRebusInput:157`, `entryContainsCell:181`, `entryAtCell:186`, `directional:187`, `tokenAt:200` (+36 more)
+- `apps/react/src/CrosswordView.jsx` — `displayedPuzzleWeekday:22`, `clueSignalKind:38`, `renderClueSurface:48`, `classes:76`, `CrosswordView:86`, `scheduleTerritory:106`, `changeSettings:119`, `timer:131`, `copyPuzzleLink:134`, `copied:137`, `fallback:140`, `describeRebusInput:157`, `entryContainsCell:181`, `entryAtCell:186`, `directional:187`, `tokenAt:200` (+36 more)
 - `apps/react/src/CrosswordView.test.jsx`
 - `apps/react/src/MobileView.jsx` — `MobileView:5`, `handleKeyDown:15`
 - `apps/react/src/Rapture.jsx` — `RaptureLayer:12`, `Confetti:31`, `Finale:59`
@@ -91,9 +91,9 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `apps/react/src/behavior/desktop-link.test.js`
 - `apps/react/src/behavior/desktop-ux.test.js`
 - `apps/react/src/behavior/desktop.d.ts` — `createOptions:2`
-- `apps/react/src/behavior/desktop.js` — `predatesStock:11`, `focusCell:18`, `scroll:37`, `focusEntryStart:44`, `createOptions:47`, `data:53`, `isHalfCompleted:141`, `weekdayOptions:147`, `selectedWeekday:160`, `activeDirection:163`, `created:172`, `beforeUnmount:209`, `showNotice:226`, `dismissNotice:237`, `checkAndStartCaching:244`, `needsMore:247` (+94 more)
+- `apps/react/src/behavior/desktop.js` — `predatesStock:11`, `focusCell:18`, `scroll:37`, `focusEntryStart:44`, `createOptions:47`, `data:53`, `isHalfCompleted:141`, `weekdayOptions:147`, `selectedWeekday:160`, `activeDirection:163`, `created:172`, `beforeUnmount:209`, `showNotice:226`, `dismissNotice:237`, `checkAndStartCaching:244`, `needsMore:247` (+96 more)
 - `apps/react/src/behavior/mobile.d.ts` — `createOptions:2`
-- `apps/react/src/behavior/mobile.js` — `createOptions:3`, `myEntries:19`, `sortedEntries:23`, `checkButtonLabel:33`, `toggleCheck:38`, `clearIncorrectAndMarkSolved:48`, `isPerfect:57`, `isEntryFilled:91`, `isCellCorrect:96`, `loadPuzzle:102`, `getCellValue:111`, `getCoordinates:115`, `selectEntry:125`, `focusInput:134`, `handleInput:143`, `handleKeydown:167` (+3 more)
+- `apps/react/src/behavior/mobile.js` — `createOptions:3`, `myEntries:19`, `sortedEntries:23`, `checkButtonLabel:33`, `toggleCheck:38`, `clearIncorrectAndMarkSolved:48`, `isPerfect:57`, `isEntryFilled:91`, `isCellCorrect:96`, `loadPuzzle:102`, `getCellValue:111`, `getCoordinates:115`, `selectEntry:125`, `focusInput:134`, `handleInput:143`, `handleKeydown:172` (+3 more)
 - `apps/react/src/board-presentation.test.jsx`
 - `apps/react/src/boardCues.js` — `balancedRuns:7`, `isWordSeparator:22`, `groupSizes:35`, `groupRuns:43`, `createClueRamp:100`, `clueRampStyle:122`, `entryStartingAt:132`, `spotlightCues:150`, `wordsThroughSquares:191`, `isOpen:214`, `gridShape:225`, `cellCues:240`
 - `apps/react/src/boardCues.test.js`

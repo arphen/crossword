@@ -1086,7 +1086,8 @@ export class FutureSessionRecorder {
   }
 
   revealCell({ row, column, beforeToken, token }, app) {
-    if (!token || token === beforeToken) return;
+    // As with reveal-all, an unchanged square is still a disclosure.
+    if (!token) return;
     const cellId = this.canonicalCellId(`r${row}c${column}`);
     const canonicalToken = this.canonicalRevealToken(cellId, token, app);
     this.revealedCells.add(cellId);

@@ -1129,8 +1129,9 @@
   text-transform: uppercase;
 }
 
+/* Five letters fit at full size; a longer fill shrinks to stay whole. */
 #app.react-desktop-app .grid-cell.rebus input {
-  font-size: calc(var(--cell-size) * 0.28);
+  font-size: calc(var(--cell-size) * 1.35 / var(--rebus-fill, 5));
 }
 
 #app.react-desktop-app .clue-index {

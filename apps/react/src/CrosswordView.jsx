@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { cssVars } from './cssVars';
 import './desktop.css';
 import './vision.css';
 import './celebration.css';
@@ -97,7 +98,6 @@ export default function CrosswordView({
     const [cursorCell, setCursorCell] = useState(null);
     // The optional GPU glass layer (glass/): which backend is drawing, if any.
     const [glass, setGlass] = useState(/** @type {'webgpu' | 'webgl2' | null} */ (null));
-    const [rebusDisplayValue, setRebusDisplayValue] = useState('');
     const inputSources = useRef(new Map());
     const boardRef = useRef(/** @type {HTMLDivElement | null} */ (null));
     const glowRef = useRef(/** @type {HTMLDivElement | null} */ (null));
@@ -208,23 +208,12 @@ export default function CrosswordView({
     };
     const rebusRow = app.rebusMenuCell?.row ?? -1;
     const rebusColumn = app.rebusMenuCell?.col ?? -1;
-    useEffect(() => {
-        if (!app.showRebusMenu || rebusRow < 0 || rebusColumn < 0) {
-            setRebusDisplayValue('');
-            return;
-        }
-        const canonical =
-            app.rebusInputValue || app.grid?.[rebusRow]?.[rebusColumn] || '';
-        setRebusDisplayValue(
-            displayGridValue(canonical, rebusRow, rebusColumn) || canonical,
-        );
-    }, [
-        app.showRebusMenu,
-        app.rebusInputValue,
-        rebusRow,
-        rebusColumn,
-        app.currentPuzzleTokenManifest,
-    ]);
+    // What the rebus editor shows follows from the canonical draft alone, so
+    // emptying the box really empties it.
+    const rebusDisplayValue =
+        displayGridValue(app.rebusInputValue, rebusRow, rebusColumn) || '';
+    // Longer than the usual ten letters when the square itself is.
+    const rebusMaxLength = Math.max(10, app.getRebusCount(rebusColumn, rebusRow) || 0);
     const gridValues = () => new Map(grid.flatMap((row, rowIndex) => row.flatMap((value, cellIndex) => (
         value === null ? [] : [[`r${rowIndex}c${cellIndex}`, value ? String(value) : null]]
     ))));
@@ -820,8 +809,11 @@ export default function CrosswordView({
                             {cell !== null && (
                                 <>
                                 <input ref={element => { app.setRef('input-' + rowIndex + '-' + cellIndex, element); }} type="text"
-                                        maxLength={app.isRebus(cellIndex, rowIndex) ? 10 : 1}
+                                        maxLength={app.isRebus(cellIndex, rowIndex) ? Math.max(10, app.getRebusCount(cellIndex, rowIndex)) : 1}
                                         value={displayGridValue(grid[rowIndex][cellIndex], rowIndex, cellIndex)}
+                                        style={app.isRebus(cellIndex, rowIndex)
+                                            ? cssVars({ '--rebus-fill': Math.max(5, String(displayGridValue(cell, rowIndex, cellIndex) || '').length) })
+                                            : undefined}
                                         aria-label={tokenAt(rowIndex, cellIndex)
                                             ? `grid cell ${rowIndex}-${cellIndex}, declared token ${tokenAt(rowIndex, cellIndex).displayToken}`
                                             : 'grid cell ' + rowIndex + '-' + cellIndex}
@@ -1331,7 +1323,6 @@ export default function CrosswordView({
                         onChange={event => {
                             const normalized = describeRebusInput(event.target.value);
                             app.rebusInputValue = normalized.fill;
-                            setRebusDisplayValue(normalized.display);
                             app.$forceUpdate?.();
                         }}
                         onKeyDown={event => {
@@ -1345,10 +1336,20 @@ export default function CrosswordView({
                             if (beforeToken !== token) {
                                 onCellChanged?.({ row, column, beforeToken, afterToken: token, source: 'keyboard', activeEntryId: sourceEntryId });
                             }
-                        }} placeholder="Type letters..." maxLength={10} />
+                        }} placeholder="Type letters..." aria-label="Rebus answer" maxLength={rebusMaxLength} />
                     <div className="rebus-context-menu-hint">Press Enter to save, Esc to cancel</div>
                     <div className="rebus-context-menu-buttons">
                         <button className="rebus-context-menu-button cancel" onClick={() => app.closeRebusMenu()}>Cancel</button>
+                        <button className="rebus-context-menu-button reveal" title="Fill in this square's answer (costs a reveal)" onClick={() => {
+                            const { row, col: column } = app.rebusMenuCell;
+                            const beforeToken = app.grid[row]?.[column] || null;
+                            app.revealRebus();
+                            const token = app.grid[row]?.[column] || null;
+                            // A right answer already in the square is still disclosed.
+                            if (token) {
+                                onCellRevealed?.({ row, column, beforeToken, token }, app);
+                            }
+                        }}>Reveal</button>
                         <button className="rebus-context-menu-button" onClick={() => {
                             const row = app.rebusMenuCell.row;
                             const column = app.rebusMenuCell.col;
