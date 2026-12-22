@@ -1,4 +1,5 @@
 import random
+import secrets
 from datetime import datetime, timedelta
 import os
 import json
@@ -104,6 +105,9 @@ class GameSession:
             'across': None, # socket_id
             'down': None    # socket_id
         }
+        self.host_key = secrets.token_urlsafe(16)  # known only to the computer that opened the room
+        self.host = None  # socket_id of the computer that keeps the points
+        self.bet = None  # how the room's bet stands, as the host last shared it
     
     def update_cell(self, row, col, value):
         self.grid[(row, col)] = value
@@ -113,7 +117,8 @@ class GameSession:
             'room_id': self.room_id,
             'puzzle_date': self.puzzle_date,
             'grid': {f"{r},{c}": v for (r, c), v in self.grid.items()},
-            'players': self.players
+            'players': self.players,
+            'bet': self.bet
         }
 
 # Built React frontend (apps/react, built by `make run` / `make react-assets`).
@@ -302,7 +307,8 @@ def mark_puzzle_completed():
             authors=json.dumps(data.get('authors', [])),
             weekday=data.get('weekday', ''),
             time_taken=data.get('time_taken'),
-            score=data.get('score')
+            score=data.get('score'),
+            points=data.get('points')
         )
         
         db.session.add(completed_puzzle)
@@ -348,7 +354,7 @@ def create_session():
     puzzle_date = data.get('date')
     room_id = ''.join(random.choices('ABCDEFGHIJKLMNOPQRSTUVWXYZ', k=4))
     game_sessions[room_id] = GameSession(room_id, puzzle_date)
-    return jsonify({'room_id': room_id})
+    return jsonify({'room_id': room_id, 'host_key': game_sessions[room_id].host_key})
 
 @app.route('/api/multiplayer/qr/<room_id>/<role>')
 def get_qr(room_id, role):
@@ -403,6 +409,8 @@ def on_join(data):
     if session:
         if role in ['across', 'down']:
             session.players[role] = request.sid
+        elif role == 'host' and secrets.compare_digest(str(data.get('host_key') or ''), session.host_key):
+            session.host = request.sid
         
         # Send current state
         emit('game_state', session.to_dict(), to=request.sid)
@@ -419,6 +427,22 @@ def on_update_cell(data):
     if session:
         session.update_cell(row, col, value)
         emit('cell_updated', data, to=room, include_self=False)
+
+@socketio.on('room_bet')
+def on_room_bet(data):
+    """The host's points and bet, passed on to the phones in the room."""
+    room = data['room']
+    session = game_sessions.get(room)
+    if session and session.host == request.sid:
+        session.bet = data['bet']
+        emit('room_bet', session.bet, to=room, include_self=False)
+
+@socketio.on('request_check')
+def on_request_check(data):
+    """A phone pressed Check: the host settles the room's bet."""
+    session = game_sessions.get(data['room'])
+    if session and session.host:
+        emit('check_requested', to=session.host)
 
 @socketio.on('request_swap')
 def on_request_swap(data):

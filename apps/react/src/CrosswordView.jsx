@@ -375,6 +375,33 @@ export default function CrosswordView({
     // the state that restyles most of the page (solved squares, the root's
     // light, the boxes' verdicts) lands once, at the end (useRapture.js).
     const shown = rapture.active?.busy ? rapture.active.shown : null;
+    // The check is worked out at once and played back as a short sequence
+    // (useRapture), verdicts included.
+    const runCheck = () => {
+        const wasChecking = app.isChecking;
+        const before = { completed: new Set(app.completedWords), score: app.score, combo: app.combo, bet: app.currentBet() };
+        app.check_all({ deferVerdicts: true });
+        if (!wasChecking && app.isChecking) {
+            rapture.play(app.lastCheck, before);
+            onCheckAll?.(app);
+        }
+    };
+    // A phone in the room pressed Check: always a fresh check here, never the
+    // toggle that would only clear the marks.
+    const { roomChecks } = app;
+    useEffect(() => {
+        if (!roomChecks) return;
+        if (app.isChecking) app.clearChecks();
+        runCheck();
+        // Runs once per request, with the board as it is then.
+    }, [roomChecks]);
+    // The phones follow the bet, but hear how a check went only once it has
+    // played out here.
+    const roomBet = app.multiplayerRoomId && !rapture.busy ? app.currentBet() : null;
+    const roomBetSig = roomBet ? [app.multiplayerRoomId, app.points, app.lastCheck?.id, roomBet.words, roomBet.bonus].join() : '';
+    useEffect(() => {
+        if (roomBetSig) app.shareBet();
+    }, [app, roomBetSig]);
     const settledWords = shown ? shown.completed : completedWords;
     const shownScore = shown ? shown.score : app.score;
     const shownCombo = shown ? shown.combo : app.combo;
@@ -975,8 +1002,8 @@ export default function CrosswordView({
 
                 <div className="center-column">
                     {/* Masthead: which puzzle this is, and the numbers a solver
-                        actually glances at. Checks and reveals are what the score
-                        is made of, so they sit behind it (hover or focus). */}
+                        actually glances at. Checks and reveals are what the points
+                        are made of, so they sit behind them (hover or focus). */}
                     <div id="menu-top" className="menu-section">
                         <div className="menu-row info-bar">
                             {app.currentPuzzleMetadata && <span className="puzzle-weekday">{displayedPuzzleWeekday(app, displayWeekday)}</span>}
@@ -998,16 +1025,12 @@ export default function CrosswordView({
                                 <span className="stat-value">{settledWords.size} / {entries.length}</span>
                                 <span className="progress-track" aria-hidden="true"></span>
                             </div>
-                            <ComboMeter app={app} bus={rapture.bus} />
                             <div className="stat-item stat-time">
                                 <span className="stat-label">Time</span>
                                 <span className="stat-value">{app.formatTime(app.timer)}</span>
                             </div>
-                            <div className="score-cluster" tabIndex={0} title="Accuracy score (starts at 100; checks with mistakes and reveals deduct points)" aria-label={`Score ${app.score}: ${app.checksUsed} checks, ${app.revealsUsed} reveals`}>
-                                <div className="stat-item stat-score">
-                                    <span className="stat-label">Score</span>
-                                    <span className="stat-value">{app.score}</span>
-                                </div>
+                            <div className="score-cluster" tabIndex={0} title="Each finished word you have not checked yet raises the bonus. A clean check wins it; one wrong letter loses it.">
+                                <ComboMeter app={app} bus={rapture.bus} />
                                 <div className="stat-detail">
                                     <div className="stat-item">
                                         <span className="stat-label">Checks</span>
@@ -1034,17 +1057,7 @@ export default function CrosswordView({
                     <div className="dock-bar">
                     {/* The commands a solver reaches for mid-solve. */}
                     <div className="menu-row action-bar">
-                        <button onClick={() => {
-                            const wasChecking = app.isChecking;
-                            const before = { completed: new Set(app.completedWords), score: app.score, combo: app.combo };
-                            // The check is worked out at once and played back
-                            // as a short sequence (useRapture), verdicts included.
-                            app.check_all({ deferVerdicts: true });
-                            if (!wasChecking && app.isChecking) {
-                                rapture.play(app.lastCheck, before);
-                                onCheckAll?.(app);
-                            }
-                        }} id="check-all" className="action-button blue-action" aria-pressed={isChecking} title={isChecking ? 'Clear check marks' : 'Check all'}>
+                        <button onClick={runCheck} id="check-all" className="action-button blue-action" aria-pressed={isChecking} title={isChecking ? 'Clear check marks' : 'Check all'}>
                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                 <circle cx="12" cy="12" r="10"></circle>
                                 <path d="m9 12 2 2 4-4"></path>
@@ -1207,7 +1220,9 @@ export default function CrosswordView({
                                                                 <em>{puzzle.authors && puzzle.authors.length > 0 ? puzzle.authors.join(', ') : 'Unknown Author'}</em>
                                                             </div>
                                                             <div className="puzzle-stats">
-                                                                {puzzle.score !== null && puzzle.score !== undefined && <span className="stat"><strong>Score:</strong> {puzzle.score}</span>}
+                                                                {puzzle.points !== null && puzzle.points !== undefined
+                                                                    ? <span className="stat"><strong>Points:</strong> {puzzle.points.toLocaleString('en-US')}</span>
+                                                                    : puzzle.score !== null && puzzle.score !== undefined && <span className="stat"><strong>Old score:</strong> {puzzle.score}</span>}
                                                                 {Boolean(puzzle.timeTaken) && <span className="stat"><strong>Time:</strong> {app.formatTime(puzzle.timeTaken)}</span>}
                                                                 <span className="stat"><strong>Completed:</strong> {new Date(puzzle.dateSolved).toLocaleDateString()}</span>
                                                             </div>

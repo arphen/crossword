@@ -13,6 +13,10 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
         showSwapRequest: false,
         puzzleDate: null,
         isChecking: false,
+        checkedGrid: {}, // The letters as they stood when Check was pressed
+        bet: null, // The room's points and bonus, kept by the computer hosting it
+        betResult: null, // How the last check went, shown for a moment
+        betResultTimer: null,
         solvedKeys: [] // List of "clue_number-direction" for solved entries
     },
     computed: {
@@ -39,11 +43,24 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
             if (!this.isChecking) {
                 // Enter check mode
                 this.isChecking = true;
+                this.checkedGrid = { ...this.grid };
+                // Checking settles the room's bet, on the host's screen
+                socket.emit('request_check', { room: ROOM_ID });
             } else {
                 // Clear errors and exit check mode
                 this.clearIncorrectAndMarkSolved();
                 this.isChecking = false;
             }
+        },
+        receiveBet(bet) {
+            const check = bet?.check;
+            // A check this phone already knew of (or one from before it joined) is not news
+            if (this.bet && check && check.id !== this.bet.check?.id && check.bonus > 0) {
+                this.betResult = { clean: check.clean, bonus: check.bonus };
+                clearTimeout(this.betResultTimer);
+                this.betResultTimer = setTimeout(() => { this.betResult = null; }, 5000);
+            }
+            this.bet = bet;
         },
         clearIncorrectAndMarkSolved() {
             // First, identify fully correct entries BEFORE clearing anything
@@ -55,7 +72,7 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
                 if (this.solvedKeys.includes(key)) return; // Already solved
 
                 const isPerfect = entry.characters.every((char, idx) => {
-                    return this.isCellCorrect(entry, idx);
+                    return this.wasChecked(entry, idx) && this.isCellCorrect(entry, idx);
                 });
 
                 if (isPerfect) {
@@ -70,7 +87,7 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
             this.myEntries.forEach(entry => {
                 entry.characters.forEach((char, idx) => {
                     const val = this.getCellValue(entry, idx);
-                    if (val && !this.isCellCorrect(entry, idx)) {
+                    if (val && this.wasChecked(entry, idx) && !this.isCellCorrect(entry, idx)) {
                         // It's incorrect, clear it
                         const { row, col } = this.getCoordinates(entry, idx);
 
@@ -87,6 +104,13 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
                     }
                 });
             });
+        },
+        // A check speaks only for the letters it saw. One typed since, here or by
+        // the partner, stays unjudged until the next check settles the bet.
+        wasChecked(entry, idx) {
+            const { row, col } = this.getCoordinates(entry, idx);
+            const key = `${row},${col}`;
+            return Boolean(this.grid[key]) && this.grid[key] === this.checkedGrid[key];
         },
         isEntryFilled(entry) {
             return entry.characters.every((char, idx) => {
@@ -215,11 +239,14 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
 
         socket.on('game_state', (data) => {
             this.grid = data.grid;
+            if (data.bet) this.receiveBet(data.bet);
             if (!this.puzzleDate && data.puzzle_date) {
                 this.puzzleDate = data.puzzle_date;
                 this.loadPuzzle(this.puzzleDate);
             }
         });
+
+        socket.on('room_bet', (bet) => this.receiveBet(bet));
 
         socket.on('cell_updated', (data) => {
             this.$set(this.grid, `${data.row},${data.col}`, data.value);

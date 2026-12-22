@@ -760,7 +760,7 @@ body {
 
 #app.react-desktop-app .stat-time { grid-area: time; }
 
-/* The score carries its own receipt: what it was built from (checks and
+/* The points carry their own receipt: what they were built from (checks and
    reveals) waits behind it and appears on hover or focus. */
 #app.react-desktop-app .score-cluster {
     position: relative;
@@ -772,10 +772,6 @@ body {
 #app.react-desktop-app .score-cluster:focus-visible {
     outline: 2px solid var(--react-blue);
     outline-offset: 4px;
-}
-#app.react-desktop-app .stat-score .stat-label {
-    text-decoration: underline dotted color-mix(in oklab, var(--react-muted) 70%, transparent);
-    text-underline-offset: 3px;
 }
 #app.react-desktop-app .stat-detail {
     position: absolute;

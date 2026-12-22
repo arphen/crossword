@@ -73,8 +73,8 @@ export function Finale({ app, origin = null }) {
         <p>{message.line}</p>
         <dl>
           <div><dt>Time</dt><dd>{app.formatTime(app.timer)}</dd></div>
-          <div><dt>Score</dt><dd>{app.score}</dd></div>
           <div><dt>Points</dt><dd>{Math.round(app.points || 0).toLocaleString('en-US')}</dd></div>
+          <div><dt>Best bonus</dt><dd>{(app.bestBonus || 0).toLocaleString('en-US')}</dd></div>
           <div><dt>Best run</dt><dd>{app.bestCombo || 0}</dd></div>
           <div><dt>Checks</dt><dd>{app.checksUsed}</dd></div>
           <div><dt>Reveals</dt><dd>{app.revealsUsed}</dd></div>

@@ -117,6 +117,7 @@ body {
   top: 8px;
   z-index: 20;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
@@ -137,6 +138,29 @@ body {
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+.room-bet {
+  display: flex;
+  flex: 1 0 100%;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--mob-muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.room-bonus {
+  color: var(--mob-accent);
+  font-weight: 650;
+}
+
+.room-bet[data-result='won'] .room-bonus {
+  color: var(--mob-green);
+}
+
+.room-bet[data-result='lost'] .room-bonus {
+  color: var(--mob-red);
 }
 
 .role-badge {
