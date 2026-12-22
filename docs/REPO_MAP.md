@@ -80,9 +80,10 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `apps/react/src/CrosswordView.test.jsx`
 - `apps/react/src/MobileView.jsx` — `points:4`, `MobileView:7`, `handleKeyDown:17`
 - `apps/react/src/Rapture.jsx` — `RaptureLayer:12`, `Confetti:31`, `Finale:59`
+- `apps/react/src/Rapture.test.jsx`
 - `apps/react/src/ViewControls.jsx` — `optionValue:87`, `ViewControls:89`, `handlePointerDown:97`, `handleKeyDown:107`, `handleToggle:124`, `choose:128`
 - `apps/react/src/ViewControls.test.jsx`
-- `apps/react/src/Volley.jsx` — `reducedMotion:14`, `seeded:17`, `Volley:25`, `fit:37`, `draw:43`, `wake:131`, `room:143`, `add:144`, `burst:147`, `unsubscribe:184`
+- `apps/react/src/Volley.jsx` — `reducedMotion:19`, `pixelScale:21`, `rampColor:25`, `Volley:32`, `fit:61`, `draw:67`, `due:77`, `wake:104`, `nextRandom:120`, `share:121`, `explode:122`, `fireWord:128`, `shatter:160`, `fireFinale:185`, `unsubscribe:201`
 - `apps/react/src/answerTrack.js` — `squareUnits:17`, `spreadFill:34`, `boxes:42`
 - `apps/react/src/answerTrack.test.js`
 - `apps/react/src/behavior/complete.test.js`
@@ -110,6 +111,9 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `apps/react/src/cssVars.js` — `cssVars:2`
 - `apps/react/src/desktop.css`
 - `apps/react/src/entryKey.js` — `entryKey:4`
+- `apps/react/src/fireworkInk.js` — `paintStrip:23`, `soft:30`, `tail:37`, `glint:50`, `createInk:90`, `mark:103`, `stripOf:109`, `stamp:120`, `comet:127`, `begin:143`, `spark:159`, `ring:204`
+- `apps/react/src/fireworks.js` — `BURSTS:33`, `seeded:46`, `travel:57`, `fullness:72`, `burst:90`, `sphere:103`, `rocket:147`, `finaleShow:180`
+- `apps/react/src/fireworks.test.js`
 - `apps/react/src/future/AssistancePanel.jsx` — `idFor:4`, `blankCell:8`, `revealEntry:14`, `AssistanceLadder:31`, `hasBlank:47`
 - `apps/react/src/future/AssistancePanel.test.jsx`
 - `apps/react/src/future/CalibrationHypotheses.jsx` — `getResponse:15`, `initialResponseActivity:20`, `responseActivityKey:30`, `CalibrationHypotheses:45`, `respond:69`, `revise:91`, `startSwipe:112`, `finishSwipe:120`

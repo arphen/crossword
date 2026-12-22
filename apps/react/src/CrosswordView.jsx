@@ -1381,11 +1381,11 @@ export default function CrosswordView({
                 </div>
             )}
 
-            {/* Volley draws particle bursts on its own canvas; RaptureLayer and Finale are plain DOM. */}
+            {/* Volley draws the fireworks on its own canvas; RaptureLayer and Finale are plain DOM. */}
             <Volley bus={rapture.bus} />
             <RaptureLayer active={rapture.active} />
             {/* The finish waits for the check that completed the puzzle to play out. */}
-            {app.showFireworks && finaleOrigin !== undefined && !rapture.busy && <Finale app={app} origin={finaleOrigin} />}
+            {app.showFireworks && finaleOrigin !== undefined && !rapture.busy && <Finale app={app} bus={rapture.bus} origin={finaleOrigin} />}
         </div>
     );
 }
