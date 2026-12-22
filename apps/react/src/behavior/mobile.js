@@ -148,19 +148,24 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
             e.target.value = ''; // Clear input
 
             // Update local grid immediately for responsiveness
+            // A rebus square takes letters until it holds as many as its
+            // answer; typing on a full one starts it over.
             const { row, col } = this.getCoordinates(this.activeEntry, this.activeCharIndex);
-            this.$set(this.grid, `${row},${col}`, char);
+            const size = this.activeEntry.characters[this.activeCharIndex].letters.length;
+            const current = this.grid[`${row},${col}`] || '';
+            const value = size > 1 && current.length < size ? current + char : char;
+            this.$set(this.grid, `${row},${col}`, value);
 
             // Emit update
             socket.emit('update_cell', {
                 room: ROOM_ID,
                 row: row,
                 col: col,
-                value: char
+                value
             });
 
-            // Move to next char
-            if (this.activeCharIndex < this.activeEntry.characters.length - 1) {
+            // Move to next char once this square is full
+            if (value.length >= size && this.activeCharIndex < this.activeEntry.characters.length - 1) {
                 this.activeCharIndex++;
             }
         },
@@ -168,25 +173,28 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
             if (e.key === 'Backspace') {
                 const { row, col } = this.getCoordinates(this.activeEntry, this.activeCharIndex);
 
-                // If current cell is empty, move back and delete
+                // If current cell is empty, move back and delete there
+                // (a rebus gives up one letter at a time)
                 if (!this.grid[`${row},${col}`] && this.activeCharIndex > 0) {
                     this.activeCharIndex--;
                     const prevCoords = this.getCoordinates(this.activeEntry, this.activeCharIndex);
-                    this.$set(this.grid, `${prevCoords.row},${prevCoords.col}`, '');
+                    const value = (this.grid[`${prevCoords.row},${prevCoords.col}`] || '').slice(0, -1);
+                    this.$set(this.grid, `${prevCoords.row},${prevCoords.col}`, value);
                     socket.emit('update_cell', {
                         room: ROOM_ID,
                         row: prevCoords.row,
                         col: prevCoords.col,
-                        value: ''
+                        value
                     });
                 } else {
                     // Just delete current
-                    this.$set(this.grid, `${row},${col}`, '');
+                    const value = (this.grid[`${row},${col}`] || '').slice(0, -1);
+                    this.$set(this.grid, `${row},${col}`, value);
                     socket.emit('update_cell', {
                         room: ROOM_ID,
                         row: row,
                         col: col,
-                        value: ''
+                        value
                     });
                 }
             }

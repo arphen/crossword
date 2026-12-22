@@ -381,4 +381,27 @@ describe('mobile reference contracts (controller method tests)', () => {
       ['update_cell', { room: 'TEST', row: 0, col: 0, value: '' }]
     ]);
   });
+
+  it('collects a whole rebus in one square before moving on, and deletes it letter by letter', () => {
+    const { app, socket } = fresh(mobileOptions);
+    app.crossword = entries();
+    app.crossword[0].characters[0] = { letters: 'RAIN' };
+    app.selectEntry(app.crossword[0]);
+    const type = letters => [...letters].forEach(value => app.handleInput({ target: { value } }));
+    type('rai');
+    expect([app.grid['0,0'], app.activeCharIndex]).toEqual(['RAI', 0]);
+    type('n');
+    expect([app.grid['0,0'], app.activeCharIndex]).toEqual(['RAIN', 1]);
+    expect(app.isCellCorrect(app.crossword[0], 0)).toBe(true);
+    expect(socket.emit).toHaveBeenLastCalledWith('update_cell', { room: 'TEST', row: 0, col: 0, value: 'RAIN' });
+    app.handleKeydown(key('Backspace'));
+    expect([app.grid['0,0'], app.activeCharIndex]).toEqual(['RAI', 0]);
+    expect(socket.emit).toHaveBeenLastCalledWith('update_cell', { room: 'TEST', row: 0, col: 0, value: 'RAI' });
+    type('nx');
+    expect([app.grid['0,0'], app.grid['0,1']]).toEqual(['RAIN', 'X']);
+    // Typing on a full rebus starts it over.
+    app.focusInput(app.crossword[0], 0);
+    type('s');
+    expect([app.grid['0,0'], app.activeCharIndex]).toEqual(['S', 0]);
+  });
 });
