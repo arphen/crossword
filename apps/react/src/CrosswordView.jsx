@@ -1345,7 +1345,8 @@ export default function CrosswordView({
                             const beforeToken = app.grid[row]?.[column] || null;
                             app.revealRebus();
                             const token = app.grid[row]?.[column] || null;
-                            if (token && beforeToken !== token) {
+                            // A right answer already in the square is still disclosed.
+                            if (token) {
                                 onCellRevealed?.({ row, column, beforeToken, token }, app);
                             }
                         }}>Reveal</button>

@@ -508,6 +508,19 @@ describe('future event journal', () => {
       entryId: 'server-across-1',
       cells: [{ cellId: 'server-r0-c1', beforeToken: 'A', token: 'O' }],
     });
+
+    // Revealing a square that already held the answer discloses it all the same.
+    const revealed = recorder.session.events.length;
+    recorder.revealCell(
+      { row: 0, column: 1, beforeToken: 'O', token: 'O' },
+      app,
+    );
+    await recorder.eventChain;
+    expect(recorder.session.events).toHaveLength(revealed + 1);
+    expect(recorder.session.events.at(-1)).toMatchObject({
+      type: 'answer-revealed',
+      cells: [{ cellId: 'server-r0-c1', beforeToken: 'O', token: 'O' }],
+    });
     recorder.dispose();
   });
 
