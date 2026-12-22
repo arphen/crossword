@@ -107,11 +107,12 @@ export default function MobileView({ app }) {
                             app.activeCharIndex === idx &&
                             'active-cell',
                           app.isChecking &&
+                            app.wasChecked(entry, idx) &&
                             app.isCellCorrect(entry, idx) &&
                             'correct',
                           app.isChecking &&
+                            app.wasChecked(entry, idx) &&
                             !app.isCellCorrect(entry, idx) &&
-                            cellValue &&
                             'incorrect',
                         ]
                           .filter(Boolean)

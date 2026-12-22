@@ -444,4 +444,23 @@ describe('mobile reference contracts (controller method tests)', () => {
     vi.advanceTimersByTime(5000);
     expect(app.betResult).toBeNull();
   });
+
+  it('judges only the letters a check saw, so new ones need another check', () => {
+    const { app } = fresh(mobileOptions);
+    app.crossword = entries();
+    app.grid = { '0,0': 'X', '0,1': 'A' };
+    app.toggleCheck();
+    const cat = app.crossword[0];
+    expect([0, 1, 2].map(index => app.wasChecked(cat, index))).toEqual([true, true, false]);
+    app.grid['0,0'] = 'C';
+    app.grid['0,2'] = 'Z';
+    expect([0, 1, 2].map(index => app.wasChecked(cat, index))).toEqual([false, true, false]);
+    // Clearing errors must not judge them either: Z stays, and nothing is marked solved.
+    app.toggleCheck();
+    expect(app.grid['0,2']).toBe('Z');
+    app.grid['0,2'] = 'T';
+    app.toggleCheck();
+    app.toggleCheck();
+    expect(app.solvedKeys).toEqual(['1-across']);
+  });
 });

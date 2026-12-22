@@ -204,9 +204,10 @@ def test_points_column_is_added_to_an_older_database(api):
 
 
 def test_room_bet_goes_from_the_host_to_phones_and_checks_come_back(api):
-    room = api.app.test_client().post("/api/multiplayer/create", json={"date": "240101"}).json["room_id"]
+    created = api.app.test_client().post("/api/multiplayer/create", json={"date": "240101"}).json
+    room = created["room_id"]
     host, phone, late = (api.socketio.test_client(api.app) for _ in range(3))
-    host.emit("join", {"room": room, "role": "host"})
+    host.emit("join", {"room": room, "role": "host", "host_key": created["host_key"]})
     phone.emit("join", {"room": room, "role": "across"})
     host.get_received()
     phone.get_received()
@@ -217,6 +218,12 @@ def test_room_bet_goes_from_the_host_to_phones_and_checks_come_back(api):
     # Only the host keeps the points.
     phone.emit("room_bet", {"room": room, "bet": {**bet, "points": 9999}})
     assert host.get_received() == []
+
+    # Claiming the role without the key given to the creator changes nothing.
+    phone.emit("join", {"room": room, "role": "host"})
+    assert "host_key" not in next(e for e in phone.get_received() if e["name"] == "game_state")["args"][0]
+    phone.emit("room_bet", {"room": room, "bet": {**bet, "points": 9999}})
+    assert [event["name"] for event in host.get_received()] == ["player_joined"]
 
     phone.emit("request_check", {"room": room})
     assert [event["name"] for event in host.get_received()] == ["check_requested"]

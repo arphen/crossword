@@ -134,6 +134,7 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
             // Multiplayer
             showMultiplayerModal: false,
             multiplayerRoomId: null,
+            multiplayerHostKey: null, // Proves to the server that this computer opened the room
             roomChecks: 0, // Checks phones in the room have asked for; the view plays each one
             qrAcross: null,
             qrDown: null
@@ -203,7 +204,7 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
         // The server takes the bet only from the room's host, so share it once
         // the join has gone through; a dropped connection joins again.
         socket.on('connect', () => {
-            if (this.multiplayerRoomId) socket.emit('join', { room: this.multiplayerRoomId, role: 'host' });
+            if (this.multiplayerRoomId) socket.emit('join', { room: this.multiplayerRoomId, role: 'host', host_key: this.multiplayerHostKey });
         });
         socket.on('player_joined', (data) => {
             if (data.role === 'host') this.shareBet();
@@ -1831,6 +1832,7 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
                 const response = await axios.post('/api/multiplayer/create', {
                     date: this.currentPuzzleMetadata.date
                 });
+                this.multiplayerHostKey = response.data.host_key;
                 this.multiplayerRoomId = response.data.room_id;
 
                 // Get QRs
@@ -1843,7 +1845,7 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
                 // Join room as spectator/host (the socket is opened on demand;
                 // emits are buffered until it connects)
                 socket.connect?.();
-                socket.emit('join', { room: this.multiplayerRoomId, role: 'host' });
+                socket.emit('join', { room: this.multiplayerRoomId, role: 'host', host_key: this.multiplayerHostKey });
 
             } catch (error) {
                 console.error("Failed to start session:", error);

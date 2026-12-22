@@ -1,4 +1,5 @@
 import random
+import secrets
 from datetime import datetime, timedelta
 import os
 import json
@@ -104,6 +105,7 @@ class GameSession:
             'across': None, # socket_id
             'down': None    # socket_id
         }
+        self.host_key = secrets.token_urlsafe(16)  # known only to the computer that opened the room
         self.host = None  # socket_id of the computer that keeps the points
         self.bet = None  # how the room's bet stands, as the host last shared it
     
@@ -352,7 +354,7 @@ def create_session():
     puzzle_date = data.get('date')
     room_id = ''.join(random.choices('ABCDEFGHIJKLMNOPQRSTUVWXYZ', k=4))
     game_sessions[room_id] = GameSession(room_id, puzzle_date)
-    return jsonify({'room_id': room_id})
+    return jsonify({'room_id': room_id, 'host_key': game_sessions[room_id].host_key})
 
 @app.route('/api/multiplayer/qr/<room_id>/<role>')
 def get_qr(room_id, role):
@@ -407,7 +409,7 @@ def on_join(data):
     if session:
         if role in ['across', 'down']:
             session.players[role] = request.sid
-        elif role == 'host':
+        elif role == 'host' and secrets.compare_digest(str(data.get('host_key') or ''), session.host_key):
             session.host = request.sid
         
         # Send current state
