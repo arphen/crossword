@@ -253,6 +253,8 @@
   height: 100vh;
   pointer-events: none;
   visibility: hidden;
+  /* Quieter on the dimmed boards, by as much as the confetti is. */
+  opacity: var(--confetti-alpha, 1);
 }
 #app.react-desktop-app .volley[data-live] {
   visibility: visible;

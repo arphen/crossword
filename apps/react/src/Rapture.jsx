@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { confettiSpecs, finaleMessage } from './celebration';
 import { cssVars } from './cssVars';
 
 // The pieces of a celebration that are drawn rather than computed: plain DOM
 // animated by celebration.css (transform and opacity, finite), so nothing keeps
-// running once the moment has passed. A check's fireworks are the one canvas
+// running once the moment has passed. The fireworks are the one canvas
 // (Volley.jsx); these are the board-wide moment and the finish.
 
 /** What a big enough check adds to the whole board: a green wash, a note, and for
@@ -56,12 +56,19 @@ function Confetti({ count, seed, origin = null }) {
 /** The finish. It answers to how the puzzle was solved, not just that it was,
  *  and when the board knows where its last notch was, the fireworks start
  *  there. */
-export function Finale({ app, origin = null }) {
+export function Finale({ app, bus = null, origin = null }) {
   const [dismissed, setDismissed] = useState(false);
-  if (dismissed) return null;
   const message = finaleMessage({ score: app.score, checks: app.checksUsed, reveals: app.revealsUsed });
+  const { grade } = message;
+  // The canvas puts on the show behind the card, for as long as the card is up.
+  useEffect(() => {
+    if (!bus || dismissed) return undefined;
+    bus.emit({ type: 'finale', origin, grade });
+    return () => bus.emit({ type: 'finale-end' });
+  }, [bus, dismissed, grade, origin]);
+  if (dismissed) return null;
   return (
-    <div className="finale" data-grade={message.grade}>
+    <div className="finale" data-grade={grade}>
       <div className="rapture-wash" />
       <Confetti count={72} seed={app.checksUsed + app.score} origin={origin} />
       <div className="finale-card" role="status" onClick={() => setDismissed(true)}>
