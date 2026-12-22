@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect } from 'react';
 import mobileCss from './mobile.css?inline';
 
+const points = (value) => Number(value || 0).toLocaleString('en-US');
+
 /** Mobile markup for the observable controller; room/socket lifecycle belongs to its owner. */
 export default function MobileView({ app }) {
   const setHiddenInput = useCallback(
@@ -43,6 +45,26 @@ export default function MobileView({ app }) {
               Swap
             </button>
           </div>
+          {app.bet && (
+            <div
+              className="room-bet"
+              role="status"
+              data-result={
+                app.betResult
+                  ? app.betResult.clean
+                    ? 'won'
+                    : 'lost'
+                  : undefined
+              }
+            >
+              <span className="room-bonus">
+                {app.betResult
+                  ? `${points(app.betResult.bonus)} bonus ${app.betResult.clean ? 'won' : 'lost'}`
+                  : `+${points(app.bet.bonus)} bonus on ${app.bet.words} unchecked ${app.bet.words === 1 ? 'word' : 'words'}`}
+              </span>
+              <span>{points(app.bet.points)} points</span>
+            </div>
+          )}
         </div>
 
         {!app.crossword.length ? (

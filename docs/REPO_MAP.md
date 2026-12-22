@@ -75,10 +75,10 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `apps/react/index.html`
 - `apps/react/package.json`
 - `apps/react/src/ClueSpring.jsx` — `SPRING_EVENT:13`, `moveSprings:14`, `reducedMotion:18`, `easeOut:29`, `easeIn:30`, `clamp01:31`, `readCentres:41`, `readInk:59`, `resolve:64`, `ClueSpring:80`, `liveFor:111`, `tintFor:116`, `shapeOf:127`, `paint:139`, `loop:241`, `wake:249` (+14 more)
-- `apps/react/src/ComboMeter.jsx` — `formatPoints:10`, `multiplierText:11`, `ComboMeter:24`, `later:33`, `pop:34`, `unsubscribe:39`
-- `apps/react/src/CrosswordView.jsx` — `displayedPuzzleWeekday:21`, `clueSignalKind:37`, `renderClueSurface:47`, `classes:75`, `CrosswordView:85`, `scheduleTerritory:106`, `changeSettings:119`, `timer:131`, `copyPuzzleLink:134`, `copied:137`, `fallback:140`, `describeRebusInput:157`, `entryContainsCell:181`, `entryAtCell:186`, `directional:187`, `tokenAt:200` (+36 more)
+- `apps/react/src/ComboMeter.jsx` — `formatPoints:12`, `ComboMeter:26`, `later:36`, `pop:37`, `settle:43`, `unsubscribe:50`, `settled:75`
+- `apps/react/src/CrosswordView.jsx` — `displayedPuzzleWeekday:21`, `clueSignalKind:37`, `renderClueSurface:47`, `classes:75`, `CrosswordView:85`, `scheduleTerritory:106`, `changeSettings:119`, `timer:131`, `copyPuzzleLink:134`, `copied:137`, `fallback:140`, `describeRebusInput:157`, `entryContainsCell:181`, `entryAtCell:186`, `directional:187`, `tokenAt:200` (+37 more)
 - `apps/react/src/CrosswordView.test.jsx`
-- `apps/react/src/MobileView.jsx` — `MobileView:5`, `handleKeyDown:15`
+- `apps/react/src/MobileView.jsx` — `points:4`, `MobileView:7`, `handleKeyDown:17`
 - `apps/react/src/Rapture.jsx` — `RaptureLayer:12`, `Confetti:31`, `Finale:59`
 - `apps/react/src/ViewControls.jsx` — `optionValue:87`, `ViewControls:89`, `handlePointerDown:97`, `handleKeyDown:107`, `handleToggle:124`, `choose:128`
 - `apps/react/src/ViewControls.test.jsx`
@@ -91,26 +91,26 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `apps/react/src/behavior/desktop-link.test.js`
 - `apps/react/src/behavior/desktop-ux.test.js`
 - `apps/react/src/behavior/desktop.d.ts` — `createOptions:2`
-- `apps/react/src/behavior/desktop.js` — `predatesStock:11`, `focusCell:18`, `scroll:37`, `focusEntryStart:44`, `createOptions:47`, `data:53`, `isHalfCompleted:141`, `weekdayOptions:147`, `selectedWeekday:160`, `activeDirection:163`, `created:172`, `beforeUnmount:209`, `showNotice:226`, `dismissNotice:237`, `checkAndStartCaching:244`, `needsMore:247` (+94 more)
+- `apps/react/src/behavior/desktop.js` — `predatesStock:11`, `focusCell:18`, `scroll:37`, `focusEntryStart:44`, `createOptions:47`, `data:53`, `isHalfCompleted:143`, `weekdayOptions:149`, `selectedWeekday:162`, `activeDirection:165`, `created:174`, `beforeUnmount:228`, `showNotice:245`, `dismissNotice:256`, `checkAndStartCaching:263`, `needsMore:266` (+99 more)
 - `apps/react/src/behavior/mobile.d.ts` — `createOptions:2`
-- `apps/react/src/behavior/mobile.js` — `createOptions:3`, `myEntries:19`, `sortedEntries:23`, `checkButtonLabel:33`, `toggleCheck:38`, `clearIncorrectAndMarkSolved:48`, `isPerfect:57`, `isEntryFilled:91`, `isCellCorrect:96`, `loadPuzzle:102`, `getCellValue:111`, `getCoordinates:115`, `selectEntry:125`, `focusInput:134`, `handleInput:143`, `handleKeydown:167` (+3 more)
+- `apps/react/src/behavior/mobile.js` — `createOptions:3`, `myEntries:22`, `sortedEntries:26`, `checkButtonLabel:36`, `toggleCheck:41`, `receiveBet:53`, `clearIncorrectAndMarkSolved:63`, `isPerfect:72`, `isEntryFilled:106`, `isCellCorrect:111`, `loadPuzzle:117`, `getCellValue:126`, `getCoordinates:130`, `selectEntry:140`, `focusInput:149`, `handleInput:158` (+4 more)
 - `apps/react/src/board-presentation.test.jsx`
 - `apps/react/src/boardCues.js` — `balancedRuns:7`, `isWordSeparator:22`, `groupSizes:35`, `groupRuns:43`, `createClueRamp:100`, `clueRampStyle:122`, `entryStartingAt:132`, `spotlightCues:150`, `wordsThroughSquares:191`, `isOpen:214`, `gridShape:225`, `cellCues:240`
 - `apps/react/src/boardCues.test.js`
 - `apps/react/src/celebration.css`
 - `apps/react/src/celebration.js` — `celebrationTier:12`, `seeded:21`, `raptureNote:30`, `finaleMessage:38`, `confettiSpecs:53`
 - `apps/react/src/celebration.test.js`
-- `apps/react/src/checkSequence.js` — `wordStep:11`, `ASCEND_MS:24`, `parseCell:26`, `planSequence:43`, `wrong:88`, `cells:92`
+- `apps/react/src/checkSequence.js` — `wordStep:11`, `ASCEND_MS:24`, `parseCell:26`, `planSequence:44`, `wrong:89`, `cells:93`
 - `apps/react/src/checkSequence.test.js`
 - `apps/react/src/combo.css`
-- `apps/react/src/combo.js` — `COMBO_TIERS:14`, `MISTAKE_COST:24`, `comboTier:27`, `comboMultiplier:35`, `comboHeat:41`, `wordValue:47`, `newComboState:51`, `scoreCheck:63`, `breakCombo:92`, `forfeitCombo:102`
+- `apps/react/src/combo.js` — `COMBO_TIERS:15`, `BET_STEP:18`, `BET_CAP:20`, `comboTier:25`, `comboHeat:35`, `wordValue:41`, `betOn:51`, `base:55`, `newComboState:63`, `scoreCheck:76`, `bet:79`, `breakCombo:108`, `forfeitCombo:115`
 - `apps/react/src/combo.test.js`
 - `apps/react/src/controller.d.ts` — `ControllerConfiguration:9`, `Controller:16`, `createController:26`
 - `apps/react/src/controller.js` — `createController:6`, `notify:22`, `unwrap:23`, `observe:24`, `get:31`, `set:48`, `deleteProperty:57`, `setTimeout:64`, `clearTimeout:65`, `setInterval:66`, `clearInterval:67`, `requestAnimationFrame:68`, `cancelAnimationFrame:69`, `subscribe:85`, `flush:87`, `start:88` (+1 more)
 - `apps/react/src/cssVars.js` — `cssVars:2`
 - `apps/react/src/desktop.css`
 - `apps/react/src/entryKey.js` — `entryKey:4`
-- `apps/react/src/future/AssistancePanel.jsx` — `idFor:4`, `blankCell:8`, `revealEntry:14`, `AssistanceLadder:32`, `hasBlank:48`
+- `apps/react/src/future/AssistancePanel.jsx` — `idFor:4`, `blankCell:8`, `revealEntry:14`, `AssistanceLadder:31`, `hasBlank:47`
 - `apps/react/src/future/AssistancePanel.test.jsx`
 - `apps/react/src/future/CalibrationHypotheses.jsx` — `getResponse:15`, `initialResponseActivity:20`, `responseActivityKey:30`, `CalibrationHypotheses:45`, `respond:69`, `revise:91`, `startSwipe:112`, `finishSwipe:120`
 - `apps/react/src/future/CalibrationHypotheses.test.jsx`
@@ -206,7 +206,7 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `apps/react/src/springGeometry.js` — `springTension:17`, `springEnds:31`, `reach:38`, `smooth:51`, `round:52`, `coilPath:61`, `springSegments:94`
 - `apps/react/src/springMotion.js` — `CHAIN:10`, `createChain:19`, `pluck:24`, `stepChain:30`, `u:34`, `v:35`, `chainAtRest:59`, `cubicBezier:67`, `sample:68`, `slope:69`
 - `apps/react/src/springMotion.test.js`
-- `apps/react/src/useRapture.js` — `reducedMotion:28`, `createBus:32`, `subscribe:35`, `emit:39`, `cellsOf:45`, `standingBefore:53`, `useRapture:64`, `run:68`, `stop:71`, `play:90`, `inputAt:95`, `paint:109`, `unpaint:123`, `breakBeat:130`, `entries:143`, `cellAt:154` (+8 more)
+- `apps/react/src/useRapture.js` — `reducedMotion:28`, `createBus:32`, `subscribe:35`, `emit:39`, `cellsOf:45`, `standingBefore:53`, `useRapture:64`, `run:68`, `stop:71`, `play:90`, `inputAt:95`, `paint:109`, `unpaint:123`, `breakBeat:130`, `bankBeat:131`, `entries:144` (+9 more)
 - `apps/react/src/viewSettings.js` — `VIEW_SETTINGS_KEY:7`, `LUMA_LEVELS:9`, `SCALE_LEVELS:10`, `VIBRANCE_LEVELS:11`, `GROUPING_MODES:12`, `GLYPH_LEVELS:13`, `VIEW_DEFAULTS:15`, `prefersLowBloom:29`, `pick:37`, `boolean:41`, `normalizeViewSettings:45`, `readViewSettings:70`, `writeViewSettings:84`, `viewAttributes:97`
 - `apps/react/src/viewSettings.test.js`
 - `apps/react/src/vision.css`
@@ -418,7 +418,7 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `src/crossword/admitted_pack_config.py` — `AdmittedPackConfigError:32`, `AdmittedPackConfigError.__init__:42`, `ConfiguredAdmittedPack:47`, `_DuplicatePinKey:61`, `_unique_object:65`, `_reject_json_constant:74`, `_required_string:78`, `_parse_source_pins:87`, `_configured_pack_pins:139`, `load_configured_admitted_pack:157`, `load_configured_admitted_candidates:195`
 - `src/crossword/admitted_pack_loader.py` — `AdmittedPackLoadError:31`, `_DuplicateObjectKey:35`, `LoadedAdmittedPack:40`, `_object_without_duplicate_keys:47`, `_reject_non_json_constant:56`, `_validate_pins:60`, `_parse_and_resolve:85`, `_parse_pack:107`, `_parse_resolve_and_project:128`, `load_admitted_pack_bytes:159`, `load_admitted_pack_bytes_with_content:180`, `load_admitted_pack_file:199`, `load_admitted_pack_file_with_content:224`
 - `src/crossword/admitted_retrieval_api.py` — `_error:70`, `_valid_uuid:77`, `_local_origin:84`, `_now:89`, `_canonical_digest:93`, `_read_snapshot:98`, `_selection_limit:163`, `_is_record:176`, `_finite_number:180`, `_valid_id_list:189`, `_valid_score_components:198`, `_valid_candidate:206`, `_valid_compiled_brief:232`, `read_retrieval_brief:349`
-- `src/crossword/app.py` — `GameSession:98`, `GameSession.__init__:99`, `GameSession.update_cell:108`, `GameSession.to_dict:111`, `_react_index:122`, `index:131`, `future_index:137`, `react_assets:142`, `get_crossword:150`, `get_crossword_by_date:156`, `daterange:186`, `get_random_crossword:201`, `grid:248`, `get_completed_puzzles:255`, `check_puzzle_completed:266`, `mark_puzzle_completed:279` (+9 more)
+- `src/crossword/app.py` — `GameSession:98`, `GameSession.__init__:99`, `GameSession.update_cell:110`, `GameSession.to_dict:113`, `_react_index:125`, `index:134`, `future_index:140`, `react_assets:145`, `get_crossword:153`, `get_crossword_by_date:159`, `daterange:189`, `get_random_crossword:204`, `grid:251`, `get_completed_puzzles:258`, `check_puzzle_completed:269`, `mark_puzzle_completed:282` (+11 more)
 - `src/crossword/calibration_api.py` — `CalibrationSessionRecord:25`, `CalibrationRuntimeUnavailable:35`, `CalibrationPayloadRejected:39`, `_error:43`, `_canonical_json:50`, `_valid_uuid:54`, `_same_origin:63`, `_read_bounded_json:68`, `_catalog_stimuli:87`, `_run_validator:99`, `_sequences:144`, `_has_active_response:157`, `_validate_host_invariants:180`, `_validate_append:206`, `_etag:239`, `_session_response:243` (+4 more)
 - `src/crossword/calibration_hypothesis_api.py` — `CalibrationHypothesisDeckRecord:62`, `CalibrationHypothesisResponseRecord:79`, `CalibrationHypothesisActionRecord:96`, `HypothesisRuntimeUnavailable:114`, `_canonical:118`, `_hash:122`, `_valid_uuid:126`, `_local_origin:135`, `_error:140`, `_read_json:147`, `_catalog:168`, `_calibration_and_profile:183`, `_active_chosen_source:216`, `_text:303`, `_reject_player_inference:316`, `_validate_model_paths:322` (+32 more)
 - `src/crossword/clue_angles.py` — `ClueAngle:65`, `ClueAngle.to_dict:75`, `_letters_only:1711`, `normalize_languages:1715`, `_normalize_wordlist:1727`, `_find_compound_splits:1737`, `_find_hidden_carrier:1758`, `_find_dynamic_agentive:1786`, `find_angles:1807`, `board_angle_coverage:2083`
@@ -439,7 +439,7 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `src/crossword/construction_simulation_adapter.py` — `DerivedFillSignalEnvelope:46`, `EstimateProvenanceEnvelope:52`, `EstimateProvenanceBinding:71`, `_canonical:82`, `_digest:92`, `_probability:96`, `_entry_cells:104`, `_crossings:126`, `_normalize_estimate_envelope:166`, `_estimate_provenance_binding:259`, `_verified_estimate_provenance:299`, `build_simulation_request:337`, `_invoke_bridge:432`, `run_sibling_simulation:463`, `evaluate_sibling_adapter:522`
 - `src/crossword/continuity_export.py` — `ContinuityError:48`, `ContinuityFormatError:52`, `ContinuitySchemaError:56`, `ContinuityIntegrityError:60`, `ContinuitySizeError:68`, `ContinuityContentError:72`, `UnsupportedContinuityVersion:76`, `ContinuityLimits:215`, `ContinuityLimits.__post_init__:224`, `ContinuityPreview:232`, `ContinuityPreview.to_dict:243`, `_normalise_key:254`, `_is_forbidden_key:258`, `_contains_forbidden_value:263`, `_canonical_bytes:267`, `_sha256:283` (+23 more)
 - `src/crossword/data_reader.py` — `already_fetched:11`, `DataReader:15`, `DataReader.__init__:16`, `DataReader.fetch_data:21`, `DataReader.daterange:27`, `DataReader._fetch_data:31`
-- `src/crossword/database.py` — `Base:9`, `CompletedPuzzle:16`, `CompletedPuzzle.__repr__:29`, `CompletedPuzzle.to_dict:32`, `init_db:47`
+- `src/crossword/database.py` — `Base:10`, `CompletedPuzzle:17`, `CompletedPuzzle.__repr__:31`, `CompletedPuzzle.to_dict:34`, `init_db:50`
 - `src/crossword/episteme_api.py` — `_error:24`, `_valid_uuid:31`, `_local_origin:40`, `_get_starting_profile:45`, `read_episteme:55`, `update_episteme:74`
 - `src/crossword/episteme_store.py` — `EpistemeProfileRecord:23`, `EpistemeRuntimeUnavailable:32`, `EpistemeCommandRejected:36`, `EpistemeRevisionConflict:40`, `_as_conflict:44`, `run_reducer:51`, `episteme_profile_size:90`, `get_or_create_episteme_profile:94`, `project_episteme_profile:117`, `apply_episteme_command:126`, `replay_or_conflict_after_cas_loss:159`, `now_utc_iso:180`
 - `src/crossword/fill_quality_evaluation.py` — `canonical_fill_quality_json:35`, `_digest:47`, `_number:53`, `_seed:63`, `_string:71`, `_mapping:77`, `_list:83`, `_rounded:89`, `_summary:93`, `_quality:116`, `_attempt:157`, `_case:182`, `_project_attempt:209`, `evaluate_fill_quality_study:219`, `compare_fill_quality_studies:348`, `run_fixed_seed_fill_study:535`

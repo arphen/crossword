@@ -165,23 +165,71 @@ describe('desktop reference contracts (controller method tests)', () => {
     expect([...app.completedWords]).toEqual(['across-1']);
   });
 
-  it('scores the words a check solves into the combo, and a wrong letter breaks it', () => {
+  it('banks the bonus on a clean check, and a wrong letter breaks the run without costing points', () => {
     const { app } = fresh();
     [...'CAT'].forEach((letter, c) => fill(app, 0, c, letter));
     [...'DOG'].forEach((letter, c) => fill(app, 2, c, letter));
     fill(app, 1, 0, 'A');
+    expect(app.currentBet()).toMatchObject({ words: 3, multiplier: 1.2, bonus: 42 });
     app.check_all();
     // CAT, CAD and DOG land in reading order: 1-Across, 1-Down, 3-Across.
     expect(app.lastCheck.gained).toEqual(['across-1', 'down-1', 'across-3']);
-    expect(app.lastCheck.beats.map(beat => [beat.kind, beat.combo])).toEqual([['word', 1], ['word', 2], ['word', 3]]);
-    expect([app.combo, app.bestCombo, app.points]).toEqual([3, 3, 70 + 70 + 105]);
+    expect(app.lastCheck.beats.map(beat => [beat.kind, beat.combo])).toEqual([['word', 1], ['word', 2], ['word', 3], ['bank', undefined]]);
+    expect([app.combo, app.bestCombo, app.points, app.bestBonus]).toEqual([3, 3, 252, 42]);
+    expect(app.currentBet().words).toBe(0);
     app.check_all();
     fill(app, 2, 2, 'X');
     app.check_all();
     expect(app.lastCheck.gained).toEqual([]);
     expect(app.lastCheck.wrongCells).toEqual(['2,2']);
-    expect(app.lastCheck.beats).toEqual([{ kind: 'break', reason: 'mistake', lost: 3, wrong: 1, penalty: 15, total: 230 }]);
-    expect([app.combo, app.bestCombo, app.points]).toEqual([0, 3, 230]);
+    expect(app.lastCheck.beats).toEqual([{ kind: 'break', reason: 'mistake', lost: 3, wrong: 1, lostBonus: 0, total: 252 }]);
+    expect([app.combo, app.bestCombo, app.points]).toEqual([0, 3, 252]);
+  });
+
+  it('counts filled words into the bet whether or not they are right, and loses it to one wrong letter', () => {
+    const { app } = fresh();
+    [...'CAT'].forEach((letter, c) => fill(app, 0, c, letter));
+    [...'DOT'].forEach((letter, c) => fill(app, 2, c, letter));
+    fill(app, 1, 0, 'A');
+    expect(app.currentBet()).toMatchObject({ words: 3, bonus: 42 });
+    app.check_all();
+    expect(app.lastCheck.beats.at(-1)).toMatchObject({ kind: 'break', lostBonus: 42 });
+    expect(app.points).toBe(140);
+    app.clearChecks();
+    expect(app.currentBet()).toMatchObject({ words: 1, bonus: 0 });
+  });
+
+  it('keeps words helped by a reveal out of the bet and unpaid', () => {
+    const { app } = fresh();
+    app.handle_crossword_cell_contextmenu({ preventDefault() {} }, 0, 0); // C, shared by CAT and CAD
+    fill(app, 0, 1, 'A');
+    fill(app, 0, 2, 'T');
+    expect(app.currentBet().words).toBe(0);
+    app.check_all();
+    expect([...app.completedWords]).toEqual(['across-1']);
+    expect(app.points).toBe(0);
+  });
+
+  it('shares the bet with a room, and hands a phone\'s check to the view', () => {
+    const { app, controller, socket, axios } = fresh();
+    app.shareBet();
+    expect(socket.emit).not.toHaveBeenCalled();
+    app.multiplayerRoomId = 'ROOM';
+    [...'CAT'].forEach((letter, c) => fill(app, 0, c, letter));
+    app.check_all();
+    app.shareBet();
+    expect(socket.emit).toHaveBeenCalledWith('room_bet', {
+      room: 'ROOM',
+      bet: { points: 70, words: 0, multiplier: 1, bonus: 0, check: { id: 1, clean: true, bonus: 0 } },
+    });
+    axios.get.mockResolvedValue({ data: {} });
+    controller.start();
+    socket.on.mock.calls.find(([name]) => name === 'check_requested')[1]();
+    expect(app.roomChecks).toBe(1);
+    // The first share can beat the join to the server, so joining shares again.
+    socket.emit.mockClear();
+    socket.on.mock.calls.find(([name]) => name === 'player_joined')[1]({ role: 'host' });
+    expect(socket.emit.mock.calls.map(([name]) => name)).toEqual(['room_bet']);
   });
 
   it('hands the verdicts to the view instead of painting them when asked to', () => {
@@ -267,7 +315,7 @@ describe('desktop reference contracts (controller method tests)', () => {
   it('round-trips string-valued Storage and posts the supplied completion day, not the puzzle weekday', async () => {
     const { app, axios } = fresh();
     app.timer = 42;
-    app.score = 80;
+    app.points = 640;
     await app.markPuzzleSolved('monday', metadata.date);
     const solved = JSON.parse(localStorage.getItem('solved_monday'));
     expect(solved).toEqual([{
@@ -278,7 +326,7 @@ describe('desktop reference contracts (controller method tests)', () => {
     expect(app.getCurrentDay()).toBe('saturday');
     expect(axios.post).toHaveBeenCalledWith(`${window.location.origin}/api/completed_puzzles`, {
       puzzle_date: metadata.date, title: metadata.title, authors: metadata.authors,
-      weekday: 'monday', time_taken: 42, score: 80
+      weekday: 'monday', time_taken: 42, points: 640
     });
     await app.markPuzzleSolved('monday', metadata.date);
     expect(JSON.parse(localStorage.getItem('solved_monday'))).toHaveLength(1);
@@ -351,7 +399,9 @@ describe('mobile reference contracts (controller method tests)', () => {
     Object.assign(app.grid, { '0,0': 'C', '0,1': 'X', '1,0': 'Z', '2,0': 'D', '2,1': 'O', '2,2': 'G' });
     app.toggleCheck();
     expect(app.checkButtonLabel).toBe('Clear Errors');
-    expect(socket.emit).not.toHaveBeenCalled();
+    // The check settles the room's bet; no letter changes yet.
+    expect(socket.emit.mock.calls).toEqual([['request_check', { room: 'TEST' }]]);
+    socket.emit.mockClear();
     app.toggleCheck();
     expect(app.checkButtonLabel).toBe('Check');
     expect(app.solvedKeys).toEqual(['3-across']);
@@ -380,5 +430,18 @@ describe('mobile reference contracts (controller method tests)', () => {
       ['update_cell', { room: 'TEST', row: 0, col: 0, value: 'Q' }],
       ['update_cell', { room: 'TEST', row: 0, col: 0, value: '' }]
     ]);
+  });
+
+  it('follows the room bet and says how a check went, but not one from before it joined', () => {
+    const { app, socket, controller } = fresh(mobileOptions);
+    controller.start();
+    const on = name => socket.on.mock.calls.find(([event]) => event === name)[1];
+    const bet = { points: 70, words: 0, multiplier: 1, bonus: 0, check: { id: 1, clean: false, bonus: 90 } };
+    on('game_state')({ grid: {}, puzzle_date: null, bet });
+    expect([app.bet.points, app.betResult]).toEqual([70, null]);
+    on('room_bet')({ ...bet, points: 500, check: { id: 2, clean: true, bonus: 200 } });
+    expect(app.betResult).toEqual({ clean: true, bonus: 200 });
+    vi.advanceTimersByTime(5000);
+    expect(app.betResult).toBeNull();
   });
 });

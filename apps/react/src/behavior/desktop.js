@@ -2,7 +2,7 @@
 // originals are shelved in git history).
 import { entryKey } from '../entryKey';
 import { moveManifestIntoFrame, trimPuzzleFrame } from '../puzzleFrame';
-import { breakCombo, forfeitCombo, scoreCheck } from '../combo';
+import { betOn, breakCombo, forfeitCombo, scoreCheck } from '../combo';
 import { isPuzzleId, puzzleLinkUrl, readPuzzleLink } from '../puzzleLink';
 
 // Random puzzles come from 2020 on - the server draws from that range - so the
@@ -109,11 +109,12 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
             solvedPuzzlesList: {},   // To store { day: [id1, id2], ... }
             currentPuzzleMetadata: null, // To store metadata of the currently loaded puzzle
             currentPuzzleManifest: null, // Optional versioned puzzle document supplied by the host
-            score: 100, // Starting score
-            points: 0, // Combo points (combo.js): words solved, times the run's multiplier
+            score: 100, // How clean the solve is: never shown, it sets the board's light and the finish
+            points: 0, // The one number the solver sees (combo.js): words solved plus bonuses banked
             combo: 0, // Words solved in a row since the last mistake or reveal
             bestCombo: 0,
-            comboAwarded: [], // Entry keys already paid for, so a re-solve earns nothing
+            bestBonus: 0, // The biggest bonus a clean check has banked
+            comboAwarded: [], // Entry keys already paid for or helped by a reveal: they earn nothing
             lastCheck: null, // What the last check found, for the view to play back
             timer: 0, // Time in seconds
             timerInterval: null, // Timer interval reference
@@ -133,6 +134,7 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
             // Multiplayer
             showMultiplayerModal: false,
             multiplayerRoomId: null,
+            roomChecks: 0, // Checks phones in the room have asked for; the view plays each one
             qrAcross: null,
             qrDown: null
         }
@@ -198,11 +200,28 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
         // Add click listener to close rebus menu when clicking outside
         document.addEventListener('click', this.handleDocumentClick);
 
+        // The server takes the bet only from the room's host, so share it once
+        // the join has gone through; a dropped connection joins again.
+        socket.on('connect', () => {
+            if (this.multiplayerRoomId) socket.emit('join', { room: this.multiplayerRoomId, role: 'host' });
+        });
+        socket.on('player_joined', (data) => {
+            if (data.role === 'host') this.shareBet();
+        });
+
+        // A phone pressed Check: the bet is the room's, so it is settled here,
+        // where the points are kept (the view plays the check back).
+        socket.on('check_requested', () => {
+            if (this.multiplayerRoomId) this.roomChecks++;
+        });
+
         // Listen for multiplayer updates
         socket.on('cell_updated', (data) => {
             if (this.grid && this.grid[data.row] && typeof this.grid[data.row][data.col] !== 'undefined') {
                 // Use the reactive setter to ensure updates propagate
                 this.$set(this.grid[data.row], data.col, data.value);
+                // A partner's letter ends the check on show, as typing here does.
+                if (this.isChecking) this.clearChecks();
             }
         });
     },
@@ -346,7 +365,7 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
                     authors: this.currentPuzzleMetadata.authors,
                     weekday: day,
                     time_taken: this.timer,
-                    score: this.score
+                    points: this.points
                 });
                 console.log('Puzzle completion saved to backend');
             } catch (error) {
@@ -710,6 +729,7 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
             this.points = 0;
             this.combo = 0;
             this.bestCombo = 0;
+            this.bestBonus = 0;
             this.comboAwarded = [];
             this.lastCheck = null;
             this.checksUsed = 0; // Reset checks counter
@@ -850,6 +870,8 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
             const verdicts = new Map();
             const gained = [];
             const wrongCells = new Set();
+            // The words riding on this check, before it settles any of them.
+            const staked = this.stakedWords();
 
             this.crossword.forEach(entry => {
                 let isWordCorrect = true;  // Track if entire word is correct
@@ -905,20 +927,22 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
                 }
             });
 
-            // Deduct points if there were errors (but keep score >= 0); a
-            // revealed puzzle stays at zero.
+            // A check with errors dims the board's light (score, never below
+            // 0); a revealed puzzle stays dark.
             if (this.revealedAll) {
                 this.score = 0;
             } else if (hasErrors) {
                 this.score = Math.max(0, this.score - 10);
             }
 
-            // The combo: the words this check solved, in reading order (by
-            // number, Across before Down at a shared number), then any break.
+            // The points: the words this check solved, in reading order (by
+            // number, Across before Down at a shared number), then the bet,
+            // banked or lost.
             gained.sort((a, b) => a.clue_number - b.clue_number || (a.direction === 'across' ? -1 : 1));
             const scored = scoreCheck(this.comboState(), {
                 gained: gained.map(entry => ({ key: entryKey(entry), length: entry.characters.length })),
                 wrong: wrongCells.size,
+                staked,
             });
             this.applyComboState(scored.state);
             // A revealed puzzle's words were not solved: the check settles
@@ -947,17 +971,56 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
             }
         },
         comboState() {
-            return { points: this.points, combo: this.combo, best: this.bestCombo, awarded: this.comboAwarded };
+            return { points: this.points, combo: this.combo, best: this.bestCombo, bestBonus: this.bestBonus, awarded: this.comboAwarded };
+        },
+        // Finished words no check has settled yet: what the bet rides on.
+        // Right or wrong is not looked at, so showing it gives nothing away.
+        stakedWords() {
+            const awarded = new Set(this.comboAwarded);
+            return this.crossword
+                .filter(entry => !awarded.has(entryKey(entry)) && !this.completedWords.has(entryKey(entry)))
+                .filter(entry => entry.characters.every((_, i) => entry.direction === 'across'
+                    ? this.grid[entry.start_y]?.[entry.start_x + i]
+                    : this.grid[entry.start_y + i]?.[entry.start_x]))
+                .map(entry => ({ key: entryKey(entry), length: entry.characters.length }));
+        },
+        currentBet() {
+            return betOn(this.stakedWords());
+        },
+        // Tell the phones in the room how the bet stands, and how the last
+        // check went. The server keeps the latest one for a phone that joins late.
+        shareBet() {
+            if (!this.multiplayerRoomId) return;
+            const { words, multiplier, bonus } = this.currentBet();
+            const settled = this.lastCheck?.beats.find(beat => beat.kind === 'bank' || beat.kind === 'break');
+            socket.emit('room_bet', {
+                room: this.multiplayerRoomId,
+                bet: {
+                    points: this.points, words, multiplier, bonus,
+                    check: this.lastCheck ? {
+                        id: this.lastCheck.id,
+                        clean: settled?.kind !== 'break',
+                        bonus: settled?.kind === 'bank' ? settled.points : settled?.lostBonus || 0,
+                    } : null,
+                },
+            });
         },
         applyComboState(next) {
             this.points = next.points;
             this.combo = next.combo;
             this.bestCombo = next.best;
+            this.bestBonus = next.bestBonus;
             this.comboAwarded = next.awarded;
         },
-        breakCombo(reason = 'reveal') {
-            if (!this.combo) return;
-            this.applyComboState(breakCombo(this.comboState(), reason).state);
+        // One square was filled in for the solver: the run ends, and the words
+        // through it earn nothing and leave the bet.
+        noteReveal(row, col) {
+            this.revealsUsed++;
+            this.score = Math.max(0, this.score - 20);
+            const helped = this.crossword.filter(entry => entry.direction === 'across'
+                ? entry.start_y === row && col >= entry.start_x && col < entry.start_x + entry.characters.length
+                : entry.start_x === col && row >= entry.start_y && row < entry.start_y + entry.characters.length);
+            this.applyComboState(breakCombo(this.comboState(), helped.map(entryKey)));
         },
         getCurrentDay() {
             // Get the day of week from the puzzle metadata date
@@ -1473,13 +1536,7 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
                         this.grid[rowIndex][cellIndex] = correctLetter.toUpperCase();
                         this.$forceUpdate();
 
-                        // Increment reveals counter
-                        this.revealsUsed++;
-
-                        // Deduct points for revealing a letter (but keep score >= 0)
-                        this.score = Math.max(0, this.score - 20);
-                        // A reveal ends the combo run (it keeps its points).
-                        this.breakCombo('reveal');
+                        this.noteReveal(rowIndex, cellIndex);
 
                         // Clear any check marks if they're showing
                         if (this.isChecking) {
@@ -1561,7 +1618,7 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
             });
         },
         revealAll() {
-            if (!confirm('Are you sure you want to reveal all answers? This will complete the puzzle and set your score to zero.')) {
+            if (!confirm('Are you sure you want to reveal all answers? This will complete the puzzle and set your points to zero.')) {
                 return;
             }
 
@@ -1582,11 +1639,11 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
 
             this.$forceUpdate();
 
-            // Revealing everything means the puzzle was not solved: the score
-            // and the combo points go to zero and stay there for this puzzle.
+            // Revealing everything means the puzzle was not solved: the points
+            // and the board's light go to zero and stay there for this puzzle.
             this.revealedAll = true;
             this.score = 0;
-            this.applyComboState(forfeitCombo(this.comboState(), this.crossword.map(entryKey)).state);
+            this.applyComboState(forfeitCombo(this.comboState(), this.crossword.map(entryKey)));
 
             // Clear any check marks if they're showing
             if (this.isChecking) {
@@ -1725,7 +1782,8 @@ export function createOptions({ axios, socket, ROOM_ID, INITIAL_ROLE, setTimeout
                             dayOfWeekSolved: day,
                             dateSolved: puzzle.completed_at,
                             timeTaken: puzzle.time_taken,
-                            score: puzzle.score
+                            points: puzzle.points,
+                            score: puzzle.score // Puzzles finished before points were kept
                         });
                     }
                 });

@@ -46,6 +46,16 @@ describe('the check sequence', () => {
     expect(plan.end).toBeGreaterThanOrEqual(blow.at);
   });
 
+  it('banks the bonus after the last word, and never on a check with mistakes', () => {
+    const words = [word('across-1', '0,0'), word('across-3', '2,0')];
+    const verdicts = [['0,0', 'green'], ['2,0', 'green']];
+    const plan = planSequence({ words, verdicts, bankBeat: { kind: 'bank' } });
+    expect(plan.events.map((event) => event.type)).toEqual(['word', 'word', 'bank']);
+    expect(plan.end).toBeGreaterThan(plan.events.at(-1).at);
+    const slipped = planSequence({ words, verdicts: [...verdicts, ['4,4', 'red']], bankBeat: { kind: 'bank' } });
+    expect(slipped.events.map((event) => event.type)).not.toContain('bank');
+  });
+
   it('plays a check with only mistakes straight away', () => {
     const plan = planSequence({ verdicts: [['1,1', 'red']], breakBeat: { kind: 'break' } });
     expect(plan.events).toEqual([{ at: 70, type: 'break', cells: [['1,1', 'red', 0]] }]);

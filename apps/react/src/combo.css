@@ -1,17 +1,17 @@
 /* ==========================================================================
-   Combo — points, the run, and how a check plays back.
-   The meter sits in the masthead beside Time and Score: the points, the
-   run's multiplier and a heat line marked at each tier. It climbs with each
-   word a check pops, flashes when the run reaches a new tier, and cracks when
-   a mistake breaks the run. The board answers the same beats: the notch a
-   word fires from flares, a mistake jolts the board and the springs, and the
-   fireworks are one canvas over everything (Volley.jsx).
+   Points, the bet riding on unchecked words, and how a check plays back.
+   The meter sits in the masthead beside Time: the bonus (coloured by how far
+   it has grown, with a line filling toward its cap) and the points. The points
+   climb with each word a check pops and jump when the bonus is won; a mistake
+   cracks the meter and the bonus is lost. The board answers the same beats:
+   the notch a word fires from flares, a mistake jolts the board and the
+   springs, and the fireworks are one canvas over everything (Volley.jsx).
    Motion is transform and opacity on a handful of elements, finite; under
    prefers-reduced-motion desktop.css switches the animations off and the
    sequence itself does not run.
    ========================================================================== */
 #app.react-desktop-app {
-  /* Tier colours: cool and quiet at the first links, through warm, to a
+  /* Tier colours: cool and quiet at the first words, through warm, to a
      white-hot top tier. */
   --combo-0: color-mix(in oklab, var(--react-muted) 80%, transparent);
   --combo-1: oklch(0.82 0.11 160);
@@ -30,25 +30,13 @@
   --combo-break: #c9343f;
 }
 
-/* --- The masthead makes room for it -------------------------------------- */
-#app.react-desktop-app #menu-top {
-  grid-template-columns: minmax(0, 1fr) auto auto auto;
-  grid-template-areas:
-    'info combo time score'
-    'progress progress progress progress';
-}
-#app.react-desktop-app[data-notepad] #menu-top {
-  grid-template-areas:
-    'info combo time score'
-    'notepad notepad notepad notepad'
-    'progress progress progress progress';
-}
-
 /* --- The meter ------------------------------------------------------------ */
 #app.react-desktop-app .combo-meter {
   --tone: var(--combo-0);
   position: relative;
-  grid-area: combo;
+  display: flex;
+  align-items: flex-end;
+  gap: 22px;
   padding-bottom: 6px;
   cursor: default;
 }
@@ -59,36 +47,32 @@
 #app.react-desktop-app .combo-meter[data-tier='5'] { --tone: var(--combo-5); }
 #app.react-desktop-app .combo-meter:not([data-live]) { --tone: var(--combo-0); }
 
-#app.react-desktop-app .combo-meter .stat-value {
-  display: flex;
-  align-items: baseline;
-  gap: 7px;
+#app.react-desktop-app .combo-meter[data-outcome='won'] { --tone: var(--combo-1); }
+#app.react-desktop-app .combo-meter[data-outcome='lost'] { --tone: var(--combo-break); }
+
+/* Wide enough for a big bonus, so the masthead holds still as it grows. */
+#app.react-desktop-app .combo-bet {
+  min-width: 5.6rem;
 }
-#app.react-desktop-app .combo-points {
-  font-variant-numeric: tabular-nums lining-nums;
-}
-#app.react-desktop-app .combo-mult {
-  display: inline-block;
-  padding: 2px 6px 3px;
-  border: 1px solid color-mix(in oklab, var(--tone) 60%, transparent);
-  border-radius: 7px;
+#app.react-desktop-app .combo-bet :is(.stat-value, .stat-label) {
   color: var(--tone);
-  background: color-mix(in oklab, var(--tone) 12%, transparent);
-  font-size: 0.72rem;
-  font-weight: 750;
-  letter-spacing: 0.02em;
-  line-height: 1;
-  transform-origin: 50% 70%;
 }
-#app.react-desktop-app .combo-meter:not([data-live]) .combo-mult {
-  opacity: 0.55;
+#app.react-desktop-app .combo-meter:not([data-live]) .combo-bet {
+  opacity: 0.6;
 }
-#app.react-desktop-app .combo-streak {
-  color: var(--tone);
-  letter-spacing: 0.08em;
+#app.react-desktop-app .combo-meter[data-outcome='lost'] .combo-bet .stat-value {
+  text-decoration: line-through;
+}
+#app.react-desktop-app .combo-said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-/* The heat line: how far up the tiers the run is, ticked at each tier. */
+/* The heat line: how far the bonus has grown toward its cap. */
 #app.react-desktop-app .combo-heat {
   position: absolute;
   right: 0;
@@ -116,26 +100,16 @@
   transform-origin: left center;
   transition: transform 260ms var(--ease-out, ease-out);
 }
-#app.react-desktop-app .combo-heat i {
-  position: absolute;
-  top: -2px;
-  left: calc(var(--at) * 100%);
-  width: 1px;
-  height: 6px;
-  background: color-mix(in oklab, var(--react-ink) 30%, transparent);
-}
-
-/* Each word that lands: the number takes a small kick; a new tier flares the
-   multiplier. Two names per flash so back-to-back beats restart it. */
-#app.react-desktop-app .combo-meter:is([data-flash='word-0'], [data-flash='tier-0']) .combo-points {
+/* Each word that lands: the number takes a small kick; a bonus
+   won flares the points. Two names per flash so back-to-back beats restart it. */
+#app.react-desktop-app .combo-meter[data-flash='word-0'] .combo-points {
   animation: combo-kick-a 260ms var(--ease-out, ease-out);
 }
-#app.react-desktop-app .combo-meter:is([data-flash='word-1'], [data-flash='tier-1']) .combo-points {
+#app.react-desktop-app .combo-meter[data-flash='word-1'] .combo-points {
   animation: combo-kick-b 260ms var(--ease-out, ease-out);
 }
-#app.react-desktop-app .combo-meter[data-flash^='tier'] .combo-mult {
-  animation: combo-tier 620ms cubic-bezier(0.2, 1.6, 0.4, 1);
-  box-shadow: 0 0 14px -2px var(--tone);
+#app.react-desktop-app .combo-meter[data-flash^='bank'] .combo-points {
+  animation: combo-bank 700ms cubic-bezier(0.2, 1.6, 0.4, 1);
 }
 @keyframes combo-kick-a {
   30% { transform: translateY(-2px) scale(1.06); }
@@ -143,10 +117,8 @@
 @keyframes combo-kick-b {
   30% { transform: translateY(-2px) scale(1.06); }
 }
-@keyframes combo-tier {
-  0% { transform: scale(1); }
-  35% { transform: scale(1.45) rotate(-4deg); }
-  100% { transform: scale(1); }
+@keyframes combo-bank {
+  35% { color: var(--combo-1); transform: scale(1.4) rotate(-3deg); }
 }
 
 /* Points as they arrive, rising off the number. */
@@ -167,25 +139,15 @@
   white-space: nowrap;
   animation: combo-rise 900ms var(--ease-out, ease-out) both;
 }
-#app.react-desktop-app .combo-deltas b[data-kind='tier'] {
-  font-size: 0.95rem;
-}
-#app.react-desktop-app .combo-deltas b[data-kind='break'] {
-  color: var(--combo-break);
-  animation-name: combo-drop;
+#app.react-desktop-app .combo-deltas b[data-kind='bank'] {
+  font-size: 1.1rem;
 }
 @keyframes combo-rise {
   0% { opacity: 0; transform: translateY(8px); }
   18% { opacity: 1; }
   100% { opacity: 0; transform: translateY(-14px); }
 }
-@keyframes combo-drop {
-  0% { opacity: 0; transform: translateY(-4px) scale(1.2); }
-  15% { opacity: 1; transform: translateY(0) scale(1); }
-  100% { opacity: 0; transform: translateY(14px); }
-}
-
-/* A broken run: the meter takes the blow, cracks, and drains to nothing. */
+/* A lost bet: the meter takes the blow, cracks, and drains to nothing. */
 #app.react-desktop-app .combo-meter[data-fracture] {
   --tone: var(--combo-break);
   animation: combo-hit-a 420ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
@@ -327,12 +289,7 @@
 }
 
 @media (max-width: 1140px) {
-  #app.react-desktop-app .combo-meter .stat-value {
-    gap: 5px;
-  }
-
-  #app.react-desktop-app .combo-mult {
-    padding: 2px 5px;
-    font-size: 0.68rem;
+  #app.react-desktop-app .combo-meter {
+    gap: 14px;
   }
 }

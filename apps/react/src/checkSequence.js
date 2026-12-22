@@ -25,9 +25,9 @@ export const ASCEND_MS = 820;
 
 const parseCell = (key) => key.split(',').map(Number);
 
-/** One step of the sequence: a word popping, a ripple of settled letters, or
- *  the mistakes landing (whose cells carry their crack delay).
- * @typedef {{ at: number, type: 'word'|'cells'|'break', key?: string, index?: number,
+/** One step of the sequence: a word popping, a ripple of settled letters, the
+ *  bonus being banked, or the mistakes landing (whose cells carry their crack delay).
+ * @typedef {{ at: number, type: 'word'|'cells'|'break'|'bank', key?: string, index?: number,
  *   cells?: Array<[string, string, number?]> }} SequenceEvent */
 
 /**
@@ -38,9 +38,10 @@ const parseCell = (key) => key.split(',').map(Number);
  *   checked square and its verdict
  * @param {object | null} [input.breakBeat]  the combo break, if the check had
  *   wrong letters
+ * @param {object | null} [input.bankBeat]  the bonus, if a clean check won one
  * @returns {{ events: SequenceEvent[], wordAt: Map<string, number>, releaseAt: number, end: number }}
  */
-export function planSequence({ words = [], verdicts = [], breakBeat = null }) {
+export function planSequence({ words = [], verdicts = [], breakBeat = null, bankBeat = null }) {
   /** @type {SequenceEvent[]} */
   const events = [];
   const wordAt = new Map();
@@ -98,8 +99,16 @@ export function planSequence({ words = [], verdicts = [], breakBeat = null }) {
     breakEnd = breakAt + CRACK_SPAN_MS + 500;
   }
 
+  // A clean check: the bonus lands on top once the last word has gone up.
+  let bankEnd = 0;
+  if (bankBeat && !wrong.length) {
+    const bankAt = lastWord + BREAK_GAP_MS;
+    events.push({ at: bankAt, type: 'bank' });
+    bankEnd = bankAt + 500;
+  }
+
   events.sort((a, b) => a.at - b.at);
   const releaseAt = words.length ? lastWord + ASCEND_MS + 60 : 0;
-  const end = Math.max(releaseAt, settleEnd + 200, breakEnd);
+  const end = Math.max(releaseAt, settleEnd + 200, breakEnd, bankEnd);
   return { events, wordAt, releaseAt, end };
 }

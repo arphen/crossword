@@ -38,7 +38,7 @@ it('reveals only the requested amount and journals every revealed cell', async (
     grid: [['C', '', '']],
     crossword: [entry, crossing],
     revealsUsed: 0,
-    score: 100,
+    noteReveal() { this.revealsUsed += 1; },
     isChecking: false,
   };
   const revealed = [];

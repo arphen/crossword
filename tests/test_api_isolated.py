@@ -53,7 +53,7 @@ def test_completion_crud_persists_across_clients(api):
     first = api.app.test_client()
     payload = {"puzzle_date": "240101", "title": "Original CI square",
                "authors": ["CI fixture author"], "weekday": "monday",
-               "time_taken": 42, "score": 700}
+               "time_taken": 42, "score": None, "points": 700}
     assert first.get("/api/completed_puzzles").json == []
     assert first.get("/api/completed_puzzles/240101").json == {"completed": False}
     created = first.post("/api/completed_puzzles", json=payload)
@@ -70,7 +70,7 @@ def test_completion_crud_persists_across_clients(api):
     second = api.app.test_client()
     assert second.get("/api/completed_puzzles/240101").json == {"completed": True, "data": record}
     assert second.get("/api/completed_puzzles").json == [record]
-    duplicate = second.post("/api/completed_puzzles", json={**payload, "score": 999})
+    duplicate = second.post("/api/completed_puzzles", json={**payload, "points": 999})
     assert duplicate.status_code == 200
     assert duplicate.json["data"] == record
     assert len(second.get("/api/completed_puzzles").json) == 1
@@ -185,3 +185,43 @@ def test_legacy_vue_routes_are_gone(api):
 def test_harness_rejects_live_http():
     with pytest.raises(AssertionError, match="Live outbound network"):
         requests.get("https://example.invalid/never-contacted")
+
+
+def test_points_column_is_added_to_an_older_database(api):
+    with api.app.app_context():
+        api.db.session.execute(text("DROP TABLE completed_puzzles"))
+        api.db.session.execute(text(
+            "CREATE TABLE completed_puzzles (id INTEGER PRIMARY KEY, puzzle_date VARCHAR(6), title VARCHAR(200), "
+            "authors TEXT, weekday VARCHAR(10), completed_at DATETIME, time_taken INTEGER, score INTEGER)"))
+        api.db.session.execute(text(
+            "INSERT INTO completed_puzzles (puzzle_date, completed_at, score) VALUES ('240101', '2024-01-01 00:00:00', 80)"))
+        api.db.session.commit()
+    from src.crossword.database import init_db
+    init_db(api.app)
+    init_db(api.app)  # A second start finds the column and leaves it alone.
+    record = api.app.test_client().get("/api/completed_puzzles/240101").json["data"]
+    assert (record["score"], record["points"]) == (80, None)
+
+
+def test_room_bet_goes_from_the_host_to_phones_and_checks_come_back(api):
+    room = api.app.test_client().post("/api/multiplayer/create", json={"date": "240101"}).json["room_id"]
+    host, phone, late = (api.socketio.test_client(api.app) for _ in range(3))
+    host.emit("join", {"room": room, "role": "host"})
+    phone.emit("join", {"room": room, "role": "across"})
+    host.get_received()
+    phone.get_received()
+
+    bet = {"points": 70, "words": 3, "multiplier": 1.2, "bonus": 42, "check": None}
+    host.emit("room_bet", {"room": room, "bet": bet})
+    assert [(event["name"], event["args"]) for event in phone.get_received()] == [("room_bet", [bet])]
+    # Only the host keeps the points.
+    phone.emit("room_bet", {"room": room, "bet": {**bet, "points": 9999}})
+    assert host.get_received() == []
+
+    phone.emit("request_check", {"room": room})
+    assert [event["name"] for event in host.get_received()] == ["check_requested"]
+    assert phone.get_received() == []
+
+    late.emit("join", {"room": room, "role": "down"})
+    state = next(event for event in late.get_received() if event["name"] == "game_state")
+    assert state["args"][0]["bet"] == bet

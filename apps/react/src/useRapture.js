@@ -53,7 +53,7 @@ const cellsOf = (entry) =>
 function standingBefore(app, beats) {
   const first = beats[0];
   if (!first) return { points: app.points, combo: app.combo };
-  if (first.kind === 'break') return { points: first.total + first.penalty, combo: first.lost };
+  if (first.kind === 'break') return { points: first.total, combo: first.lost };
   return { points: first.total - first.points, combo: first.repeat ? first.combo : first.combo - 1 };
 }
 
@@ -128,6 +128,7 @@ export function useRapture(app, { boardRef } = {}) {
     run.current.unpaint = unpaint;
     const beats = check.beats || [];
     const breakBeat = beats.find((beat) => beat.kind === 'break') || null;
+    const bankBeat = beats.find((beat) => beat.kind === 'bank') || null;
     const start = standingBefore(app, beats);
 
     if (reducedMotion()) {
@@ -145,7 +146,7 @@ export function useRapture(app, { boardRef } = {}) {
       .map((key) => entries.get(key))
       .filter(Boolean)
       .map((entry) => ({ key: entryKey(entry), entry, cells: cellsOf(entry) }));
-    const plan = planSequence({ words, verdicts, breakBeat });
+    const plan = planSequence({ words, verdicts, breakBeat, bankBeat });
 
     // Everything the fireworks need to know about where things are, read now,
     // in one go, while the page is still laid out from the last frame.
@@ -218,7 +219,7 @@ export function useRapture(app, { boardRef } = {}) {
       busy: true,
       shown,
     });
-    bus.emit({ type: 'start', id, from: start, beats });
+    bus.emit({ type: 'start', id, from: start, bet: shown?.bet || null, beats });
 
     // The timeline: one frame loop fires every step that is due.
     const queue = [];
@@ -240,6 +241,8 @@ export function useRapture(app, { boardRef } = {}) {
           slices.get(at).push([cell, verdict]);
         }
         slices.forEach((cells, at) => queue.push({ at, run: () => paint(cells) }));
+      } else if (event.type === 'bank') {
+        queue.push({ at: event.at, run: () => bus.emit({ type: 'bank', id, beat: bankBeat }) });
       } else if (event.type === 'word') {
         const launch = launches.get(event.key);
         const entry = entries.get(event.key);

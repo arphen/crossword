@@ -20,8 +20,7 @@ function revealEntry(app, entry, mode, onCellRevealed) {
     const token = String(entry.characters[index]?.letters || '').toUpperCase();
     if (!token) continue;
     app.grid[cell.row][cell.column] = token;
-    app.revealsUsed = (app.revealsUsed || 0) + 1;
-    app.score = Math.max(0, (app.score || 0) - 20);
+    app.noteReveal(cell.row, cell.column);
     onCellRevealed?.({ ...cell, token }, app);
     revealed += 1;
   }

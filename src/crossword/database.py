@@ -3,6 +3,7 @@ Database configuration and models for tracking completed puzzles.
 """
 from datetime import datetime
 from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy import inspect, text
 from sqlalchemy.orm import DeclarativeBase
 
 
@@ -24,7 +25,8 @@ class CompletedPuzzle(db.Model):
     weekday = db.Column(db.String(10))  # e.g., 'monday', 'tuesday'
     completed_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
     time_taken = db.Column(db.Integer)  # Time in seconds
-    score = db.Column(db.Integer)  # Final score
+    score = db.Column(db.Integer)  # Accuracy out of 100, only on puzzles finished before points
+    points = db.Column(db.Integer)  # Final points
     
     def __repr__(self):
         return f'<CompletedPuzzle {self.puzzle_date} - {self.title}>'
@@ -40,7 +42,8 @@ class CompletedPuzzle(db.Model):
             'weekday': self.weekday,
             'completed_at': self.completed_at.isoformat(),
             'time_taken': self.time_taken,
-            'score': self.score
+            'score': self.score,
+            'points': self.points,
         }
 
 
@@ -48,3 +51,9 @@ def init_db(app):
     """Initialize the database."""
     with app.app_context():
         db.create_all()
+        # create_all never alters a table that already exists, so a database
+        # from before points were kept gets the column added here.
+        columns = {column['name'] for column in inspect(db.engine).get_columns('completed_puzzles')}
+        if 'points' not in columns:
+            db.session.execute(text('ALTER TABLE completed_puzzles ADD COLUMN points INTEGER'))
+            db.session.commit()

@@ -229,6 +229,8 @@ it('renders a single empty message in Solved Puzzles modal when none are solved'
   expect(host.querySelector('.solved-day-section h3')?.textContent).toBe(
     'Monday (1)',
   );
+  // Finished before points were kept: its old number is named as such.
+  expect(host.querySelector('.puzzle-stats .stat').textContent).toBe('Old score: 100');
 });
 
 it('dismisses open modals and the rebus menu on Escape', async () => {
