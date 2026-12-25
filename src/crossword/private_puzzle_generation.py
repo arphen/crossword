@@ -1,4 +1,7 @@
-"""Private, local Ollama + xfill puzzle creation for the /future play lane.
+"""Private, local puzzle creation for the /future play lane.
+
+Puzzles come from the ready-made clue library by default, or from Ollama +
+xfill when the player names a model.
 
 This is deliberately separate from the admitted-pack publication pipeline.
 Generated puzzles are experimental, local play artifacts; no content review or
@@ -28,6 +31,7 @@ from .construction_runtime import (
 from .construction_evidence import evaluate_private_board
 from .construction_simulation_adapter import evaluate_sibling_adapter
 from .weekday_mechanics_evaluation import evaluate_thursday_mechanic_board
+from .bank_puzzle import SOURCE as CLUE_LIBRARY_SOURCE, build_bank_puzzle
 from .clue_grammar_bridge import (
     summarize_surface_clue_families,
     validate_surface_clue_family,
@@ -6811,7 +6815,17 @@ def _challenge_private_clues(model, entries, clues, context, weekday):
 
 
 def _legacy_puzzle(
-    grid, themes, title, clues, model, weekday, seed, language_interest=None
+    grid,
+    themes,
+    title,
+    clues,
+    model,
+    weekday,
+    seed,
+    language_interest=None,
+    *,
+    author="Local model + xfill",
+    notepad=None,
 ):
     native_tokens = {
         (cell["row"], cell["column"]): cell
@@ -6864,7 +6878,10 @@ def _legacy_puzzle(
             }
         )
     now = datetime.now(timezone.utc)
-    notepad = f"Private local generation · {weekday.title()} · {model} · seed {seed}"
+    if notepad is None:
+        notepad = (
+            f"Private local generation · {weekday.title()} · {model} · seed {seed}"
+        )
     if isinstance(language_interest, str) and language_interest in _LANGUAGE_CODES:
         notepad += f" · language thread: {language_interest}"
     dimension = len(grid.get("fill", []))
@@ -6876,7 +6893,7 @@ def _legacy_puzzle(
     metadata = {
         "date": now.strftime("%y%m%d"),
         "title": title,
-        "authors": ["Local model + xfill"],
+        "authors": [author],
         "width": dimension,
         "height": dimension,
         "notepad": notepad,
@@ -7409,6 +7426,51 @@ def _fallback_support_receipt(fallback_reasons, crossing_support):
     }
 
 
+def _clue_library_enabled():
+    return os.environ.get("CROSSWORD_CLUE_LIBRARY", "1") != "0"
+
+
+def _generate_from_clue_library(seed, weekday, starting, episteme, report_stage):
+    """Make a board from the clue library; no model is needed."""
+    started = monotonic()
+    context = _profile_context(starting, episteme.profile_json)
+    report_stage("native-xfill")
+    built = build_bank_puzzle(seed, weekday, context["recent_private_answers"])
+    report_stage("finalizing")
+    crossword, manifest = _legacy_puzzle(
+        built["grid"],
+        built["themeAnswers"],
+        built["title"],
+        built["clues"],
+        "clue library",
+        weekday,
+        seed,
+        author="Clue library",
+        # The board shows this line, and a theme's title is part of the clueing.
+        notepad=f"“{built['title']}”",
+    )
+    provenance = {
+        "source": CLUE_LIBRARY_SOURCE,
+        "engine": built["engine"],
+        "seed": seed,
+        "weekday": weekday,
+        "personalizationReceipt": _personalization_receipt(
+            episteme.profile_json,
+            context,
+            seed=seed,
+            weekday=weekday,
+            model="clue-library",
+        ),
+        "themeAnswers": built["themeAnswers"],
+        "themeNote": built["themeNote"],
+        "discoveries": built["discoveries"],
+        "generatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "experimental": True,
+        "timingsSeconds": {"total": round(monotonic() - started, 3)},
+    }
+    return crossword, manifest, provenance
+
+
 def _generate(
     seed,
     weekday,
@@ -7428,6 +7490,12 @@ def _generate(
                 pass
 
     total_started = monotonic()
+    if model_override is None and _clue_library_enabled():
+        # The clue library is the default. Naming a model asks for
+        # model-written clues instead.
+        return _generate_from_clue_library(
+            seed, weekday, starting, episteme, report_stage
+        )
     model = _resolve_model_override(model_override)
     context = _profile_context(starting, episteme.profile_json)
     recipe = _effective_weekday_recipe(weekday, context)

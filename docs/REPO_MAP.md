@@ -41,7 +41,7 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `SETUP.md`
 - `SPECIAL_CHARACTERS.md`
 - `TESTING.md`
-- `conftest.py` — `_isolated_clue_corpus:11`, `pytest_collection_modifyitems:23`
+- `conftest.py` — `_isolated_clue_corpus:11`, `pytest_collection_modifyitems:26`
 - `eslint.config.mjs`
 - `package.json`
 - `playwright.config.ts`
@@ -124,7 +124,7 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `apps/react/src/future/EpistemeSnapshotView.test.jsx`
 - `apps/react/src/future/FutureApp.jsx` — `stimulusById:97`, `stimulusByLegacyId:98`, `hasActiveHypothesisSource:129`, `stimulusCaption:158`, `presentationFor:179`, `draftFromCalibration:184`, `selectedAt:199`, `objectId:218`, `companionId:221`, `stableJson:256`, `isAppendOnlyCalibrationExtension:267`, `Arrow:301`, `Mark:316`, `ObjectChoice:327`, `ProfileField:354`, `FutureApp:491` (+42 more)
 - `apps/react/src/future/FutureApp.test.jsx`
-- `apps/react/src/future/FutureSolver.jsx` — `reflectionStorageKey:26`, `reflectionStorageValue:30`, `savedReflectionSessionId:40`, `futureOptions:58`, `FutureSolver:125`, `handlePuzzleRestored:186`, `enableHostSync:207`, `onEntryFocused:422`, `onCellChanged:424`, `onCheckAll:426`, `onRevealAll:427`, `onCellRevealed:440`, `onHintShown:442`
+- `apps/react/src/future/FutureSolver.jsx` — `reflectionStorageKey:28`, `reflectionStorageValue:32`, `savedReflectionSessionId:42`, `futureOptions:60`, `FutureSolver:127`, `handlePuzzleRestored:188`, `enableHostSync:209`, `onEntryFocused:424`, `onCellChanged:426`, `onCheckAll:428`, `onRevealAll:429`, `onCellRevealed:442`, `onHintShown:444`
 - `apps/react/src/future/FutureSolver.test.js`
 - `apps/react/src/future/GameHistory.jsx` — `dayLabel:3`, `dateLabel:8`, `gameHistoryStats:14`, `personalizationHistorySummary:22`, `generationRuntime:51`, `generationHistorySummary:71`, `playtestHistorySummary:85`, `calibrationSummary:108`, `GameHistory:130`, `body:151`, `downloadCalibration:169`, `body:181`
 - `apps/react/src/future/GameHistory.test.jsx`
@@ -134,12 +134,14 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `apps/react/src/future/PlaytestPulse.test.jsx`
 - `apps/react/src/future/PostgameAssociations.jsx` — `initialResponses:16`, `AssociationCard:22`, `finishSwipe:27`, `PostgameAssociations:120`, `respond:133`, `expand:158`
 - `apps/react/src/future/PostgameAssociations.test.jsx`
-- `apps/react/src/future/PrivatePuzzleControls.jsx` — `pendingJobStorageKey:73`, `validPendingJob:77`, `loadPendingPrivateJob:93`, `savePendingPrivateJob:114`, `clearPendingPrivateJob:133`, `describeJobStage:151`, `describeStageElapsed:155`, `isLongRunningStage:161`, `describeWeekdayRecipe:165`, `describePlayCalibration:172`, `describeThemeThread:177`, `describeLanguageTokenThread:189`, `describeLanguageRecurrence:200`, `overdue:209`, `describeLanguageTaskSources:220`, `describePersonalizationReceipt:237` (+17 more)
+- `apps/react/src/future/PrivatePuzzleControls.jsx` — `pendingJobStorageKey:93`, `validPendingJob:97`, `loadPendingPrivateJob:113`, `savePendingPrivateJob:134`, `clearPendingPrivateJob:153`, `describeJobStage:171`, `describeStageElapsed:175`, `isLongRunningStage:181`, `describeWeekdayRecipe:185`, `describePlayCalibration:193`, `describeThemeThread:198`, `describeLanguageTokenThread:212`, `describeLanguageRecurrence:223`, `overdue:232`, `describeLanguageTaskSources:243`, `describePersonalizationReceipt:260` (+17 more)
 - `apps/react/src/future/PrivatePuzzleControls.test.jsx`
 - `apps/react/src/future/PrivatePuzzleReceipt.jsx` — `integer:3`, `score:7`, `surfaceMixLabel:13`, `receiptStats:23`, `PrivatePuzzleReceipt:84`, `body:101`
 - `apps/react/src/future/PrivatePuzzleReceipt.test.jsx`
 - `apps/react/src/future/ProfileNarrativePanel.jsx` — `ProfileNarrativePanel:4`, `writeFieldNote:33`, `keepSuggestion:47`
 - `apps/react/src/future/ProfileNarrativePanel.test.jsx`
+- `apps/react/src/future/PuzzleDiscoveries.jsx` — `usableDiscoveries:5`, `PuzzleDiscoveries:17`
+- `apps/react/src/future/PuzzleDiscoveries.test.jsx`
 - `apps/react/src/future/ReflectionCards.jsx` — `restoredAnswers:18`, `signalReceipt:39`, `ReflectionCards:53`, `respond:59`, `revise:91`, `startSwipe:123`, `finishSwipe:131`, `indexFor:147`, `complete:151`
 - `apps/react/src/future/ReflectionCards.test.jsx`
 - `apps/react/src/future/Signifier.jsx` — `Signifier:4`, `paint:6`
@@ -168,7 +170,7 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `apps/react/src/future/languageInput.js` — `LANGUAGE_INPUT_PACK_VERSION:15`, `LANGUAGE_TOKEN_METADATA_VERSION:16`, `text:211`, `canonicalLanguage:215`, `resolveLanguagePack:222`, `displayCharacter:227`, `displayText:240`, `fillText:249`, `alias:254`, `rejectedResult:275`, `tokenMetadata:289`, `normalizeLanguageToken:315`, `describeLanguageToken:353`, `normalizeLanguageRebusValue:365`, `normalizeDisplayToken:372`, `normalizeFillToken:378` (+6 more)
 - `apps/react/src/future/languageInput.test.js`
 - `apps/react/src/future/postgame_associations.js` — `uuid:1`, `loadPostgameAssociations:18`, `body:33`, `respondToPostgameAssociation:38`, `body:57`, `expandPostgameAssociation:62`, `body:78`
-- `apps/react/src/future/privatePuzzleStore.js` — `PRIVATE_PUZZLE_STORAGE_PREFIX:4`, `PRIVATE_PUZZLE_HISTORY_SUFFIX:6`, `isRecord:21`, `validRecord:25`, `recordTimestamp:58`, `recordFor:64`, `boundedStrings:75`, `strings:77`, `compactGrounding:81`, `compactClueQuality:101`, `compactPuzzleForStorage:121`, `historyKey:188`, `writeCurrentRecord:192`, `savePrivatePuzzle:197`, `listPrivatePuzzles:245`, `loadPrivatePuzzle:266` (+1 more)
+- `apps/react/src/future/privatePuzzleStore.js` — `PRIVATE_PUZZLE_STORAGE_PREFIX:4`, `PRIVATE_PUZZLE_HISTORY_SUFFIX:6`, `CLUE_LIBRARY_SOURCE:8`, `isRecord:22`, `validRecord:26`, `recordTimestamp:59`, `recordFor:65`, `boundedStrings:76`, `strings:78`, `compactGrounding:82`, `compactClueQuality:102`, `compactPuzzleForStorage:122`, `historyKey:193`, `writeCurrentRecord:197`, `savePrivatePuzzle:202`, `listPrivatePuzzles:250` (+2 more)
 - `apps/react/src/future/privatePuzzleStore.test.js`
 - `apps/react/src/future/profileNarrative.js` — `validDigest:3`, `normalizeGeneration:7`, `normalizeItem:17`, `normalizeSuggestion:32`, `normalizeProfileNarrative:58`, `paragraphs:79`, `openQuestions:80`, `acceptProfileSuggestion:92`, `body:109`, `loadProfileNarrative:115`, `body:120`, `generateProfileNarrative:128`, `body:138`
 - `apps/react/src/future/puzzleV2Adapter.js` — `FUTURE_PUZZLE_V2_PUBLICATION_RECEIPT_VERSION:3`, `PuzzleV2AdapterError:10`, `constructor:11`, `isRecord:18`, `hasExactKeys:22`, `isIsoTimestamp:30`, `reject:57`, `projectValidatedPuzzleDocumentV2:73`, `cellsById:74`, `cluesByEntryId:78`, `grid:115`, `adaptPublishedPuzzleV2Envelope:144`
@@ -227,6 +229,7 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `docs/adr/0001-static-react-solver-boundary.md`
 - `docs/adr/0002-in-browser-model-runtime.md`
 - `docs/adr/0003-local-ollama-native-runtime.md`
+- `docs/clue-library.md`
 - `docs/content-scan.md`
 - `docs/evidence/live-model-smoke-holdout-v1.20260928.json`
 - `docs/evidence/model-evaluation-holdout-v1.structural.json`
@@ -423,11 +426,13 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `src/crossword/admitted_pack_loader.py` — `AdmittedPackLoadError:31`, `_DuplicateObjectKey:35`, `LoadedAdmittedPack:40`, `_object_without_duplicate_keys:47`, `_reject_non_json_constant:56`, `_validate_pins:60`, `_parse_and_resolve:85`, `_parse_pack:107`, `_parse_resolve_and_project:128`, `load_admitted_pack_bytes:159`, `load_admitted_pack_bytes_with_content:180`, `load_admitted_pack_file:199`, `load_admitted_pack_file_with_content:224`
 - `src/crossword/admitted_retrieval_api.py` — `_error:70`, `_valid_uuid:77`, `_local_origin:84`, `_now:89`, `_canonical_digest:93`, `_read_snapshot:98`, `_selection_limit:163`, `_is_record:176`, `_finite_number:180`, `_valid_id_list:189`, `_valid_score_components:198`, `_valid_candidate:206`, `_valid_compiled_brief:232`, `read_retrieval_brief:349`
 - `src/crossword/app.py` — `GameSession:99`, `GameSession.__init__:100`, `GameSession.update_cell:112`, `GameSession.to_dict:115`, `_react_index:127`, `index:136`, `future_index:142`, `react_assets:147`, `get_crossword:155`, `get_crossword_by_date:161`, `daterange:191`, `get_random_crossword:206`, `grid:253`, `get_completed_puzzles:260`, `check_puzzle_completed:271`, `mark_puzzle_completed:284` (+11 more)
+- `src/crossword/bank_puzzle.py` — `grid_entries:35`, `valid_board:72`, `_xfill_binary:78`, `_fill:84`, `_theme_template:122`, `_stored_board:135`, `_choose_theme:143`, `_choose_clue:154`, `_discoveries:167`, `build_bank_puzzle:192`
 - `src/crossword/calibration_api.py` — `CalibrationSessionRecord:25`, `CalibrationRuntimeUnavailable:35`, `CalibrationPayloadRejected:39`, `_error:43`, `_canonical_json:50`, `_valid_uuid:54`, `_same_origin:63`, `_read_bounded_json:68`, `_catalog_stimuli:87`, `_run_validator:99`, `_sequences:144`, `_has_active_response:157`, `_validate_host_invariants:180`, `_validate_append:206`, `_etag:239`, `_session_response:243` (+4 more)
 - `src/crossword/calibration_hypothesis_api.py` — `CalibrationHypothesisDeckRecord:62`, `CalibrationHypothesisResponseRecord:79`, `CalibrationHypothesisActionRecord:96`, `HypothesisRuntimeUnavailable:114`, `_canonical:118`, `_hash:122`, `_valid_uuid:126`, `_local_origin:135`, `_error:140`, `_read_json:147`, `_catalog:168`, `_calibration_and_profile:183`, `_active_chosen_source:216`, `_text:303`, `_reject_player_inference:316`, `_validate_model_paths:322` (+32 more)
 - `src/crossword/clue_angles.py` — `ClueAngle:65`, `ClueAngle.to_dict:75`, `_letters_only:1711`, `normalize_languages:1715`, `_normalize_wordlist:1727`, `_find_compound_splits:1737`, `_find_hidden_carrier:1758`, `_find_dynamic_agentive:1786`, `find_angles:1807`, `board_angle_coverage:2083`
 - `src/crossword/clue_archive_dedup.py` — `_repo_root:35`, `resolve_dedup_db_path:39`, `normalize_answer:54`, `normalize_clue:61`, `clue_tokens:71`, `clue_digest:79`, `token_jaccard:84`, `DedupVerdict:95`, `NoopArchiveDedup:105`, `NoopArchiveDedup.__init__:110`, `NoopArchiveDedup.is_memorized:113`, `NoopArchiveDedup.count:129`, `NoopArchiveDedup.close:132`, `ArchiveDedupIndex:136`, `ArchiveDedupIndex.__init__:139`, `ArchiveDedupIndex.available:145` (+9 more)
 - `src/crossword/clue_bakeoff.py` — `Arm:133`, `parse_arm_spec:140`, `load_answers:157`, `derived_seed:183`, `build_messages:188`, `_parse_clue:212`, `draft_model_arm:231`, `load_file_arm:286`, `build_cards:309`, `build_sheet_html:334`, `score:398`, `build_attestation:432`, `refuse_evidence_dir:468`
+- `src/crossword/clue_bank.py` — `Clue:36`, `Theme:47`, `_parse_clue:57`, `_lines:69`, `load_clues:77`, `load_themes:89`, `load_grids:112`
 - `src/crossword/clue_candidate_admission.py` — `_tokens:32`, `token_overlap:36`, `shape_admit:46`, `admit_candidate:58`, `select_survivors:76`, `comparison_payload:84`, `validate_comparison_response:99`, `score_surface_set:112`
 - `src/crossword/clue_genre.py` — `_text:132`, `observe_clue_genre:136`, `census_genres:203`
 - `src/crossword/clue_grammar_bridge.py` — `_issue:73`, `_signals:80`, `_surface_signal_present:87`, `_signal_matches_literal:110`, `validate_surface_clue_family:129`, `summarize_surface_clue_families:237`
@@ -442,6 +447,7 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `src/crossword/construction_runtime.py` — `FullSizeRuntimeUnavailable:45`, `FullSizeDraftRejected:49`, `FullSizeDraftCancelled:53`, `_validated_options:57`, `_validate_result:97`, `_validate_admitted_wordlist:137`, `_stop_process:190`, `_run_cancellable:223`, `generate_full_size_draft:264`
 - `src/crossword/construction_simulation_adapter.py` — `DerivedFillSignalEnvelope:46`, `EstimateProvenanceEnvelope:52`, `EstimateProvenanceBinding:71`, `_canonical:82`, `_digest:92`, `_probability:96`, `_entry_cells:104`, `_crossings:126`, `_normalize_estimate_envelope:166`, `_estimate_provenance_binding:259`, `_verified_estimate_provenance:299`, `build_simulation_request:337`, `_invoke_bridge:432`, `run_sibling_simulation:463`, `evaluate_sibling_adapter:522`
 - `src/crossword/continuity_export.py` — `ContinuityError:48`, `ContinuityFormatError:52`, `ContinuitySchemaError:56`, `ContinuityIntegrityError:60`, `ContinuitySizeError:68`, `ContinuityContentError:72`, `UnsupportedContinuityVersion:76`, `ContinuityLimits:215`, `ContinuityLimits.__post_init__:224`, `ContinuityPreview:232`, `ContinuityPreview.to_dict:243`, `_normalise_key:254`, `_is_forbidden_key:258`, `_contains_forbidden_value:263`, `_canonical_bytes:267`, `_sha256:283` (+23 more)
+- `src/crossword/data/clue_bank/grids.json`
 - `src/crossword/data_reader.py` — `already_fetched:11`, `DataReader:15`, `DataReader.__init__:16`, `DataReader.fetch_data:21`, `DataReader.daterange:27`, `DataReader._fetch_data:31`
 - `src/crossword/database.py` — `Base:10`, `CompletedPuzzle:17`, `CompletedPuzzle.__repr__:31`, `CompletedPuzzle.to_dict:34`, `init_db:50`
 - `src/crossword/episteme_api.py` — `_error:24`, `_valid_uuid:31`, `_local_origin:40`, `_get_starting_profile:45`, `read_episteme:55`, `update_episteme:74`
@@ -502,11 +508,13 @@ Run `bash .scripts/generate-repo-map.sh --check` to detect drift without writing
 - `tests/test_admitted_pack_loader.py`
 - `tests/test_admitted_retrieval_api.py`
 - `tests/test_api_isolated.py`
+- `tests/test_bank_puzzle.py`
 - `tests/test_calibration_api.py`
 - `tests/test_calibration_hypothesis_api.py`
 - `tests/test_clue_angles.py`
 - `tests/test_clue_archive_dedup.py`
 - `tests/test_clue_bakeoff.py`
+- `tests/test_clue_bank.py`
 - `tests/test_clue_candidate_admission.py`
 - `tests/test_clue_derivation_leak.py`
 - `tests/test_clue_genre.py`

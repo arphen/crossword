@@ -35,6 +35,8 @@ See [SETUP.md](SETUP.md) for the setup contract and troubleshooting.
 
 React is now the private daily-driver frontend with the existing Flask/Socket.IO backend. The future public generator-backed frontend is not ready. Generation source is maintained separately in `../crossword-generator`; its previous React integration is preserved on `backup/react-generator-integration-ed519f5`. This repository consumes versioned archives under `vendor/generator/`, so normal installation, solving tests, and builds do not require the sibling checkout. See [the integration guide](docs/generator-integration.md) for ownership and update commands.
 
+Personal puzzles are made on this machine from a ready-made [clue library](docs/clue-library.md) by default; naming a local model in the app switches to model-written clues.
+
 ## 📋 Manual Setup
 
 If you prefer manual setup or already have uv installed:

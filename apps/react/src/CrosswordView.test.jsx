@@ -155,6 +155,12 @@ it('annotates clue grammar signals without rewriting the source surface', () => 
   expect(signals[0].props.title).toContain('Quotation');
 });
 
+it('does not read two possessives as a quotation', () => {
+  expect(renderClueSurface("Bach's and Bernini's style", true)).toEqual([
+    "Bach's and Bernini's style",
+  ]);
+});
+
 it('annotates straight and curly single-quote clue surfaces', () => {
   const parts = renderClueSurface(
     "'___ the knot' (Spoken equivalent) · ‘A sugary ___’",

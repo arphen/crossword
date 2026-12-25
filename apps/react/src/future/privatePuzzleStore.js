@@ -5,6 +5,7 @@ export const PRIVATE_PUZZLE_STORAGE_PREFIX = STORAGE_PREFIX;
 const HISTORY_SUFFIX = ':history';
 export const PRIVATE_PUZZLE_HISTORY_SUFFIX = HISTORY_SUFFIX;
 const LOCAL_SOURCE = 'local-ollama-xfill';
+export const CLUE_LIBRARY_SOURCE = 'local-clue-library';
 const REVIEWED_SAMPLE_SOURCE = 'reviewed-sample';
 const MAX_RECORD_BYTES = 512 * 1024;
 const MAX_HISTORY_RECORDS = 3;
@@ -38,7 +39,7 @@ function validRecord(value, profileId) {
     value.puzzle.puzzleManifest.schemaVersion !== 1 ||
     value.puzzle.puzzleManifest.integrity?.algorithm !== 'sha256' ||
     !/^[a-f0-9]{64}$/i.test(value.puzzle.puzzleManifest.integrity?.value || '') ||
-    ![LOCAL_SOURCE, REVIEWED_SAMPLE_SOURCE].includes(
+    ![LOCAL_SOURCE, CLUE_LIBRARY_SOURCE, REVIEWED_SAMPLE_SOURCE].includes(
       value.puzzle.provenance?.source,
     ) ||
     value.puzzle.provenance?.seed !== value.seed ||
@@ -133,6 +134,7 @@ export function compactPuzzleForStorage(puzzle) {
     'experimental',
     'sampleId',
     'version',
+    'themeNote',
   ];
   for (const field of scalarFields) {
     if (provenance[field] !== undefined) storedProvenance[field] = provenance[field];
@@ -142,6 +144,9 @@ export function compactPuzzleForStorage(puzzle) {
     if (provenance[field] !== undefined) {
       storedProvenance[field] = boundedStrings(provenance[field], 16) || [];
     }
+  }
+  if (Array.isArray(provenance.discoveries)) {
+    storedProvenance.discoveries = provenance.discoveries.slice(0, 8);
   }
   const boundedObjectFields = [
     'languageLearning',

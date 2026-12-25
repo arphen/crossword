@@ -18,6 +18,8 @@ import PrivatePuzzleControls from './PrivatePuzzleControls';
 import AssistancePanel from './AssistancePanel';
 import ClueQualityNotes from './ClueQualityNotes';
 import PrivatePuzzleReceipt from './PrivatePuzzleReceipt';
+import PuzzleDiscoveries from './PuzzleDiscoveries';
+import { CLUE_LIBRARY_SOURCE } from './privatePuzzleStore';
 import { restorePrivatePuzzle } from './privatePuzzleStore';
 import { createLanguageInputPolicy } from './languageInput';
 
@@ -472,8 +474,8 @@ export default function FutureSolver({
           <span className="future-eyebrow">A board without a borrowed beginning</span>
           <h2>Your word field is ready to become a crossword.</h2>
           <p>
-            The local model will choose a few threads from your opening and
-            build a fresh grid around them. Nothing leaves this device.
+            Pick a day and make one. The grid is built here from the
+            clue library, and nothing leaves this device.
           </p>
         </section>
       )}
@@ -504,6 +506,9 @@ export default function FutureSolver({
           ? journalMessages[journalStatus] || journalMessages.opening
           : 'Your personal solve history will begin with this puzzle.'}
       </div>
+      {finishedSessionId && (
+        <PuzzleDiscoveries provenance={app.currentPuzzleProvenance} />
+      )}
       {reflectionState === 'loading' && (
         <p className="future-reflection-loading" role="status">
           Gathering a few last impressions from this puzzle…
@@ -527,7 +532,9 @@ export default function FutureSolver({
           />
         </>
       )}
-      {finishedSessionId && profileId && (
+      {finishedSessionId &&
+        profileId &&
+        app.currentPuzzleProvenance?.source !== CLUE_LIBRARY_SOURCE && (
         <PrivatePuzzleReceipt
           key={`receipt-${finishedSessionId}`}
           sessionId={finishedSessionId}
