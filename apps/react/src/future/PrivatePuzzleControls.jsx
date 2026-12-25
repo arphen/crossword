@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { catalog, LOCAL_MODEL_CHOICES } from './episteme';
 import {
+  CLUE_LIBRARY_SOURCE,
   listPrivatePuzzles,
   restorePrivatePuzzle,
   savePrivatePuzzle,
@@ -62,6 +63,25 @@ const WEEKDAY_RECIPE_COPY = {
     'Saturday is the densest fair challenge: economical clues, sustained misdirection, and crossings that reward a patient solve.',
   sunday:
     'Sunday gives the theme room to breathe in a 21×21 grid while keeping the clue voice around a satisfying midweek level.',
+};
+
+// The clue library is the default maker. Naming a local model switches to the
+// model-written recipes above.
+const LIBRARY_RECIPE_COPY = {
+  monday:
+    'Monday keeps the clues clear and gives you a playful theme to find, with something worth knowing in most corners.',
+  tuesday:
+    'Tuesday has a theme and mostly straight clues, with a few that look the other way first.',
+  wednesday:
+    'Wednesday mixes straight clues with misdirection, around a theme that takes a moment to see.',
+  thursday:
+    'Thursday hides its theme better and leans on trickier clues. The title is there to help.',
+  friday:
+    'Friday drops the theme for an open grid and clues that make you think twice.',
+  saturday:
+    'Saturday is the hardest: no theme, and the slyest clue for every answer.',
+  sunday:
+    'Sunday is a relaxed themed puzzle with a mixture of straight and sideways clues.',
 };
 
 const PLAY_CALIBRATION_COPY = {
@@ -162,8 +182,9 @@ export function isLongRunningStage(seconds) {
   return Number.isFinite(seconds) && seconds >= 120;
 }
 
-export function describeWeekdayRecipe(weekday) {
+export function describeWeekdayRecipe(weekday, usesModel = true) {
   return (
+    (!usesModel && LIBRARY_RECIPE_COPY[weekday]) ||
     WEEKDAY_RECIPE_COPY[weekday] ||
     `A fresh ${weekday || 'weekday'} crossword shaped by your saved word history.`
   );
@@ -175,6 +196,8 @@ export function describePlayCalibration(playCalibration) {
 }
 
 export function describeThemeThread(provenance) {
+  // Library themes are there to be found, so the answers wait until the end.
+  if (provenance?.source === CLUE_LIBRARY_SOURCE) return '';
   const answers = Array.isArray(provenance?.themeAnswers)
     ? provenance.themeAnswers.filter(
         (answer) =>
@@ -249,6 +272,8 @@ export function describePersonalizationReceipt(provenance) {
   if (inputs.recentExposureCount > 0) lanes.push('recent word history');
   if (inputs.languageThread) lanes.push('language thread');
   if (inputs.difficultyRecommendation) lanes.push('difficulty calibration');
+  // A library board with no history behind it was not shaped by anything yet.
+  if (lanes.length === 0 && provenance.source === CLUE_LIBRARY_SOURCE) return '';
   const source = lanes.length ? lanes.join(' · ') : 'your opening';
   return `Personalized from ${source} · episteme revision ${receipt.epistemeRevision}`;
 }
@@ -506,7 +531,7 @@ export default function PrivatePuzzleControls({
       solverPuzzle &&
       solverPuzzle.metadata &&
       Array.isArray(solverPuzzle.metadata.authors) &&
-      [LOCAL_OLLAMA_SOURCE, REVIEWED_SAMPLE_SOURCE].includes(
+      [LOCAL_OLLAMA_SOURCE, CLUE_LIBRARY_SOURCE, REVIEWED_SAMPLE_SOURCE].includes(
         solverPuzzle.provenance?.source,
       ) &&
       typeof app.isValidPuzzle === 'function' &&
@@ -591,6 +616,8 @@ export default function PrivatePuzzleControls({
   const weekday = String(targetWeekday || '').toLowerCase();
   const locallyMade =
     app.currentPuzzleProvenance?.source === LOCAL_OLLAMA_SOURCE;
+  const fromClueLibrary =
+    app.currentPuzzleProvenance?.source === CLUE_LIBRARY_SOURCE;
   const reviewedSample =
     app.currentPuzzleProvenance?.source === REVIEWED_SAMPLE_SOURCE;
   const playCalibrationNote = describePlayCalibration(
@@ -857,7 +884,7 @@ export default function PrivatePuzzleControls({
     >
       <div className="future-private-puzzle-copy">
         <span className="future-eyebrow">A crossword from your episteme</span>
-        <p>{describeWeekdayRecipe(weekday)}</p>
+        <p>{describeWeekdayRecipe(weekday, modelChoice !== 'automatic')}</p>
       </div>
       <label className="future-private-puzzle-difficulty">
         <span>Difficulty</span>
@@ -897,7 +924,7 @@ export default function PrivatePuzzleControls({
         </select>
       </label>
       <p className="future-private-puzzle-note" aria-label="Local model selection note">
-        Automatic follows the installed local model. A named choice is checked on this device before the board is made.
+        Automatic uses the built-in clue library and needs no model. A named model writes new clues on this device instead, which takes longer.
       </p>
       <button
         type="button"
@@ -922,8 +949,8 @@ export default function PrivatePuzzleControls({
           : 'Open a reviewed warm-up'}
       </button>
       <p className="future-private-puzzle-note future-private-puzzle-sample-note">
-        If Ollama is unavailable, this small authored sample keeps the solver
-        playable while the local model is set up. It is not personalized.
+        The warm-up is a small authored sample for trying out the solver. It is
+        not personalized.
       </p>
       {postgameReady && (
         <section className="future-one-more" aria-label="Next personal crossword">
@@ -947,6 +974,11 @@ export default function PrivatePuzzleControls({
       {locallyMade && (
         <span className="future-local-ollama-badge">
           <span aria-hidden="true" /> Locally made with Ollama
+        </span>
+      )}
+      {fromClueLibrary && (
+        <span className="future-local-ollama-badge">
+          <span aria-hidden="true" /> Made here from the clue library
         </span>
       )}
       {reviewedSample && (

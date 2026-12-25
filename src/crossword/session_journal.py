@@ -18,6 +18,7 @@ from sqlalchemy import update
 from sqlalchemy.exc import IntegrityError
 from werkzeug.exceptions import RequestEntityTooLarge
 
+from .clue_bank import NOTEPAD_PREFIX as CLUE_LIBRARY_NOTEPAD
 from .database import db
 from .future import StartingProfile
 from .episteme_store import (
@@ -320,7 +321,7 @@ def _private_task_links(manifest, analysis):
         # than copying the parser's metadata object into the public document.
         notepad = manifest.get("subtitle")
     if not isinstance(notepad, str) or not notepad.startswith(
-        "Private local generation"
+        ("Private local generation", CLUE_LIBRARY_NOTEPAD)
     ):
         return []
     entries = manifest.get("entries") if isinstance(manifest, dict) else None

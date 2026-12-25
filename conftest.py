@@ -18,6 +18,9 @@ def _isolated_clue_corpus(tmp_path, monkeypatch):
     monkeypatch.setenv(
         "CROSSWORD_CLUE_CORPUS_PATH", str(tmp_path / "test-clue-corpus.local.json")
     )
+    # Model-route suites call _generate without naming a model; the clue
+    # library's own tests switch it back on.
+    monkeypatch.setenv("CROSSWORD_CLUE_LIBRARY", "0")
 
 
 def pytest_collection_modifyitems(config, items):

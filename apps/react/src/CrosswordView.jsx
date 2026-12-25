@@ -23,7 +23,7 @@ export function displayedPuzzleWeekday(app, displayWeekday) {
     return displayWeekday || app.getCurrentDayName();
 }
 
-const CLUE_SIGNAL_PATTERN = /("[^"\n]+"|“[^”\n]+”|'[^'\n]+'|‘[^’\n]+’|(?:\[|\()\s*pl\.?\s*(?:\]|\))|(?:\[|\()\s*(?:past|present|future)(?:\s+tense)?\s*(?:\]|\))|\b(?:past|present|future)\s+tense\b|\[[^\n]+\]|\?+|_{3,}|\.{3,}|…+|\b(?:abbr\.?|briefly|initially)\b)/gi;
+const CLUE_SIGNAL_PATTERN = /("[^"\n]+"|“[^”\n]+”|(?<!\w)'[^'\n]+'(?!\w)|‘[^’\n]+’|(?:\[|\()\s*pl\.?\s*(?:\]|\))|(?:\[|\()\s*(?:past|present|future)(?:\s+tense)?\s*(?:\]|\))|\b(?:past|present|future)\s+tense\b|\[[^\n]+\]|\?+|_{3,}|\.{3,}|…+|\b(?:abbr\.?|briefly|initially)\b)/gi;
 
 const CLUE_SIGNAL_COPY = {
     quote: 'Quotation marks signal something that can be said aloud.',

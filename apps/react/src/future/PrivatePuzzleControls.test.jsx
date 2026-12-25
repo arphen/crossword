@@ -223,6 +223,7 @@ it('describes the selected weekday recipe honestly', () => {
   expect(describeWeekdayRecipe('friday')).toContain('stronger long entries');
   expect(describeWeekdayRecipe('saturday')).toContain('densest fair challenge');
   expect(describeWeekdayRecipe('sunday')).toContain('21×21');
+  expect(describeWeekdayRecipe('sunday', false)).toContain('relaxed themed puzzle');
 });
 
 it('keeps play calibration copy limited to the three difficulty recommendations', () => {
@@ -245,6 +246,12 @@ it('describes a bounded personal theme thread from generated provenance', () => 
   ).toBe('Personal thread: KOFFI · ACCRA · COFFEE · BEANS');
   expect(describeThemeThread({ themeAnswers: ['too-long-answer-xxxxxxxx'] })).toBe('');
   expect(describeThemeThread(null)).toBe('');
+  expect(
+    describeThemeThread({
+      source: 'local-clue-library',
+      themeAnswers: ['ACCRA'],
+    }),
+  ).toBe('');
 });
 
 it('labels explicit language display forms without exposing the answer', () => {
@@ -476,7 +483,7 @@ it('requests a puzzle only on click and loads it through the shared app initiali
 
   expect(fetchMock).not.toHaveBeenCalled();
   expect(host.textContent).toContain('Make a new personal crossword');
-  expect(host.textContent).toContain('Thursday can reward spotting a checked shared prefix or suffix');
+  expect(host.textContent).toContain('Thursday hides its theme better');
 
   await act(async () => {
     clickButton();
@@ -504,6 +511,43 @@ it('requests a puzzle only on click and loads it through the shared app initiali
   expect(app.init).toHaveBeenCalledOnce();
   expect(host.textContent).toContain('Locally made with Ollama');
   expect(host.textContent).toContain('Personal thread: KOFFI · ACCRA');
+});
+
+it('claims no personalization for a library board without history', () => {
+  const receipt = {
+    version: 'private-personalization-receipt-v1',
+    epistemeRevision: 3,
+    epistemeDigest: 'a'.repeat(64),
+    inputs: { recentExposureCount: 0 },
+  };
+  const provenance = { source: 'local-clue-library', personalizationReceipt: receipt };
+  expect(describePersonalizationReceipt(provenance)).toBe('');
+  receipt.inputs.recentExposureCount = 40;
+  expect(describePersonalizationReceipt(provenance)).toContain('recent word history');
+});
+
+it('opens a clue-library puzzle without giving its theme away', async () => {
+  const app = appState();
+  const payload = JSON.parse(
+    JSON.stringify(privateJobPayload()).replaceAll(
+      'local-ollama-xfill',
+      'local-clue-library',
+    ),
+  );
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockResolvedValue({ ok: true, status: 202, json: async () => payload }),
+  );
+  mount(app);
+
+  await act(async () => {
+    clickButton();
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  });
+
+  expect(app.init).toHaveBeenCalledOnce();
+  expect(host.textContent).toContain('Made here from the clue library');
+  expect(host.textContent).not.toContain('Personal thread');
 });
 
 it('uses the durable response body exactly once before applying a ready board', async () => {
@@ -698,7 +742,7 @@ it('lets the player choose a weekday before creating a local grid', async () => 
   select.value = 'wednesday';
   act(() => select.dispatchEvent(new Event('change', { bubbles: true })));
   expect(onWeekdayChange).toHaveBeenCalledWith('wednesday');
-  expect(host.textContent).toContain('Wednesday aims for a satisfying middle-distance solve');
+  expect(host.textContent).toContain('Wednesday mixes straight clues with misdirection');
 
   await act(async () => {
     clickButton();

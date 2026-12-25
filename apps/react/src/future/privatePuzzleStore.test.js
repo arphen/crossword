@@ -55,6 +55,18 @@ it('does not restore another profile’s puzzle or malformed storage', () => {
   expect(loadPrivatePuzzle('bad', storage)).toBeNull();
 });
 
+it('keeps what a clue-library puzzle teaches across a reload', () => {
+  const provenance = {
+    source: 'local-clue-library',
+    seed: 42,
+    weekday: 'thursday',
+    themeNote: 'Two capitals hide in the long answers.',
+    discoveries: [{ answer: 'CAT', domain: 'Nature', fact: 'Cats cannot taste sugar.' }],
+  };
+  expect(savePrivatePuzzle(profileId, { ...puzzle, provenance }, storage)).toBe(true);
+  expect(loadPrivatePuzzle(profileId, storage)?.puzzle.provenance).toEqual(provenance);
+});
+
 it('persists the reviewed warm-up through the same local recovery shelf', () => {
   const sample = {
     ...puzzle,

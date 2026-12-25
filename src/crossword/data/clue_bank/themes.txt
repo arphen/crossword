@@ -1,0 +1,90 @@
+@misnomers|What's in a Name?|2|None of the four is what it says. The eel is a knifefish, the hat is from Ecuador, the pig is a rodent from the Andes, and Belgium claims the fries.
+ELECTRICEEL|N|Shocking South American fish that is no eel at all|It can stun with 860 volts, and its closest relatives are knifefish|An electric eel is a knifefish, more closely related to catfish than to true eels. One species can give an 860-volt shock.
+PANAMAHAT|G|Straw headgear that was always made in Ecuador|Ecuador's most misplaced export|Panama hats come from Ecuador. They got their name because they were shipped and sold through Panama.
+GUINEAPIG|N|Pet from the Andes that is neither from Africa nor a pig|Test subject whose name is wrong twice|Guinea pigs are rodents from the Andes. Germans get it wrong too: "Meerschweinchen" means "little sea pig".
+FRENCHFRIES|F|Fast food side that Belgium claims as its own|Side order a Belgian may dispute|Belgians say they were frying potatoes by the Meuse long before anyone called them French.
+@capitals|Inner Cities|3|Each long answer hides a capital: comPARISon, fiRE bRIGAde, mosQUITOnet and chROMEdome.
+COMPARISON|E|Simile's job, hiding a city on the Seine|Apples to oranges, for one|
+FIREBRIGADE|E|People with ladders and hoses, hiding a Baltic city|People you hope never to meet at work|
+MOSQUITONET|E|Bed cover in the tropics, hiding a city in the Andes|Sleeper's defence on the Amazon|Bed nets work: they have prevented more malaria cases in Africa than any other single measure.
+CHROMEDOME|E|Bald person, in slang, hiding the Eternal City|Shiny-headed type|
+@greek|All Greek|2|The box, the horse and the saying all come from Greece, though Shakespeare gave us the line in the middle.
+PANDORASBOX|P|Source of endless trouble, once opened|Something better left closed|Pandora's "box" was a big storage jar. Erasmus mixed up two Greek words around 1508, and it has been a box ever since.
+ITSALLGREEKTOME|L|"I don't understand a word", from Shakespeare's Casca|What a German might call "Spanish" and a Pole "a Turkish sermon"|When things make no sense, Germans say "that sounds Spanish to me", Poles speak of "a Turkish sermon" and Greeks blame Chinese.
+TROJANHORSE|T|Malware that looks like a gift|Computer trouble with a wooden ancestor|The wooden horse is not in the "Iliad", which ends before Troy falls. The "Odyssey" mentions it, and Virgil tells it in full.
+@bard|Where There's a Will|3|All four phrases were coined or made famous by William Shakespeare.
+BREAKTHEICE|E|Get strangers talking|What a party game may do|"Break the ice" in this sense was popularised by "The Taming of the Shrew".
+HEARTOFGOLD|E|Kind person's inner feature|Neil Young went looking for one|King Henry's disguised praise in "Henry V": "The king's a bawcock, and a heart of gold."
+LOVEISBLIND|E|Why Cupid wears a blindfold|Excuse for an odd couple|Chaucer had the thought first. Shakespeare liked it so much that he used it in "The Merchant of Venice" and elsewhere.
+INTOTHINAIR|E|How things vanish|Jon Krakauer's Everest book|"These our actors ... are melted into air, into thin air," says Prospero in "The Tempest".
+@literally|Word for Word|2|The four animals are German names translated piece by piece: Schildkröte, Waschbär, Nashorn and Nacktschnecke.
+SHIELDTOAD|W|Turtle, in German|Schildkröte, piece by piece|
+WASHBEAR|W|Raccoon, in German|Waschbär, piece by piece|A raccoon's front paws are so sensitive that it seems to "see" its food by dabbling it in water. Hence the German name.
+NOSEHORN|W|Rhinoceros, in German|Nashorn, piece by piece|"Rhinoceros" says the same thing as "Nashorn", only in Greek: "rhis" is nose, "keras" is horn.
+NAKEDSNAIL|W|Slug, in German|Nacktschnecke, piece by piece|
+@idioms|Lost in Translation|3|Three sayings translated word for word, from Spanish, Italian and Slovene.
+HALFORANGE|W|Your perfect partner, as Spaniards say|"Media naranja": other half|In Spanish your soulmate is your "media naranja", half an orange. You are the other half.
+INTHEWOLFSMOUTH|W|"Good luck!", as Italians say|"Break a leg!", in Rome|To "in bocca al lupo" Italians answer "crepi!": may the wolf die. Friends of wolves now prefer "viva!".
+HAIRYBEARS|W|What Slovenes invoke, 300 at a time, instead of swearing|"Tristo kosmatih medvedov!" animals|A strong Slovene curse is "three hundred hairy bears!". Swearing for real, people borrow from the neighbours.
+@butter|It's All Sausage|3|Three sayings translated word for word, from German, Swedish and Polish.
+ITSSAUSAGETOME|W|"I don't care", as Germans say|"Das ist mir Wurst", in English|For Germans what doesn't matter is sausage: "Das ist mir Wurst." Bismarck used the phrase too.
+NOCOWONTHEICE|W|"No hurry", as Swedes say|Farmer's reason to relax, in Stockholm|"Det är ingen ko på isen": as long as the cow's back legs are on land, the full Swedish saying goes, there's no danger.
+ROLLWITHBUTTER|W|"Piece of cake", as Poles say|"Bułka z masłem": very easy, in Warsaw|What is a piece of cake in English is a roll with butter in Polish: "bułka z masłem".
+@languages|Secret Languages|4|Each long answer hides a language: teNORSEction, pLATINum album and silversCREEn.
+TENORSECTION|M|Choir men with high voices|Part of the choir that never has enough people|
+PLATINUMALBUM|M|Music award for a million copies sold|"Thriller", many times over|The metal platinum was first scorned by Spanish gold miners in Colombia: "platina", little silver.
+SILVERSCREEN|C|Cinema, in old Hollywood|Film stars' home|Early cinema screens were covered in real silver paint, to reflect more light.
+@animals|Thinkers' Zoo|3|Three animals that live only in famous thought experiments, or in the lab next door.
+PAVLOVSDOGS|S|Animals that drooled on cue|Conditioned responders of St Petersburg|Pavlov won his Nobel in 1904 for work on digestion. The drooling dogs began as a nuisance in those experiments.
+SCHRODINGERSCAT|S|Box animal that is both alive and dead|Nobody knows how it is until they look|Schrödinger meant his cat as a joke against quantum theory. He thought a half-dead cat was plainly absurd.
+BURIDANSASS|P|Donkey that starves between two equal piles of hay|Undecided animal of philosophy|The donkey that can't choose between two equal haystacks isn't found in Jean Buridan's own books. It was meant to mock him.
+@things|Borrowed From Great Minds|4|Three things that famous thinkers left behind: a fruit, a hotel and a bet.
+NEWTONSAPPLE|S|Fruit that explained the Moon|Windfall of 1666, supposedly|Newton told the apple story himself, late in life. It didn't hit him on the head. Its tree still grows at Woolsthorpe.
+HILBERTSHOTEL|T|It's full, but there's always room for one more|Inn with infinitely many rooms|If infinitely many new guests arrive at Hilbert's full hotel, everyone moves to double their room number. All the odd rooms are free.
+PASCALSWAGER|P|Bet on God's existence|Gamble with heaven as the prize|Pascal argued that believing costs little and may win everything. His letters about dice games started probability theory.
+@artpuns|Bad Pictures|2|Three painters hiding in everyday phrases: Monet, Miró and Van Gogh.
+SHOWMETHEMONET|A|"Jerry Maguire" line, shouted in Giverny?|Demand at a water lily auction?|Monet's "Meules", a painting of haystacks, sold for 110.7 million dollars in 2019.
+MIROONTHEWALL|A|Whom Snow White's stepmother would ask in Barcelona?|Fairest Catalan of them all?|Joan Miró said that hunger helped him see his strange shapes: he stared at the cracks in his studio wall.
+VANGOGHINGGONE|A|Auctioneer's cry over a stolen "Sunflowers"?|Last words before the hammer falls on a Dutchman?|Sunflowers for a friend: Van Gogh painted them in 1888 to decorate Gauguin's bedroom in Arles.
+@musicpuns|Score Draw|2|Five composers hide in four puns: Haydn, Chopin with Liszt, Mahler and Bizet.
+HAYDNSEEK|M|Children's game for a Viennese composer?|Game for the father of the string quartet?|Haydn's head was stolen from his grave by fans of skull-reading. It came back to his body only in 1954.
+CHOPINLISZT|M|Two pianists' note for the supermarket?|Paper with eggs, milk and études on it?|Chopin and Liszt were friends in Paris. Chopin envied Liszt's way of playing Chopin's own études.
+MAHLERORDER|M|How to buy a Resurrection Symphony by post?|Way to shop from a Viennese catalogue?|A symphony must be like the world, Mahler told Sibelius in 1907. "It must embrace everything."
+BIZETBODY|M|Nosy type at the opera "Carmen"?|One who can't mind her own Habanera?|
+@philosophers|Deep Thoughts|3|Three thinkers hide in the puns: Kant, Marx and Blaise Pascal.
+KANTBUYMELOVE|P|Beatles hit of Königsberg?|What money can't do, by the categorical imperative?|Kant never travelled far from Königsberg, yet he gave popular lectures on geography.
+MARXMANSHIP|P|Good aim, for a communist?|Skill at hitting the class enemy?|Karl Marx is buried in Highgate Cemetery in London. Some 11 people came to his funeral.
+BLAISEOFGLORY|P|Splendid end for Pascal?|How a Pensées writer might like to go out?|After a night vision in 1654 Pascal sewed a note about it into his coat. It was found when he died.
+@palindromes|Back and Forth|3|The two outer answers read the same from both ends.
+NEVERODDOREVEN|W|Neither 3 nor 4, in either direction|Sort of number that doesn't exist, both ways|
+PALINDROMES|W|They read the same backwards, like two answers here|"Otto" and "Anna", for example|There is a word for the fear of palindromes, invented as a joke: aibohphobia.
+NOLEMONNOMELON|W|Fruit seller's sad news, forwards and backwards|Report from an empty greengrocer's, either way|
+@voyager|Message in a Bottle|3|Two copies of the Golden Record left Earth in 1977, with Chuck Berry and Mozart on board.
+JOHNNYBGOODE|M|Chuck Berry song now leaving the solar system|Rock and roll that the aliens will hear first|When some said rock was too childish for the Golden Record, Carl Sagan replied: "There are a lot of adolescents on the planet."
+QUEENOFTHENIGHT|M|"Magic Flute" singer with dangerously high notes|Mozart's angry mother, now beyond Pluto|The Golden Record carries her aria from "The Magic Flute", sung by Edda Moser. Three pieces on the disc are by Bach.
+GOLDENRECORD|S|Earth's disc for aliens on the Voyager probes|Album with only two copies in space, both launched in 1977|It holds greetings in 55 languages, whale song, a kiss, and music from Peru to Georgia. It should last a billion years.
+@accidents|Happy Accidents|3|All four were found by mistake, by people who noticed.
+CORNFLAKES|F|Breakfast that began with stale dough|The Kelloggs' crispy mishap|In 1894 the Kellogg brothers left cooked wheat out too long. They rolled it anyway, and it broke into flakes.
+POSTITNOTES|T|Yellow squares made with a glue that was too weak|Office product of a failed superglue|A 3M chemist looking for a strong glue made a weak one in 1968. A colleague used it for bookmarks in his hymn book.
+SAFETYGLASS|T|Car windscreen material from a dropped flask|Material that breaks but doesn't scatter|In 1903 Édouard Bénédictus dropped a flask that cracked but kept its shape: it once held a liquid plastic.
+PENICILLIN|S|Medicine from a dirty dish|What Fleming found after his holiday|Fleming came home on 3 September 1928 to a mouldy dish where the bacteria had died.
+@pigments|True Colours|4|Three real pigments, made from Egyptian mummies, Afghan lapis lazuli and arsenic.
+MUMMYBROWN|A|Paint once made from ground-up Egyptians|Pigment that painters gave a funeral|When the painter Edward Burne-Jones learned what mummy brown was made of, he gave his tube a decent burial in the garden.
+ULTRAMARINE|A|Blue ground from lapis lazuli|"Beyond the sea", as a colour|Ultramarine came by ship from Afghan mines and could cost more than gold. Painters kept it for the Virgin's robe, and Vermeer used it lavishly.
+PARISGREEN|A|Lovely colour full of arsenic|Shade that killed rats and wallpapered homes|Paris green was a beautiful paint and a rat poison. Wallpaper in similar arsenic greens made people ill.
+@women|Credit Where It's Due|4|The Matilda effect is the habit of crediting women's discoveries to men. Lise Meitner and Emmy Noether both knew it well.
+LISEMEITNER|S|She explained fission; the Nobel went to Otto Hahn|Element 109 honours her|Meitner fled Germany in 1938 with 10 marks and a diamond ring from Hahn, to bribe the border guards if she had to.
+MATILDAEFFECT|S|When a woman's discovery is credited to a man|What the two women in this grid suffered from|Historian Margaret Rossiter named the effect in 1993 after Matilda Joslyn Gage, a suffragist who described it in the 1870s.
+EMMYNOETHER|T|Göttingen mathematician who taught without pay|She tied symmetry to conservation laws|When colleagues objected to a woman lecturer, David Hilbert is said to have replied that the university was not a bathhouse.
+@dinner|Named for Dinner|2|Three dishes named after real people: Caesar Cardini, Queen Margherita and Franz Sacher.
+CAESARSALAD|F|Romaine dish named after a cook in Tijuana, not a Roman|Croutons and anchovies, thanks to a Mr Cardini|Caesar Cardini, an Italian in Mexico, is said to have made it from what was left in his kitchen on 4 July 1924.
+MARGHERITAPIZZA|F|Italian flag in tomato, mozzarella and basil|Pie said to be fit for a queen in 1889|Naples tells that Raffaele Esposito made it for Queen Margherita in 1889, in the colours of the Italian flag.
+SACHERTORTE|F|Vienna's chocolate cake, once fought over in court|Metternich's guests were first to taste it, in 1832|Franz Sacher was 16 when he made the cake. A café and a hotel later fought in court over which one was "the original".
+@pennames|Who Are You, Really?|3|George Eliot was Mary Ann Evans, and Pablo Neruda was Neftalí Reyes.
+GEORGEELIOT|L|Mary Ann Evans, to her readers|"Middlemarch" author, who was no George|She took a man's name so that her novels would be taken seriously. Dickens guessed at once that a woman had written them.
+PSEUDONYM|W|Writer's false name|"Moon" or "Banksy", for example, but not "Ringo"|
+PABLONERUDA|L|Chilean poet born Neftalí Reyes|Nobel poet who hid his verse from his father|His father disliked poetry, so the teenage Neftalí borrowed the name of a Czech writer, Jan Neruda, it is widely thought.
+@metals|Heavy Stuff|2|IRON and LEAD start the outer answers, and both sit in the periodic table between them.
+IRONCURTAIN|H|Europe's divider until 1989|Churchill made it famous in 1946|The phrase first meant a real iron curtain in a theatre, to stop fire spreading from the stage.
+PERIODICTABLE|S|Mendeleev's chart, where the starts of the other answers sit|Home of Fe and Pb|Mendeleev liked to say that the table came to him in a dream, after days of playing "chemical patience" with cards.
+LEADINGLADY|C|Star actress|Ingrid Bergman, in "Casablanca"|Pb is short for "plumbum", lead. The Romans' lead pipes gave us the word "plumber".
