@@ -513,6 +513,19 @@ it('requests a puzzle only on click and loads it through the shared app initiali
   expect(host.textContent).toContain('Personal thread: KOFFI · ACCRA');
 });
 
+it('claims no personalization for a library board without history', () => {
+  const receipt = {
+    version: 'private-personalization-receipt-v1',
+    epistemeRevision: 3,
+    epistemeDigest: 'a'.repeat(64),
+    inputs: { recentExposureCount: 0 },
+  };
+  const provenance = { source: 'local-clue-library', personalizationReceipt: receipt };
+  expect(describePersonalizationReceipt(provenance)).toBe('');
+  receipt.inputs.recentExposureCount = 40;
+  expect(describePersonalizationReceipt(provenance)).toContain('recent word history');
+});
+
 it('opens a clue-library puzzle without giving its theme away', async () => {
   const app = appState();
   const payload = JSON.parse(

@@ -36,7 +36,7 @@ one, correct the line and the next puzzle uses it.
    nothing, or the `xfill` binary is missing, a stored board is used.
 3. The day decides how many answers get the harder clue: none on Monday, all
    of them on Saturday. A clue that would print another answer in the grid is
-   swapped for the other one.
+   swapped for the other one, and a board where neither works is thrown away.
 4. Up to six facts, from different fields where possible, are kept for the
    "What you met" card.
 

@@ -41,7 +41,7 @@ ACROBAT|C|Trapeze artist|"One who walks on tiptoe", in Greek|
 ACRONYM|W|Radar or scuba, for example|NATO, for one|"Laser" stands for "light amplification by stimulated emission of radiation".
 ACROPOLIS|A|Parthenon's hill|"High city" of Athens|
 ACROSS|W|Down's partner in a crossword|From one side to the other|
-ACT|L|Hamlet has five of them|Do something|
+ACT|L|Do something|Scene's setting, in a play|
 ACTION|C|Director's cry after "Lights! Camera!"|It speaks louder than words|
 ACTIONS|E|They speak louder than words|Deeds|
 ACTIVE|W|Passive's opposite|Like Etna|
@@ -342,7 +342,7 @@ ARISTOTLE|P|Plato's best pupil|Tutor of Alexander the Great|
 ARITHMETIC|T|Adding and dividing|Gauss's "queen of mathematics" subject|
 ARK|P|Noah's boat|Vessel built for pairs|
 ARKS|P|Torah cabinets|Biblical boats|
-ARM|S|Humerus site|Octopus has eight|Most of an octopus's neurons sit in its arms, not its central brain.
+ARM|S|Humerus site|Octopus's eighth, say|Most of an octopus's neurons sit in its arms, not its central brain.
 ARMADA|H|Spanish fleet of 1588|Fleet scattered by storms|
 ARMADILLO|N|Animal that rolls into a ball|"Little armoured one"|Nine-banded armadillos nearly always give birth to identical quadruplets.
 ARMAGNAC|F|Gascon brandy|Cognac's older cousin|
@@ -480,7 +480,7 @@ AWE|E|Wonder|Response to the Grand Canyon|
 AWLS|T|Leather punchers|Cobbler's tools|
 AXE|H|Neolithic tool|Get rid of|Polished stone axes from the Italian Alps have been found as far away as Scotland.
 AXES|T|Graph lines|x and y|Descartes gave his name to the Cartesian plane. A popular story says he was watching a fly on the ceiling.
-AXIOM|T|Self-evident truth|Euclid had five of these for geometry|Changing Euclid's fifth axiom, on parallel lines, gave the curved geometries Einstein needed.
+AXIOM|T|Self-evident truth|Statement Euclid didn't have to prove|Changing Euclid's fifth axiom, on parallel lines, gave the curved geometries Einstein needed.
 AXIS|S|The Earth's is tilted|Line of rotation|Earth's axis is tilted by about 23.4 degrees, which is why we have seasons.
 AXLE|T|Wheel connector|Rod under a cart|The wheel alone is easy; the clever part is the axle. Both appear around 3500 BCE.
 AXOLOTL|N|Mexican salamander that never grows up|Creature that regrows its legs|Axolotls can regrow legs, bits of heart and even parts of the brain.
@@ -1015,7 +1015,7 @@ CASTLE|C|Kafka's goal for K., with "The"|Chess move with king and rook|
 CASTS|A|Bronze sculptor's outputs|Theatre companies|
 CASUAL|E|Informal|Like Friday clothes|
 CAT|N|Schrödinger's hypothetical pet|One is both alive and dead, famously|Schrödinger invented his cat in 1935 to show how absurd a naive reading of quantum theory would be.
-CATACOMB|A|Underground cemetery|Paris has one with six million residents|
+CATACOMB|A|Underground cemetery|Underground burial place in Paris or Rome|
 CATALAN|W|Language of Barcelona|Miró's or Gaudí's mother tongue|
 CATALYST|S|Reaction helper that isn't used up|Spark for change|
 CATAPULT|H|Siege machine|Dennis the Menace's weapon|
@@ -1134,7 +1134,7 @@ CHIAROSCURO|A|Caravaggio's light and shade|"Light-dark"|
 CHICK|N|Easter egg creature|Newly hatched bird|
 CHICKEN|N|T. rex's living relative in the yard|Egg's rival for first|
 CHIEF|H|Sitting Bull, for one|Boss|
-CHILD|E|Kid|Bruegel painted 200 of these at play|
+CHILD|E|Kid|Player in a Bruegel painting of games|
 CHILDREN|E|Pied Piper's victims|They should be seen and not heard, once|
 CHILI|F|Pepper from the Americas|Hot stuff|Chillies are American. There were none in India, Thailand or Hungary before Columbus.
 CHILL|E|Relax|Cool down|
@@ -1173,14 +1173,14 @@ CIAO|W|"Hello" or "goodbye", in Italy|Venetian greeting that once meant "your sl
 CICADA|N|Insect that emerges every 13 or 17 years|Noisy summer bug|Some cicadas spend 13 or 17 years underground. The prime numbers may help them avoid predators' cycles.
 CICHLID|N|Fish with hundreds of species in Lake Malawi|Mouth-brooding fish|
 CIDER|F|Apple drink|Normandy speciality|
-CIGARETTE|C|Bizet's Carmen makes these|Bad habit, rolled|
+CIGARETTE|C|Bizet's Carmen makes these|Product of Carmen's factory|
 CINDERELLA|L|She lost a slipper at midnight|Rossini's Cenerentola|A Chinese Cinderella, Ye Xian, is more than 800 years older than Perrault's. A magic fish helps her.
 CINEMA|C|Lumière brothers' invention|Popcorn place|
 CINNAMON|F|Bark that spices buns|Spice once said to come from giant birds' nests|Arab traders told the Greeks that cinnamon was gathered from the nests of giant birds, to keep the price up and the source secret.
 CIPHER|T|Caesar's shifted letters|Secret code|"Cipher" and "zero" come from the same Arabic word, "ṣifr", empty.
 CIRCA|W|About, before a date|Approximately|
 CIRCE|P|Witch who turned men into pigs|Odysseus's island host|
-CIRCLE|T|Dante's Hell has nine|Archimedes' last concern|Archimedes' last words, supposedly to a Roman soldier: "Do not disturb my circles."
+CIRCLE|T|Dante's Hell has nine|Division of Dante's Hell|Archimedes' last words, supposedly to a Roman soldier: "Do not disturb my circles."
 CIRCUIT|T|Electrical loop|Formula One track|
 CIRCUMFLEX|W|Hat on the ê in "fête"|French ghost of an old s|The hat in "forêt", "hôpital" and "île" marks a lost s, still there in English "forest", "hospital" and "isle".
 CIRCUS|C|"Ring", in Latin|Chagall's joyful subject|
@@ -1367,7 +1367,7 @@ CORFU|G|Greek island of Durrell's childhood|Ionian island|
 CORK|N|Oak bark product|City in Ireland|Cork oaks are stripped by hand about every nine years. The trees survive and grow the bark back.
 CORN|F|Maize, in America|Popper's need|
 CORNEA|S|Eye's clear front|Transplanted eye part|
-CORNER|T|Square's four, singular|Place for a kick|
+CORNER|T|Square's four, singular|Where two walls meet|
 CORNFIELD|N|Van Gogh's late subject|"North by Northwest" chase place|
 CORNUCOPIA|P|Horn of plenty|Baby Zeus's goat's gift|
 COROLLA|N|Petals, together|Toyota model|
@@ -1549,7 +1549,7 @@ DATE|F|Desert palm fruit|Calendar entry|A date palm nicknamed Methuselah was gro
 DATED|E|Old-fashioned|Went out with|
 DATES|F|Sticky fruits from a palm|Calendar items|
 DATIVE|W|Case for the one who receives|German indirect object case|
-DAUGHTER|E|Lear had three|Girl in the family|
+DAUGHTER|E|Lear had three|Cordelia, to Lear|
 DAWN|S|Eos's time|Daybreak|
 DAY|S|On Venus, it's longer than a year|Night's opposite|Venus turns so slowly that one rotation (243 Earth days) outlasts its orbit (225).
 DAYBREAK|S|Dawn|Homer's rosy-fingered time|
@@ -1867,7 +1867,7 @@ EDGY|E|Tense|Daring, as humour|
 EDICT|H|Ashoka's were carved on pillars|Royal order|Emperor Ashoka, sickened by war, carved edicts across India calling for kindness to people and animals.
 EDINBURGH|G|Festival city|Dolly the sheep's city|
 EDIT|L|Cut and polish|Wikipedia option|
-EDITION|L|First ones are collected|Version|
+EDITION|L|First ones are collected|"First" thing for a book collector|
 EDITOR|L|Newspaper boss|Maxwell Perkins, to Hemingway|
 EDITS|L|Cuts and corrects|Wikipedia contributions|
 EDO|H|Tokyo's former name|Shogun's capital|Edo, a fishing village in 1590, was among the world's largest cities by the 1700s.
@@ -1908,7 +1908,7 @@ ELECTRICAL|T|Kind of storm|Like Tesla's coils|
 ELECTRICITY|S|Franklin's and Tesla's interest|Frankenstein's spark|
 ELECTRON|S|Negatively charged particle|"Amber", in Greek|"Electricity" comes from the Greek for amber, which attracts dust when you rub it.
 ELEGANT|E|Graceful|Like Euler's identity|
-ELEGY|L|Poem for the dead|Rilke wrote ten at Duino|
+ELEGY|L|Poem for the dead|Rilke's work at Duino, for one|
 ELEMENT|S|One of 118|Fire or water, to Empedocles|
 ELENA|L|Ferrante who hides behind a pen name|"My Brilliant Friend" author's first name|Nobody has officially confirmed who Elena Ferrante is. She says books, once written, have no need of their authors.
 ELEPHANT|N|Hannibal's Alpine companion|Animal the blind men described|Elephants are the only animals besides us and a few others known to linger over the bones of their dead.
@@ -2257,7 +2257,7 @@ FIRED|A|Like finished pottery|Dismissed|
 FIREFLIES|N|Night lights with wings|Ghibli's saddest film has their grave|
 FIRES|E|Rangers' worries|Dismisses|
 FIREWALL|T|Network's protection|Hacker's barrier|
-FIREWORK|C|Handel wrote music for the royal ones|Chinese invention|
+FIREWORK|C|Handel wrote music for the royal ones|Rocket at midnight, on New Year's Eve|
 FIRM|E|Solid|Company|
 FIRMS|E|Companies|Businesses|
 FIRST|E|Gold medal position|In the beginning|
@@ -2478,7 +2478,7 @@ GELS|S|Hair products|Jelly-like stuff in petri dishes|
 GEM|S|Ruby, for one|Jeweller's stone|Ruby and sapphire are the same mineral, corundum. A trace of chromium makes it red.
 GEMINI|S|Twins of the zodiac|Castor and Pollux|
 GEMS|S|Rubies and sapphires|Jewels|
-GENDER|W|German nouns have three|Judith Butler's trouble|In German a girl ("Mädchen") is neuter, the sun is feminine and the moon masculine. In French, sun and moon are the other way round.
+GENDER|W|German nouns have three|"Der", "die" or "das" shows it|In German a girl ("Mädchen") is neuter, the sun is feminine and the moon masculine. In French, sun and moon are the other way round.
 GENE|S|Unit of heredity|What Dawkins called selfish|Humans have only about 20,000 protein-coding genes, fewer than a grape.
 GENERAL|H|Hannibal, by rank|Not specific|
 GENES|S|Heredity units|Material Mendel never saw|
@@ -2755,7 +2755,7 @@ HEAR|S|Listen to|What bats do up to 200 kHz|
 HEARD|E|Listened to|Took in by ear|
 HEARING|M|Beethoven lost it|Bat's best sense|
 HEARS|E|Picks up sounds|Listens to a case|
-HEART|S|It has three in an octopus|Pump that beats 100,000 times a day|An octopus has three hearts. Two stop beating when it swims, so it prefers to crawl.
+HEART|S|It has three in an octopus|Octopus's spare organ, twice over|An octopus has three hearts. Two stop beating when it swims, so it prefers to crawl.
 HEARTBEAT|S|Thump in Poe's tale|Elephant's is slow, shrew's is fast|Nearly every mammal, from shrew to whale, gets about a billion heartbeats in a lifetime. We get more.
 HEAT|S|What flows from hot to cold|Bake|
 HEATED|E|Like a sauna|Passionate, as a debate|
@@ -2829,7 +2829,7 @@ HIERONYMUS|A|Bosch of "The Garden of Earthly Delights"|Bosch the painter|
 HIGH|S|Kind of pressure that brings fair weather|Tall|
 HIGHER|E|"Altius" in the Olympic motto|Further up|
 HIKE|C|Long country walk|Sudden price rise|
-HILL|G|Rome had seven|Sisyphus's workplace|
+HILL|G|Palatine, for one|Sisyphus's workplace|
 HILLS|G|Rome's seven|They're alive with the sound of music|
 HIM|E|That fellow|Not her|
 HIMSELF|E|Narcissus's love|That man, reflexively|
@@ -3350,7 +3350,7 @@ LAUREATE|L|Poet or Nobel winner|One crowned with leaves|Laureates are named afte
 LAUREL|N|Victor's wreath|Hardy's partner|
 LAVA|G|Volcano's output|It once buried part of Iceland's Heimaey|In 1973 the people of Heimaey, Iceland, saved their harbour by pumping seawater onto the advancing lava.
 LAVENDER|N|Provence's purple crop|Scent for sleep|
-LAW|S|Newton had three of motion|What goes up must come down, for one|
+LAW|S|What Newton's third is about motion|What goes up must come down, for one|
 LAWN|N|Mower's target|Croquet place|
 LAWS|H|Hammurabi carved 282|Parliament's products|
 LAX|E|Not strict|Salmon, in Swedish|
@@ -3382,7 +3382,7 @@ LEAVE|E|Go away|Time off work|
 LEAVES|N|Autumn's falling things|Whitman's were of grass|
 LEBANON|G|Cedar flag country|Gibran's homeland|
 LECHE|W|Milk, in Spanish|Dulce de ___|
-LECTURE|E|Feynman gave famous ones|Telling-off|
+LECTURE|E|Professor's talk|Telling-off|
 LED|S|Light source, for short|Was in front|The blue LED was the hard one. Its inventors shared the 2014 Nobel Prize in Physics.
 LEDA|P|Swan's lover, in myth|Helen of Troy's mother|
 LEDGE|A|Window sill|Cliff shelf|
@@ -4242,7 +4242,7 @@ NUCLEAR|S|Kind of family or fission|Like the power Germany gave up|
 NUCLEUS|S|Atom's centre|Rutherford's 1911 discovery|If an atom were a cathedral, its nucleus would be about the size of a fly.
 NUDE|A|Venus of Urbino, for one|Duchamp's staircase descender|
 NULL|T|Zero, in German|Kind of hypothesis|
-NUMBER|T|Pi or e|Seven, say|
+NUMBER|T|Pi or e|Zero, for one|
 NUMBERED|T|Like Köchel's Mozart list|Counted, as one's days|
 NUMBERS|T|Pythagoras thought all things were these|Fourth book of the Bible|
 NUMERALS|T|Roman or Arabic|I, V and X|Our "Arabic" numerals came from India. The Arabs called them Hindu numerals.
@@ -4787,7 +4787,7 @@ PLECTRUM|M|Guitar pick|Sitar player's need|
 PLEIAD|S|One of seven sisters in the sky|Star in Taurus|
 PLOT|L|Story's skeleton|Garden patch|
 PLOTS|L|Novelists' needs|Guy Fawkes's and others|
-PLUM|F|William Carlos Williams ate them from the icebox|Prune, once|
+PLUM|F|William Carlos Williams ate them from the icebox|Icebox fruit, for William Carlos Williams|
 PLUMAGE|N|Bird's feathers|Peacock's pride|
 PLUMB|A|Exactly vertical|Lead weight on a line|
 PLUMBER|E|Mario, by trade|"Lead" worker, in Latin|
@@ -4965,7 +4965,7 @@ PROTON|S|Positive particle|Hydrogen's nucleus|
 PROTOZOA|N|Amoebas and relatives|"First animals"|
 PROUD|E|Like peacocks|Having self-respect|
 PROVE|T|Show to be true|Let bread dough rise|
-PROVERB|W|"Still waters run deep", for one|Bruegel painted over a hundred|
+PROVERB|W|"Still waters run deep", for one|"A stitch in time saves nine", for one|
 PROVERBS|W|Bruegel's village has over a hundred|Old Testament book|
 PROVIDE|E|Supply|Give|
 PROVINCE|G|Quebec, for one|Roman Gaul, for one|"Provence" is just the Latin for "province": it was one of Rome's first outside Italy.
@@ -5029,7 +5029,7 @@ QUARRY|A|Marble source|Hunter's target|
 QUART|T|Two pints|About a litre, in America|
 QUARTER|T|One of four|Latin part of Paris|
 QUARTERLY|T|Four times a year|Like tax payments|
-QUARTET|M|Four strings together|Eliot wrote four|
+QUARTET|M|Four strings together|Beethoven's late work for strings, for one|
 QUARTZ|S|Watch crystal|Amethyst, for one|A quartz crystal in a watch vibrates exactly 32,768 times a second.
 QUASAR|S|Blazing heart of a distant galaxy|Very bright object powered by a black hole|
 QUATRAIN|L|Verse of four lines|Omar Khayyam's form|
@@ -5611,7 +5611,7 @@ SEARCH|T|Google's verb|Proust's lost time activity|
 SEARS|F|Browns meat quickly|Burns the surface|
 SEAS|G|There are seven, traditionally|What Neptune and Poseidon ruled|
 SEASHELL|N|Botticelli's Venus stands on one|Beach find|
-SEASON|S|Spring or summer|Vivaldi wrote four|Vivaldi printed sonnets with "The Four Seasons" to explain it: here a dog barks, here a shepherd sleeps.
+SEASON|S|Spring or summer|Quarter of a Vivaldi set|Vivaldi printed sonnets with "The Four Seasons" to explain it: here a dog barks, here a shepherd sleeps.
 SEASONAL|N|Like asparagus|Of autumn, say|
 SEASONING|F|Salt and pepper|Kitchen finishing touch|
 SEASONS|S|Vivaldi's four|Earth's tilt causes them|
@@ -5887,7 +5887,7 @@ SLIDE|C|Playground feature|Trombone part|
 SLIM|E|Slender|Unlikely, as a chance|
 SLIME|N|Snail's trail|Brainless mould that can plan railways|Slime mould, given oat flakes laid out like the towns round Tokyo, grew a network much like its railway.
 SLIP|P|Freudian error|Lose one's footing|
-SLIT|S|Young's experiment had two|Narrow opening|In the double-slit experiment, single electrons sent one at a time still build up a pattern of waves.
+SLIT|S|Opening in Young's light experiment|Narrow opening|In the double-slit experiment, single electrons sent one at a time still build up a pattern of waves.
 SLITS|A|Lucio Fontana's canvas cuts|Narrow openings|
 SLOE|F|Blackthorn fruit|Gin flavouring|
 SLOG|E|Hard work|Long tiring walk|
@@ -6249,7 +6249,7 @@ SUEZ|G|Canal city in Egypt|Waterway opened in 1869|The Statue of Liberty began a
 SUFFRAGE|H|Emmeline Pankhurst's cause|Right to vote|New Zealand was the first country to give women the vote, in 1893. One Swiss canton held out until 1990.
 SUGAR|F|Beet product|Glucose or fructose|
 SUIT|C|Hearts or spades|Business wear|
-SUITE|M|Bach wrote six for cello|Fancy hotel room|
+SUITE|M|Bach wrote six for cello|Bach work for solo cello|
 SUITS|C|Hearts and clubs|Business wear|
 SULPHUR|S|Smell of hell|Io's yellow element|
 SULTAN|H|Topkapı resident|Suleiman the Magnificent, for one|
@@ -6321,7 +6321,7 @@ SYMBOL|W|Dove for peace, for example|Broken token, in Greek|A "symbolon" was a t
 SYMBOLISM|A|Klimt's or Mallarmé's movement|Dove for peace, say|
 SYMMETRY|T|"Fearful" quality of Blake's tyger|Snowflake's sixfold feature|
 SYMPATHY|E|Fellow feeling|Hume's basis for morals|
-SYMPHONY|M|Beethoven wrote nine|Mahler's Eighth, for one|
+SYMPHONY|M|Beethoven wrote nine|Beethoven's Ninth, for one|
 SYMPOSIUM|P|Plato's drinking party about love|Conference|A Greek "symposium" was literally a "drinking together". Modern ones serve coffee.
 SYMPTOM|S|Fever, for one|Doctor's clue|
 SYN|W|Prefix meaning "together"|Start of "synapse" and "syntax"|
@@ -6410,7 +6410,7 @@ TASTE|S|One of five senses|Bourdieu's subject in "Distinction"|
 TASTES|F|Sweet, salty, sour, bitter and umami|Tries the soup|The old tongue map is wrong: every part of your tongue can taste sweet, salty, sour, bitter and umami.
 TAT|W|Tit's follower|Cheap souvenirs|
 TATE|A|London gallery in a former power station|Sugar cube magnate Henry|
-TATTOO|A|Ötzi had 61 of them|Skin art from Polynesia|Ötzi the Iceman, 5,300 years old, had 61 tattoos, many of them over sore joints.
+TATTOO|A|Ötzi had 61 of them|Mark found on Ötzi's skin|Ötzi the Iceman, 5,300 years old, had 61 tattoos, many of them over sore joints.
 TAU|T|Two pi|Greek T|Some mathematicians argue that tau, about 6.28, is a more natural circle constant than pi.
 TAURUS|S|Bull in the sky|Aldebaran's constellation|
 TAX|H|Death's fellow certainty|Boston tea issue|
@@ -6630,7 +6630,7 @@ TOMBSTONE|H|Grave marker|O.K. Corral town|
 TOME|L|Big heavy book|Weighty volume|
 TON|S|A lot of weight|Vogue|
 TONAL|W|Like Mandarin and Vietnamese|In a key|In Mandarin "ma" can mean mother, hemp, horse or scold, depending on its tone.
-TONE|M|Schoenberg used rows of twelve|Muscle quality|Schoenberg's twelve-tone method treats all twelve notes as equals, so no key can take over.
+TONE|M|Schoenberg used rows of twelve|One of twelve in Schoenberg's row|Schoenberg's twelve-tone method treats all twelve notes as equals, so no key can take over.
 TONES|M|Mandarin has four|Schoenberg used twelve|
 TONGUE|S|Chameleon's weapon|Language|
 TONIC|M|First note of the scale|Gin's partner|
@@ -6952,7 +6952,7 @@ VEGA|S|Bright star in Lyra|Former North Star|The pole star changes: Vega was it 
 VEGAN|F|One who skips honey, perhaps|Eater of no animal products|
 VEGETABLE|F|Tomato, to the US Supreme Court|Arcimboldo's portrait material|In 1893 the US Supreme Court ruled that the tomato is a vegetable, for customs purposes.
 VEGETARIAN|F|Tofu eater|Han Kang's novel, with "The"|
-VEIL|A|Bride's face cover|Salome had seven|
+VEIL|A|Bride's face cover|Salome dropped it last|
 VEIN|S|Blood's way back to the heart|Marble streak|
 VELAZQUEZ|A|"Las Meninas" painter|Spain's court painter Diego|
 VELOCITY|S|Speed with a direction|v, in physics|
@@ -7063,7 +7063,7 @@ VOTED|H|Cast a ballot|Did as women first could in 1893|
 VOTER|H|One at the polls|Suffragette's goal|
 VOTES|H|Ballots|"___ for women!"|
 VOW|E|Solemn promise|Altar exchange|
-VOWEL|W|A, E or I|"Queueing" has five in a row, singular|
+VOWEL|W|A, E or I|A, for example|
 VOYAGE|S|Darwin's five years on the Beagle|Long trip by sea|
 WAGE|E|Pay|Carry on, as war|
 WAGES|E|Pay packet contents|Worker's earnings|
@@ -7249,7 +7249,7 @@ WORKING|E|On the job|Not broken|
 WORKS|A|Shakespeare's collected ones|Functions|
 WORKSHOP|A|Rembrandt's place full of pupils|Santa's place|
 WORLD|G|Miranda's is brave and new|Globe|
-WORLDWIDE|G|Global|First two words of www, joined|
+WORLDWIDE|G|Global|Like the Web, to its inventor|
 WORM|N|Darwin's last book subject|Early bird's catch|Darwin's last book was on earthworms. He even played them the bassoon, and found they didn't care.
 WORMS|N|Compost helpers|Luther's diet city|
 WORN|E|Like old shoes|Threadbare|

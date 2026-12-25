@@ -272,6 +272,8 @@ export function describePersonalizationReceipt(provenance) {
   if (inputs.recentExposureCount > 0) lanes.push('recent word history');
   if (inputs.languageThread) lanes.push('language thread');
   if (inputs.difficultyRecommendation) lanes.push('difficulty calibration');
+  // A library board with no history behind it was not shaped by anything yet.
+  if (lanes.length === 0 && provenance.source === CLUE_LIBRARY_SOURCE) return '';
   const source = lanes.length ? lanes.join(' · ') : 'your opening';
   return `Personalized from ${source} · episteme revision ${receipt.epistemeRevision}`;
 }

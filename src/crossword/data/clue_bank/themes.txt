@@ -32,7 +32,7 @@ NOCOWONTHEICE|W|"No hurry", as Swedes say|Farmer's reason to relax, in Stockholm
 ROLLWITHBUTTER|W|"Piece of cake", as Poles say|"Bułka z masłem": very easy, in Warsaw|What is a piece of cake in English is a roll with butter in Polish: "bułka z masłem".
 @languages|Secret Languages|4|Each long answer hides a language: teNORSEction, pLATINum album and silversCREEn.
 TENORSECTION|M|Choir men with high voices|Part of the choir that never has enough people|
-PLATINUMALBUM|M|Music award for a million copies sold|"Thriller" has gone this many times over|The metal platinum was first scorned by Spanish gold miners in Colombia: "platina", little silver.
+PLATINUMALBUM|M|Music award for a million copies sold|"Thriller", many times over|The metal platinum was first scorned by Spanish gold miners in Colombia: "platina", little silver.
 SILVERSCREEN|C|Cinema, in old Hollywood|Film stars' home|Early cinema screens were covered in real silver paint, to reflect more light.
 @animals|Thinkers' Zoo|3|Three animals that live only in famous thought experiments, or in the lab next door.
 PAVLOVSDOGS|S|Animals that drooled on cue|Conditioned responders of St Petersburg|Pavlov won his Nobel in 1904 for work on digestion. The drooling dogs began as a nuisance in those experiments.

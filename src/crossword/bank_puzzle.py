@@ -5,6 +5,7 @@ new board when it is installed; otherwise a board solved earlier is used, so
 this route needs neither a language model nor a network.
 """
 
+from itertools import cycle, islice
 import os
 from pathlib import Path
 import random
@@ -29,6 +30,13 @@ _WEEKDAYS = {
     "sunday": (0.5, (2, 3)),
 }
 _FILL_ATTEMPTS = 4
+# Short fill has to come round again; longer answers should feel new.
+_REPEATABLE_LENGTH = 5
+# Clues need these words, and seeing one in a clue gives nothing away.
+_FUNCTION_WORDS = frozenset(
+    "ALL AND ANY ARE BUT FOR FROM HAD HAS HER HIM HIS ITS NOT ONE OUR OUT "
+    "THAT THE THEIR THEM THEN THEY THIS WAS WERE WHAT WHEN WHO WITH YOU".split()
+)
 _FILL_SECONDS = 4
 
 
@@ -75,19 +83,36 @@ def valid_board(rows, known):
     return len(set(answers)) == len(answers) and all(a in known for a in answers)
 
 
+def _gives_away(clue, answer, answers):
+    """Return whether a clue prints another answer from the same grid."""
+    words = set(re.findall(r"[A-Z]{3,}", clue.upper()))
+    return bool(words & (answers - _FUNCTION_WORDS - {answer}))
+
+
+def fairly_clued(rows, known):
+    """Return whether every answer has a clue that prints no other answer."""
+    answers = {entry["answer"] for entry in grid_entries(rows)}
+    return not any(
+        _gives_away(known[answer].easy, answer, answers)
+        and _gives_away(known[answer].hard, answer, answers)
+        for answer in answers
+    )
+
+
 def _xfill_binary():
     root = os.environ.get("CROSSWORD_XFILL_ROOT", "").strip()
     binary = Path(root) / "target" / "release" / "xfill" if root else None
     return binary if binary and binary.is_file() else None
 
 
-def _fill(binary, templates, words, rng):
+def _fill(binary, templates, known, words, rng):
     """Try a few proven shapes and return the first board that fills."""
     with tempfile.TemporaryDirectory(prefix="crossword-library-") as folder:
         wordlist = Path(folder) / "library.dict"
         wordlist.write_text("".join(f"{word};100\n" for word in sorted(words)))
         template_path = Path(folder) / "template.txt"
-        for template in rng.sample(templates, min(_FILL_ATTEMPTS, len(templates))):
+        shuffled = rng.sample(templates, len(templates))
+        for template in islice(cycle(shuffled), _FILL_ATTEMPTS):
             template_path.write_text("\n".join(template) + "\n")
             try:
                 result = subprocess.run(
@@ -114,6 +139,7 @@ def _fill(binary, templates, words, rng):
                 and len(rows) == len(template)
                 and all(len(row) == len(rows) for row in rows)
                 and valid_board(rows, words)
+                and fairly_clued(rows, known)
             ):
                 return rows
     return None
@@ -157,11 +183,8 @@ def _choose_clue(entry, hard_share, answers, rng):
     if rng.random() < hard_share:
         order.reverse()
 
-    def gives_away(clue):
-        words = set(re.findall(r"[A-Z]{4,}", clue.upper()))
-        return bool(words & answers)
-
-    return next((clue for clue in order if not gives_away(clue)), order[0])
+    safe = [clue for clue in order if not _gives_away(clue, entry.answer, answers)]
+    return (safe or order)[0]
 
 
 def _discoveries(entries, theme_answers, rng):
@@ -205,8 +228,8 @@ def build_bank_puzzle(seed, weekday, recent_answers=()):
         templates = [_theme_template(rows, theme) for rows in boards]
     rows = None
     if binary:
-        usable = known.keys() - (recent & clues.keys())
-        rows = _fill(binary, templates, usable, rng)
+        stale = {a for a in recent & clues.keys() if len(a) > _REPEATABLE_LENGTH}
+        rows = _fill(binary, templates, known, known.keys() - stale, rng)
     fresh = rows is not None
     if rows is None:
         rows = _stored_board(boards, recent, rng)

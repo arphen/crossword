@@ -5,7 +5,7 @@ import re
 
 import pytest
 
-from src.crossword.bank_puzzle import grid_entries, valid_board
+from src.crossword.bank_puzzle import fairly_clued, grid_entries, valid_board
 from src.crossword.clue_bank import _parse_clue, load_clues, load_grids, load_themes
 
 ALL_THEMES = sorted(load_themes())
@@ -47,7 +47,7 @@ def test_every_theme_has_a_proven_grid(theme_id):
     assert theme.title and theme.note and 1 <= theme.difficulty <= 4
     for rows in boards:
         answers = {entry["answer"] for entry in grid_entries(rows)}
-        assert valid_board(rows, known)
+        assert valid_board(rows, known) and fairly_clued(rows, known)
         assert {entry.answer for entry in theme.entries} <= answers
 
 
@@ -56,6 +56,7 @@ def test_open_boards_and_templates_are_square_and_symmetric():
     assert len(grids["templates"]) >= 20 and len(grids["boards"]) >= 20
     for rows in grids["boards"]:
         assert valid_board(rows, load_clues())
+        assert fairly_clued(rows, load_clues())
     themed = [rows for boards in grids["themed"].values() for rows in boards]
     for rows in grids["boards"] + grids["templates"] + themed:
         blocks = "\n".join(re.sub(r"[^#]", ".", row) for row in rows)

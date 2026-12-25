@@ -32,6 +32,7 @@ from .construction_evidence import evaluate_private_board
 from .construction_simulation_adapter import evaluate_sibling_adapter
 from .weekday_mechanics_evaluation import evaluate_thursday_mechanic_board
 from .bank_puzzle import SOURCE as CLUE_LIBRARY_SOURCE, build_bank_puzzle
+from .clue_bank import NOTEPAD_PREFIX as CLUE_LIBRARY_NOTEPAD
 from .clue_grammar_bridge import (
     summarize_surface_clue_families,
     validate_surface_clue_family,
@@ -1737,6 +1738,29 @@ def _recent_clue_family_exposures(evidence):
     }
 
 
+def _recent_private_answers(episteme, limit):
+    """List the answers met in the latest solves, newest solve first."""
+    evidence = episteme.get("evidence", []) if isinstance(episteme, dict) else []
+    recent = {}
+    for item in reversed(evidence if isinstance(evidence, list) else []):
+        if not isinstance(item, dict) or item.get("type") != "session-analysis":
+            continue
+        links = item.get("taskLinks", [])
+        for link in links if isinstance(links, list) else []:
+            tasks = link.get("tasks", []) if isinstance(link, dict) else []
+            for task in tasks if isinstance(tasks, list) else []:
+                task_id = task.get("taskId") if isinstance(task, dict) else None
+                if isinstance(task_id, str) and task_id.startswith(
+                    "private-answer-form:"
+                ):
+                    answer = task_id.removeprefix("private-answer-form:")
+                    if answer:
+                        recent[answer] = None
+                    if len(recent) >= limit:
+                        return list(recent)
+    return list(recent)
+
+
 def _profile_context(starting, episteme):
     """Give the model a bounded word-field, not a personality diagnosis."""
     projection = episteme.get("projection", {}) if isinstance(episteme, dict) else {}
@@ -1754,31 +1778,8 @@ def _profile_context(starting, episteme):
         and item.get("source") == "reflection-card"
         and isinstance(item.get("evidenceId"), str)
     }
-    recent_private_answers = []
     evidence = episteme.get("evidence", []) if isinstance(episteme, dict) else []
-    if isinstance(evidence, list):
-        for item in reversed(evidence):
-            if not isinstance(item, dict) or item.get("type") != "session-analysis":
-                continue
-            links = item.get("taskLinks", [])
-            if not isinstance(links, list):
-                continue
-            for link in links:
-                tasks = link.get("tasks", []) if isinstance(link, dict) else []
-                for task in tasks if isinstance(tasks, list) else []:
-                    task_id = task.get("taskId") if isinstance(task, dict) else None
-                    if isinstance(task_id, str) and task_id.startswith(
-                        "private-answer-form:"
-                    ):
-                        answer = task_id.removeprefix("private-answer-form:")
-                        if answer and answer not in recent_private_answers:
-                            recent_private_answers.append(answer)
-                        if len(recent_private_answers) >= 24:
-                            break
-                if len(recent_private_answers) >= 24:
-                    break
-            if len(recent_private_answers) >= 24:
-                break
+    recent_private_answers = _recent_private_answers(episteme, 24)
     preference_tensions = [
         {
             "concept": (item.get("concept") or {}).get("label"),
@@ -7426,6 +7427,10 @@ def _fallback_support_receipt(fallback_reasons, crossing_support):
     }
 
 
+# About the last six puzzles.
+_LIBRARY_RECENT_ANSWERS = 500
+
+
 def _clue_library_enabled():
     return os.environ.get("CROSSWORD_CLUE_LIBRARY", "1") != "0"
 
@@ -7435,7 +7440,10 @@ def _generate_from_clue_library(seed, weekday, starting, episteme, report_stage)
     started = monotonic()
     context = _profile_context(starting, episteme.profile_json)
     report_stage("native-xfill")
-    built = build_bank_puzzle(seed, weekday, context["recent_private_answers"])
+    recent_answers = _recent_private_answers(
+        episteme.profile_json, _LIBRARY_RECENT_ANSWERS
+    )
+    built = build_bank_puzzle(seed, weekday, recent_answers)
     report_stage("finalizing")
     crossword, manifest = _legacy_puzzle(
         built["grid"],
@@ -7445,22 +7453,27 @@ def _generate_from_clue_library(seed, weekday, starting, episteme, report_stage)
         "clue library",
         weekday,
         seed,
-        author="Clue library",
+        author="Made on this device",
         # The board shows this line, and a theme's title is part of the clueing.
-        notepad=f"“{built['title']}”",
+        # The solve journal recognises its opening words.
+        notepad=f"{CLUE_LIBRARY_NOTEPAD} “{built['title']}”",
     )
+    receipt = _personalization_receipt(
+        episteme.profile_json,
+        context,
+        seed=seed,
+        weekday=weekday,
+        model="clue-library",
+    )
+    # Only recently met answers steer this route, so claim nothing else.
+    receipt["inputs"] = {"recentExposureCount": len(recent_answers)}
+    del receipt["associationSteering"], receipt["domainHints"]
     provenance = {
         "source": CLUE_LIBRARY_SOURCE,
         "engine": built["engine"],
         "seed": seed,
         "weekday": weekday,
-        "personalizationReceipt": _personalization_receipt(
-            episteme.profile_json,
-            context,
-            seed=seed,
-            weekday=weekday,
-            model="clue-library",
-        ),
+        "personalizationReceipt": receipt,
         "themeAnswers": built["themeAnswers"],
         "themeNote": built["themeNote"],
         "discoveries": built["discoveries"],

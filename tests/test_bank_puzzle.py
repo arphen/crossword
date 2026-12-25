@@ -1,6 +1,7 @@
 """The default puzzle maker builds a full board from the clue library."""
 
 import os
+import random
 from types import SimpleNamespace
 
 import pytest
@@ -8,6 +9,7 @@ import pytest
 from src.crossword import bank_puzzle, private_puzzle_generation
 from src.crossword.bank_puzzle import build_bank_puzzle, grid_entries
 from src.crossword.clue_bank import load_clues, load_grids, load_themes
+from src.crossword.session_journal import _private_task_links
 from tests.test_api_isolated import api, no_network  # noqa: F401
 
 WEEKDAYS = [
@@ -74,6 +76,17 @@ def test_saturday_is_clued_harder_than_monday():
     assert hard_share("saturday") > 0.85
 
 
+def test_clues_that_print_another_answer_are_avoided():
+    neon = load_clues()["NEON"]
+    assert "Gas" in neon.easy and "Gas" not in neon.hard
+    grid_answers = {"NEON", "GAS", "THE"}
+    assert not bank_puzzle._gives_away(neon.hard, "NEON", grid_answers)
+    for hard_share in (0, 1):
+        rng = random.Random(1)
+        chosen = bank_puzzle._choose_clue(neon, hard_share, grid_answers, rng)
+        assert chosen == neon.hard
+
+
 def test_recently_met_theme_is_not_repeated():
     first = build_bank_puzzle(5, "monday")
     again = build_bank_puzzle(5, "monday", first["themeAnswers"])
@@ -124,11 +137,19 @@ def test_default_route_uses_the_library_and_never_calls_a_model(  # noqa: F811
             "wednesday", stage_callback=stages.append
         )
     assert crossword.metadata.width == 15
-    assert crossword.metadata.authors == ["Clue library"]
+    assert crossword.metadata.authors == ["Made on this device"]
     assert manifest["integrity"]["value"]
     assert provenance["source"] == "local-clue-library"
     assert provenance["themeNote"] and provenance["discoveries"]
     assert stages == ["native-xfill", "finalizing"]
+    assert provenance["personalizationReceipt"]["inputs"] == {"recentExposureCount": 0}
+    # Solving it must be remembered, or themes would come straight back.
+    entry = {"id": "across-1", "answer": "ANAGRAM", "clue": "Nag a ram"}
+    links = _private_task_links(
+        {"subtitle": manifest["subtitle"], "entries": [entry]},
+        {"observations": [{"entryId": "across-1"}]},
+    )
+    assert links[0]["tasks"][0]["taskId"] == "private-answer-form:ANAGRAM"
 
 
 def test_naming_a_model_still_uses_the_model_route(monkeypatch):

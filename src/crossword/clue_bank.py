@@ -11,6 +11,9 @@ import json
 from pathlib import Path
 import re
 
+# Opens the line under the board; the solve journal looks for it.
+NOTEPAD_PREFIX = "From the clue library:"
+
 DATA_ROOT = Path(__file__).with_name("data") / "clue_bank"
 
 DOMAINS = {
